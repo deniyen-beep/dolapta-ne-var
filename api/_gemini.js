@@ -3,7 +3,7 @@ export class Hata extends Error {
   constructor(status, mesaj) { super(mesaj); this.status = status; }
 }
 
-export const TARIF_SEMASI = `{"ad": string, "emoji": tek bir yemek emojisi, "tur": "tatlı" ya da "tuzlu", "ogun": "Kahvaltı"|"Öğle Yemeği"|"Akşam Yemeği"|"Atıştırmalık"|"Tatlı", "sure": "20 dk" gibi, "zorluk": "Kolay"|"Orta"|"Zor", "aciklama": tek cümlelik iştah açıcı tanım, "besin": {"kalori": porsiyon başı yaklaşık kcal (sayı), "protein": gram (sayı), "karbonhidrat": gram (sayı), "yag": gram (sayı)}, "malzemeler": miktarlı string listesi, "eksik_malzemeler": string listesi, "adimlar": kısa ve net adım listesi (4-7 adım)}`;
+export const TARIF_SEMASI = `{"ad": string, "emoji": tek bir yemek emojisi, "tur": "tatlı" ya da "tuzlu", "ogun": "Kahvaltı"|"Öğle Yemeği"|"Akşam Yemeği"|"Atıştırmalık"|"Tatlı", "sure": "20 dk" gibi, "zorluk": "Kolay"|"Orta"|"Zor", "aciklama": tek cümlelik iştah açıcı tanım, "mutfak": kısa köken etiketi (örn. "Ev usulü", "Ege usulü", "Karadeniz usulü", "Antep usulü", "Klasik Türk", "Dünya mutfağı"), "besin": {"kalori": porsiyon başı yaklaşık kcal (sayı), "protein": gram (sayı), "karbonhidrat": gram (sayı), "yag": gram (sayı)}, "malzemeler": miktarlı string listesi, "eksik_malzemeler": string listesi, "adimlar": kısa ve net adım listesi (4-7 adım)}`;
 
 const DIYETLER = {
   "vejetaryen": "vejetaryen (et, tavuk, balık yok)",
@@ -23,6 +23,18 @@ export function tercihKurallari(tercih) {
     `Malzeme miktarları ${kisi} kişilik olsun.`,
     diyet.length ? `Diyet kuralları, KESİNLİKLE uy: ${diyet.map(d => DIYETLER[d]).join("; ")}. Bu kurallara uymayan malzemeleri kullanma.` : "",
     sure ? `Her tarifin toplam hazırlama ve pişirme süresi en fazla ${sure} dakika olsun.` : ""
+  ].filter(Boolean).join("\n");
+}
+
+// Dolapta Ne Var? için Türk ev mutfağı vurgusu
+export const TURK_MUTFAGI = `Türk ev mutfağı ağırlıklı öner: annelerin, ninelerin ev usulü sıcaklığında tarifler; uygun olduğunda yöresel lezzetlere (Ege, Karadeniz, Güneydoğu, İç Anadolu…) yer ver. Ölçüleri Türk mutfağındaki gibi ver (su bardağı, yemek kaşığı, çay kaşığı, tutam). Arada bir dünya mutfağından da öneri olabilir.`;
+
+// Kullanıcının beğendiği / beğenmediği tariflerden zevk notu çıkarır
+export function zevkNotu(begen, begenme) {
+  const b = temizListe(begen, 10, 60), m = temizListe(begenme, 10, 60);
+  return [
+    b.length ? `Kullanıcının daha önce beğendiği tarifler: ${b.join(", ")}. Zevkine benzer ama AYNI OLMAYAN tarifler öner.` : "",
+    m.length ? `Kullanıcının beğenmediği tarifler: ${m.join(", ")}. Bunlara benzeyen tarifler önerme.` : ""
   ].filter(Boolean).join("\n");
 }
 

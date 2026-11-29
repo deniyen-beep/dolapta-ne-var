@@ -1,5 +1,5 @@
 import { sinirKontrol } from "./_limit.js";
-import { gemini, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI } from "./_gemini.js";
+import { gemini, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, zevkNotu } from "./_gemini.js";
 
 const OGUNLER = {
   "kahvaltı": "kahvaltılık tarifler (ör. menemen, omlet, pankek, gözleme, kahvaltılık börek, yumurtalı ekmek)",
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   const sinir = sinirKontrol(req, "tarif", 30, 6);
   if (sinir) return res.status(429).json({ hata: sinir });
 
-  const { malzemeler, tur, tercih, haric } = req.body || {};
+  const { malzemeler, tur, tercih, haric, begen, begenme } = req.body || {};
   if (!Array.isArray(malzemeler) || malzemeler.length === 0 || malzemeler.length > 30) {
     return res.status(400).json({ hata: "Malzeme listesi geçersiz." });
   }
@@ -29,6 +29,8 @@ export default async function handler(req, res) {
 Kullanıcının elindeki malzemeler: ${temiz}.
 ${istek}
 ${tercihKurallari(tercih)}
+${TURK_MUTFAGI}
+${zevkNotu(begen, begenme)}
 ${onceki.length ? `Bu tarifleri daha önce önerdin, bunlardan FARKLI tarifler öner: ${onceki.join(", ")}.` : ""}
 Bu malzemelerle yapılabilecek 4 tarif öner. Kısa ve öz yaz.
 Tarifler mümkün olduğunca sadece bu malzemeleri kullansın; tuz, yağ, su, karabiber gibi temel mutfak malzemeleri her evde var say. Gerçekten şart olan başka bir şey varsa "eksik_malzemeler" listesine yaz (en fazla 2 tane).
