@@ -7,8 +7,8 @@
   "scope": "/ilac/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFFFFF",
-  "theme_color": "#FFFFFF",
+  "background_color": "#3A49A4",
+  "theme_color": "#3A49A4",
   "lang": "tr",
   "categories": [
     "health",
