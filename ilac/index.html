@@ -474,6 +474,21 @@ textarea.inp{min-height:4.5rem;resize:vertical;border:1px solid var(--line);bord
 .chips button{font-size:.95rem}
 .sec .sc{letter-spacing:.02em;font-size:.85rem}
 .chips button .i{display:inline-block;vertical-align:-3px;margin-right:.3rem}
+.adimlar{margin:.4rem 0 1.2rem 1.3rem;color:#41475A}
+.onb .adimlar li{display:list-item;padding:.5rem 0 .5rem .2rem;border-bottom:1px solid #EFEBE3;line-height:1.5;font-size:.95rem;color:#41475A}
+.onb .adimlar li b{font-weight:600;color:#0E1220}
+.onb .btn.line{background:transparent;color:#0E1220;border:1px solid #0E1220}
+.basucu{position:fixed;inset:0;z-index:85;background:#05060B;color:#D9CDB4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(1rem + env(safe-area-inset-top)) 1.5rem calc(1.5rem + env(safe-area-inset-bottom))}
+.basucu .bs-ust{position:absolute;top:calc(1rem + env(safe-area-inset-top));left:1.2rem;right:1.2rem;display:flex;justify-content:space-between;align-items:center;font-size:.62rem;letter-spacing:.3em;color:#6E6A60}
+.basucu .bs-ust button{color:#8C877B;width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid #23252F;display:grid;place-items:center}
+.basucu .bs-saat{font-family:var(--serif);font-size:min(30vw,9rem);line-height:1;color:#E9DFCC;opacity:.85;letter-spacing:-.02em}
+.basucu .bs-tarih{font-size:.95rem;color:#8C877B;margin-top:.6rem}
+.basucu .bs-sira{margin-top:2.6rem;padding-top:1.4rem;border-top:1px solid #23252F;min-width:60%}
+.basucu .bs-sira span{display:block;font-size:.8rem;color:#8C877B}
+.basucu .bs-sira b{display:block;font-family:var(--serif);font-weight:400;font-size:2.2rem;color:#E9DFCC;margin:.25rem 0}
+.basucu .bs-sira em{font-style:normal;color:#B6AE9E}
+.basucu .bs-not{position:absolute;bottom:calc(1.5rem + env(safe-area-inset-bottom));left:1.5rem;right:1.5rem;font-size:.82rem;color:#6E6A60;line-height:1.5}
+.basucu .bs-not b{color:#8C877B;font-weight:500}
 .et{padding:1rem 0;border-bottom:1px solid var(--line2)}
 .et b{display:block;font-family:var(--serif);font-weight:500;font-size:1.15rem;margin:.45rem 0 .25rem}
 .et p{color:var(--ink2);font-size:.93rem;margin-top:.2rem}
@@ -1054,8 +1069,10 @@ function bugunCiz() {
 
   // Bilgi satırları
   if (g === t) {
-    if ("Notification" in window && Notification.permission === "default")
-      h += `<div class="notice n-gold"><div class="ni">${ic("bell", 18, 1.4)}</div><div class="nt"><b>Bildirimleri aç</b><span>Saati geldiğinde telefonun seni uyarsın</span></div><button class="pill-btn" onclick="bildirimIzni()">Aç</button></div>`;
+    if (izinDurumu() !== "granted")
+      h += `<div class="notice n-gold"><div class="ni">${ic("bell", 18, 1.4)}</div><div class="nt"><b>${izinDurumu() === "denied" ? "Bildirimler kapalı" : "Bildirimleri aç"}</b><span>${izinDurumu() === "yok" && iPhoneMu() && !anaEkrandaMi() ? "iPhone'da önce ana ekrana eklemen gerekiyor" : "Saati geldiğinde telefonun seni uyarsın"}</span></div><button class="pill-btn" onclick="izinEkrani()">${izinDurumu() === "default" ? "İzin ver" : "Nasıl?"}</button></div>`;
+    if (new Date().getHours() >= 20 && p.ilaclar.some(aktifIlac))
+      h += `<div class="notice n-em"><div class="ni">${ic("moon", 18, 1.4)}</div><div class="nt"><b>Başucu modu</b><span>Gece telefonu şarjda bu modda bırak; sabah ilacının saatinde sakin müzikle hatırlatsın</span></div><button class="pill-btn" onclick="basucuAc()">Aç</button></div>`;
     for (const m of p.ilaclar.filter(aktifIlac)) {
       const kg = kalanGun(m);
       if (m.stok != null && (m.stok <= 0 || (kg != null && kg <= (m.uyariGun || 5))))
@@ -1793,6 +1810,85 @@ function etkilesimGoster(j, adlar) {
   else sheetAc(`<div class="sh-head"><h3>İlaç etkileşimleri</h3><button class="closex" onclick="sheetKapat()" aria-label="Kapat">${ic("x", 18)}</button></div><div id="etIc">${ic_}</div>`);
 }
 
+// ---------- Bildirim izni: iste, olmuyorsa nasıl açılacağını göster ----------
+const iPhoneMu = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const anaEkrandaMi = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function izinDurumu() { return "Notification" in window ? Notification.permission : "yok"; }
+function izinEkrani(ilkAcilis) {
+  const n = izinDurumu();
+  if (n === "granted") { if (!ilkAcilis) toast("Bildirimler zaten açık"); return; }
+  const d = document.createElement("div"); d.className = "onb"; d.id = "izinEl";
+  let govde;
+  if (n === "default") govde = `
+    <h1 style="font-size:2rem">Hatırlatmaları kaçırma</h1>
+    <p>İlacının saati geldiğinde sana bildirim gönderebilmem için izin vermen gerekiyor. Düğmeye bastığında telefonun sana soracak; <b>“İzin Ver”</b> demen yeterli.</p>
+    <button class="btn" onclick="izinIste()">Bildirimlere izin ver</button>`;
+  else govde = izinYardimMetni(n);
+  d.innerHTML = `<div style="max-width:480px;margin:0 auto;width:100%;padding-top:1.4rem">
+    <div class="ezpin" style="margin:0 0 1.2rem;width:4.4rem;height:4.4rem">${ic("bell", 30, 1.3)}</div>${govde}
+    <button class="btn line" style="margin-top:.7rem" onclick="$('izinEl').remove()">${n === "default" ? "Şimdi değil" : "Tamam"}</button></div>`;
+  document.body.appendChild(d);
+}
+function izinYardimMetni(n) {
+  const adim = (l) => `<ol class="adimlar">${l.map(x => `<li>${x}</li>`).join("")}</ol>`;
+  if (n === "yok" && iPhoneMu() && !anaEkrandaMi()) return `<h1 style="font-size:2rem">Önce ana ekrana ekle</h1>
+    <p>iPhone, bildirimleri sadece ana ekrana eklenmiş uygulamalara izin veriyor. Bir kez yapman yeterli:</p>
+    ${adim(["Safari'nin altındaki <b>Paylaş</b> düğmesine bas (yukarı ok olan kare).", "<b>Ana Ekrana Ekle</b> → <b>Ekle</b> de.", "Safari'yi kapat, MediTime'ı <b>ana ekrandaki ikonundan</b> aç.", "Ayarlar → Bildirimler → <b>İzin ver</b>'e bas."])}`;
+  if (n === "yok") return `<h1 style="font-size:2rem">Bildirimler desteklenmiyor</h1>
+    <p>Bu tarayıcı bildirim gönderemiyor. iPhone'da Safari, Android'de Chrome kullanmanı öneririz. Bu arada <b>Ayarlar → Takvimime ekle</b> ile telefonun takvimi seni uyarabilir.</p>`;
+  if (iPhoneMu()) return `<h1 style="font-size:2rem">Bildirimler kapalı</h1><p>Daha önce izin verilmemiş. Telefonun ayarlarından açabilirsin:</p>
+    ${adim(["iPhone'un <b>Ayarlar</b> uygulamasını aç.", "<b>Bildirimler</b>'e dokun.", "Listeden <b>MediTime</b>'ı bul.", "<b>Bildirimlere İzin Ver</b>'i aç; <b>Sesler</b> de açık olsun.", "MediTime'a geri dön."])}`;
+  return `<h1 style="font-size:2rem">Bildirimler kapalı</h1><p>Daha önce izin verilmemiş. Şöyle açabilirsin:</p>
+    ${adim(["Ana ekranda <b>MediTime</b> ikonuna basılı tut → <b>Uygulama bilgisi</b> (ⓘ).", "<b>Bildirimler</b>'e dokun ve <b>açık</b> yap.", "Ana ekrana eklemediysen: Chrome'da adres çubuğundaki simgeye dokun → <b>İzinler</b> → <b>Bildirimler</b> → <b>İzin ver</b>.", "MediTime'a geri dön."])}`;
+}
+async function izinIste() {
+  try { await Notification.requestPermission(); } catch {}
+  $("izinEl")?.remove();
+  if (Notification.permission === "granted") {
+    toast("Bildirimler açık. Saatinde haber vereceğim.");
+    bildirimGonder("MediTime hazır", "Bildirimler açıldı. İlacının saati geldiğinde sana haber vereceğim.", "izin-tamam");
+  } else izinEkrani();
+  if (yigin.length) { sheetKapat(true); ayarlarAc(); } else ciz();
+}
+
+// ---------- Başucu modu: ekran açık kalır, saatinde sakin müzik çalar ----------
+let uyanikKilit = null, basucuSaat = null;
+async function uyanikTut() {
+  try { if ("wakeLock" in navigator && document.visibilityState === "visible") { uyanikKilit = await navigator.wakeLock.request("screen"); return true; } } catch {}
+  return false;
+}
+async function basucuAc() {
+  sheetKapat(true); sesHazir();
+  const d = document.createElement("div"); d.className = "basucu"; d.id = "basucuEl";
+  d.innerHTML = `<div class="bs-ust"><span>MEDITIME · BAŞUCU</span><button onclick="basucuKapat()" aria-label="Kapat">${ic("x", 20, 1.4)}</button></div>
+    <div class="bs-saat" id="bsSaat"></div><div class="bs-tarih" id="bsTarih"></div>
+    <div class="bs-sira" id="bsSira"></div>
+    <p class="bs-not" id="bsNot">Telefonu şarja tak ve bu ekranı açık bırak. İlacının saati geldiğinde sakin bir müzik çalar ve ilacın sesli okunur.</p>`;
+  document.body.appendChild(d);
+  const tut = await uyanikTut();
+  if (!tut) $("bsNot").innerHTML += `<br><br>Ekranın kendiliğinden kapanmaması için: ${iPhoneMu() ? "iPhone <b>Ayarlar → Ekran ve Parlaklık → Otomatik Kilit → Asla</b>" : "<b>Ayarlar → Ekran → Ekran zaman aşımı</b>'nı uzun bir süreye al"}. Sabah eski hâline getirmeyi unutma.`;
+  basucuCiz(); clearInterval(basucuSaat); basucuSaat = setInterval(basucuCiz, 15000);
+  // Ses izni için küçük ve kısık bir deneme: ekranda bir kez dokunulmuş oldu
+  if (S.ayar.ses) toast("Başucu modu açık. Ses seviyesini kontrol etmeyi unutma.");
+}
+function basucuCiz() {
+  if (!$("basucuEl")) return;
+  const s = new Date();
+  $("bsSaat").textContent = `${iki(s.getHours())}:${iki(s.getMinutes())}`;
+  $("bsTarih").textContent = `${GUN_U[s.getDay()]}, ${s.getDate()} ${AY[s.getMonth()]}`;
+  // Sıradaki doz: bugün kalanlar, yoksa yarının ilk dozu
+  const hepsi = [];
+  for (const p of S.profiller) {
+    for (const d of dozlar(p.id, bugun(), false)) if (!kayitAl(d) && dk(d.saat) >= simdiDk() - 30) hepsi.push({ d, yarin: false });
+    for (const d of dozlar(p.id, gunEkle(bugun(), 1), false)) hepsi.push({ d, yarin: true });
+  }
+  hepsi.sort((a, b) => (a.yarin - b.yarin) || a.d.saat.localeCompare(b.d.saat));
+  const x = hepsi[0];
+  $("bsSira").innerHTML = x ? `<span>Sıradaki ilaç</span><b>${x.yarin ? "Yarın " : ""}${esc(x.d.saat)}</b><em>${esc(x.d.m.ad)} ${esc(x.d.m.guc || "")} · ${esc(miktarYaz(x.d.m))}${S.profiller.length > 1 ? " · " + esc(gorunenAd(prof(x.d.pid))) : ""}</em>` : `<span>Planlı ilaç yok</span>`;
+}
+function basucuKapat() { clearInterval(basucuSaat); try { uyanikKilit?.release(); } catch {} uyanikKilit = null; $("basucuEl")?.remove(); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && $("basucuEl")) uyanikTut(); });
+
 // ---------- ECZANELER (konum) ----------
 const ILLER = ["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kırıkkale","Kırklareli","Kırşehir","Kilis","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Şanlıurfa","Şırnak","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak"];
 const EDEVLET = "https://www.turkiye.gov.tr/saglik-titck-nobetci-eczane-sorgulama";
@@ -1903,6 +1999,7 @@ function ekleMenu() {
       <button onclick="sheetKapat();ilacFormu(null,true)"><span class="mi" style="background:var(--gold-soft);color:var(--gold-deep)">${ic("camera")}</span><b>Kutuyu tara</b><span>Fotoğraftan otomatik doldur</span></button>
       <button onclick="sheetKapat();olcumFormu()"><span class="mi" style="background:#C2564B1f;color:#C2564B">${ic("activity")}</span><b>Ölçüm</b><span>Tansiyon, şeker, ateş…</span></button>
       <button onclick="sheetKapat();randevuFormu()"><span class="mi" style="background:#2F6FA81f;color:#2F6FA8">${ic("steth")}</span><b>Randevu</b><span>Doktor randevusu</span></button>
+      <button class="wide" onclick="basucuAc()"><span class="mi">${ic("moon")}</span><span><b>Başucu modu</b><span>Gece açık bırak, saatinde sakin müzikle hatırlatsın</span></span></button>
       <button class="wide" onclick="sheetKapat();eczaneAc()"><span class="mi">${ic("map")}</span><span><b>Eczane bul</b><span>Yakınındaki ve nöbetçi eczaneler</span></span></button>
     </div>`);
 }
@@ -1945,7 +2042,8 @@ function ayarlarAc() {
       ${satir("phone", "Aile bildirimi", prof().aile?.tel ? `${esc(prof().aile.ad)} · ${prof().aile.gecikme} dk gecikince` : "Doz gecikince WhatsApp'tan haber ver", ic("chevR", 18), "sheetKapat(true);aileFormu()")}
       ${satir("users", "Aile", `${S.profiller.length} kişi`, ic("chevR", 18), "sheetKapat(true);profilMenu()")}</div>
     <div class="card"><div class="lbl">Hatırlatma</div>
-      ${satir("bell", "Bildirimler", n === "granted" ? "Açık" : n === "denied" ? "Kapalı — telefonun ayarlarından açabilirsin" : n === "yok" ? "iPhone'da önce ana ekrana ekle" : "Henüz izin verilmedi", n === "default" ? `<button class="pill-btn" onclick="bildirimIzni()">Aç</button>` : "")}
+      ${satir("bell", "Bildirimler", n === "granted" ? "Açık" : n === "denied" ? "Kapalı — telefonun ayarlarından açabilirsin" : n === "yok" ? "iPhone'da önce ana ekrana ekle" : "Henüz izin verilmedi", n === "granted" ? "" : `<button class="pill-btn" onclick="izinEkrani()">${n === "default" ? "İzin ver" : "Nasıl?"}</button>`)}
+      ${satir("moon", "Başucu modu", "Ekran açık kalır, saatinde sakin müzik çalar", `<button class="pill-btn" onclick="basucuAc()">Aç</button>`)}
       ${satir("volume", "Sesli uyarı", "Saat gelince zil çalsın", `<button class="sw ${S.ayar.ses ? "on" : ""}" onclick="event.stopPropagation();S.ayar.ses=!S.ayar.ses;kaydet();this.classList.toggle('on')"></button>`)}
       <div style="padding:.3rem 0 .6rem"><div class="chips">${[["huzur", "Huzur (sakin müzik)"], ["kristal", "Kristal"], ["yumusak", "Yumuşak"], ["klasik", "Klasik"]].map(([k, a]) => `<button class="${(S.ayar.zil || "huzur") === k ? "on" : ""}" onclick="S.ayar.zil='${k}';kaydet();zil(true);this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${a}</button>`).join("")}</div></div>
       ${satir("konus", "Sesli okuma", "Saat gelince ilacın adını ve dozunu sesli okusun", konusVar() ? `<button class="sw ${S.ayar.konus !== false ? "on" : ""}" onclick="event.stopPropagation();S.ayar.konus=S.ayar.konus===false;kaydet();this.classList.toggle('on')"></button>` : "")}
@@ -2055,7 +2153,10 @@ function konusDene() {
 function sesHazir() {
   // iPhone sesli okumaya ancak bir dokunuştan sonra izin verir: ilk dokunuşta sessizce hazırla
   if (konusVar() && !konusHazir) { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); konusHazir = true; } catch {} }
-  try { sesCtx ||= new (window.AudioContext || window.webkitAudioContext)(); if (sesCtx.state === "suspended") sesCtx.resume(); } catch {} }
+  try { sesCtx ||= new (window.AudioContext || window.webkitAudioContext)(); if (sesCtx.state === "suspended") sesCtx.resume(); } catch {}
+  // Uygulama bildirimden açıldıysa müzik ilk dokunuşta başlar (telefonlar dokunmadan ses çalmaya izin vermez)
+  if (alarmSesBekliyor && $("alarmEl")) { alarmSesBekliyor = false; $("sesIpucu")?.remove(); setTimeout(() => { zil(); setTimeout(() => $("alarmEl") && konus(alarmMetinSon), zilSuresi()); }, 60); }
+}
 document.addEventListener("pointerdown", sesHazir, { passive: true });
 // "Huzur": yaklaşık 5 saniyelik sakin melodi — yumuşak akor zemini, arp benzeri pentatonik tınılar, hafif yankı
 function huzurCal() {
@@ -2097,12 +2198,7 @@ function zil(zorla) {
     else [[1319, 0], [1568, .14], [1976, .28], [2637, .42], [1976, 1.1], [2637, 1.24]].forEach(([f, t]) => nota(f, t, 1.1));
   } catch {}
 }
-async function bildirimIzni() {
-  if (!("Notification" in window)) { toast("iPhone'da önce Paylaş → Ana Ekrana Ekle, sonra oradan aç"); return; }
-  try { await Notification.requestPermission(); } catch {}
-  if (Notification.permission === "granted") toast("Bildirimler açık");
-  if (yigin.length) { sheetKapat(true); ayarlarAc(); } else ciz();
-}
+function bildirimIzni() { sheetKapat(true); izinEkrani(); }
 async function bildirimGonder(baslik, govde, tag, veri) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   const o = { body: govde, icon: "/ilac/icon-192.png", badge: "/ilac/icon-192.png", tag, renotify: true, requireInteraction: true, vibrate: [300, 150, 300, 150, 300], data: veri || {} };
@@ -2115,7 +2211,7 @@ async function bildirimGonder(baslik, govde, tag, veri) {
 }
 
 // ---------- Hatırlatma ekranı ----------
-let aktifAlarm = [], alarmSes;
+let aktifAlarm = [], alarmSes, alarmSesBekliyor = false, alarmMetinSon = "";
 function alarmGoster(liste) {
   liste.sort((a, b) => a.saat.localeCompare(b.saat));
   aktifAlarm = liste;
@@ -2131,6 +2227,9 @@ function alarmGoster(liste) {
   document.body.appendChild(d);
   zil(); titret([400, 200, 400, 200, 400]);
   const metin = alarmMetni(liste);
+  alarmMetinSon = metin;
+  alarmSesBekliyor = !(sesCtx && sesCtx.state === "running");
+  if (alarmSesBekliyor && S.ayar.ses) d.querySelector(".eyebrow").insertAdjacentHTML("afterend", `<div class="hint" id="sesIpucu" style="margin:.2rem 0 0">Müziği duymak için ekrana dokun</div>`);
   setTimeout(() => $("alarmEl") && konus(metin), zilSuresi());
   clearInterval(alarmSes); let n = 0;
   // Huzur müziği 5 sn sürdüğü için tekrarlar seyrek: 15 sn arayla 3 kez; diğer zillerde 5 sn arayla 8 kez
@@ -2284,6 +2383,7 @@ function karsilamaBitti() {
   S.ayar.isim = ($("onbAd").value || "").trim().slice(0, 20); S.ayar.hosgeldin = true; kaydet();
   $("onb").style.transition = ".4s"; $("onb").style.opacity = "0"; setTimeout(() => $("onb")?.remove(), 400);
   ciz(); sesHazir();
+  setTimeout(() => izinEkrani(true), 450);
 }
 
 // ---------- Başlangıç ----------
