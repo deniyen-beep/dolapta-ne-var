@@ -1,7 +1,8 @@
 // Şef servisi: tarif hakkında soru, tarifi değiştirme, haftalık menü, menüden tam tarif
 // POST { islem: "sor" | "degistir" | "menu" | "detay", ... }
+// GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
 import { sinirKontrol } from "./_limit.js";
-import { gemini, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI } from "./_gemini.js";
+import { gemini, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI } from "./_gemini.js";
 
 const DEGISIKLIK = {
   "kolay": "daha kolay ve daha az adımlı yap",
@@ -22,7 +23,53 @@ function tarifMetni(t) {
   ].join("\n");
 }
 
+const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const KATEGORI = ["kahvaltılık", "ana yemek", "çorba", "zeytinyağlı", "hamur işi", "tatlı", "ana yemek"];
+
+// İstanbul saatine göre bugünün tarihi ve gece yarısına kalan saniye
+function istanbulBugun() {
+  const s = new Date(Date.now() + 3 * 3600 * 1000);
+  const tarih = s.toISOString().slice(0, 10);
+  const kalan = 86400 - (s.getUTCHours() * 3600 + s.getUTCMinutes() * 60 + s.getUTCSeconds());
+  return { tarih, kalan, ay: s.getUTCMonth(), gun: s.getUTCDay(), sira: Math.floor(s.getTime() / 86400000) };
+}
+
+async function gununTarifi(req, res) {
+  const b = istanbulBugun();
+  // Herkes aynı adresi kullansın ki Vercel cevabı gün boyu saklasın (yapay zekâ günde birkaç kez çalışır)
+  if (req.query?.tarih !== b.tarih) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ tarih: b.tarih, yonlendir: true });
+  }
+  const sinir = sinirKontrol(req, "gunun", 20, 5);
+  if (sinir) return res.status(429).json({ hata: sinir });
+  const kategori = KATEGORI[b.sira % KATEGORI.length];
+  const prompt = `Sen Türk ev mutfağını çok iyi bilen bir şefsin. Bugün ${b.tarih}, ${AYLAR[b.ay]} ayı, ${GUNLER[b.gun]}.
+"Günün Tarifi" olarak tek bir ${kategori} tarifi seç: mevsimine uygun (${AYLAR[b.ay]} ayında bol bulunan malzemeler), herkesin evinde kolayca yapabileceği, sevilen bir Türk ev yemeği.
+Çok bilinen klasiklerden ya da yöresel güzel lezzetlerden olabilir. Seçimini tarihe göre çeşitlendir (seçim kodu: ${b.sira % 97}).
+${TURK_MUTFAGI}
+Malzeme miktarları 4 kişilik olsun. "eksik_malzemeler" boş liste olsun.
+SADECE tek bir JSON nesnesi döndür:
+${TARIF_SEMASI}
+Hepsi Türkçe olsun.`;
+  try {
+    const tarif = await gemini({ parts: [{ text: prompt }], temperature: 1.0, maxTokens: 2048 });
+    const t = Array.isArray(tarif) ? tarif[0] : tarif;
+    if (!t || !t.ad) throw new Error("boş tarif");
+    res.setHeader("Cache-Control", `public, max-age=0, s-maxage=${Math.max(60, b.kalan)}, stale-while-revalidate=600`);
+    return res.status(200).json({ tarih: b.tarih, tarif: t });
+  } catch (e) {
+    res.setHeader("Cache-Control", "no-store");
+    return hataCevabi(res, e);
+  }
+}
+
 export default async function handler(req, res) {
+  if (req.method === "GET" && req.query?.islem === "gunun") {
+    if (!process.env.GEMINI_API_KEY) return res.status(500).json({ hata: "Sunucuda GEMINI_API_KEY ayarlanmamış." });
+    return gununTarifi(req, res);
+  }
   if (req.method !== "POST") return res.status(405).json({ hata: "Sadece POST isteği kabul edilir." });
   if (!process.env.GEMINI_API_KEY) return res.status(500).json({ hata: "Sunucuda GEMINI_API_KEY ayarlanmamış." });
   const b = req.body || {};
