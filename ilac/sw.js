@@ -1,6 +1,6 @@
 // MediTime (İlaç Saatim) — service worker
 // Uygulamanın telefona yüklenebilmesi, internet yokken açılması ve bildirim düğmelerinin çalışması için.
-const CACHE = "ilac-v15";
+const CACHE = "ilac-v16";
 const SHELL = ["/ilac/", "/ilac/manifest.json", "/ilac/icon-192.png", "/ilac/icon-512.png", "/ilac/apple-touch-icon.png", "/ilac/logo.png", "/ilac/huzur.mp3"];
 
 self.addEventListener("install", e => {
@@ -50,7 +50,12 @@ async function bildirimGoster(v) {
   }
   const o = { body: govde, icon: "/ilac/icon-192.png", badge: "/ilac/icon-192.png", tag: v.tag || "meditime", renotify: true, requireInteraction: !!v.israr, vibrate: [300, 150, 300], data: veri };
   if (veri.dozlar) o.actions = [{ action: "aldim", title: "✓ Aldım" }, { action: "ertele", title: "10 dk ertele" }];
-  return self.registration.showNotification(baslik, o);
+  await self.registration.showNotification(baslik, o);
+  // Uygulama zaten ekrandaysa kendi hatırlatma ekranını gösteriyor; aynı bildirimi iki kez göstermeyelim
+  if (["zaman", "once", "bekliyor"].includes(v.tip)) {
+    const acik = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).some(c => c.visibilityState === "visible" && new URL(c.url).pathname.startsWith("/ilac"));
+    if (acik) for (const n of await self.registration.getNotifications({ tag: o.tag })) n.close();
+  }
 }
 self.addEventListener("push", e => {
   let v = {};
