@@ -4,6 +4,7 @@
 // bildirimlerde ilaç numarası gider, adı telefon kendi listesinden bulur.
 // POST { islem: "kur", ad, onay }              → takip eden kişi için aile grubu ve davet kodu
 // POST { islem: "katil", kod, ad, onay }       → davet koduyla gruba katılma
+// POST { islem: "tek" }                       → aile grubu olmadan, sadece kendi hatırlatmaları için kayıt (uygulama kapalıyken bildirim)
 // POST { islem: "push", uid, token, abonelik } → bu telefonun bildirim aboneliğini kaydet
 // POST { islem: "senk", uid, token, ozet }     → bu telefonun ilaç özetini gönder; aile durumunu al
 // POST { islem: "aldim", uid, token, gun, anahtarlar } → bildirimdeki "Aldım" düğmesi
@@ -145,6 +146,15 @@ export default async function handler(req, res) {
     }
     if (req.method !== "POST") return res.status(405).json({ hata: "Sadece POST." });
 
+    if (islem === "tek") {
+      const sinir = sinirKontrol(req, "aile", 20, 5);
+      if (sinir) return res.status(429).json({ hata: sinir });
+      const aid = idUret(), uid = idUret(), token = crypto.randomBytes(18).toString("base64url");
+      await yaz("uye:" + uid, { aid, ad: "", rol: "tek", token, gecikme: 30, katilma: Date.now() });
+      await yaz("aile:" + aid, { kod: null, tek: true, uyeler: [uid], t: Date.now() });
+      await kumeEkle("aileler", aid);
+      return res.status(200).json({ uid, token, rol: "tek" });
+    }
     if (islem === "kur" || islem === "katil") {
       const sinir = sinirKontrol(req, "aile", 20, 5);
       if (sinir) return res.status(429).json({ hata: sinir });
@@ -237,7 +247,7 @@ export default async function handler(req, res) {
       const aile = await oku("aile:" + u.aid);
       if (aile) {
         aile.uyeler = (aile.uyeler || []).filter(x => x !== uid);
-        if (!aile.uyeler.length) { await sil("aile:" + u.aid); await sil("kod:" + aile.kod); await kumeCikar("aileler", u.aid); }
+        if (!aile.uyeler.length) { await sil("aile:" + u.aid); if (aile.kod) await sil("kod:" + aile.kod); await kumeCikar("aileler", u.aid); }
         else await yaz("aile:" + u.aid, aile);
       }
       await sil("uye:" + uid);

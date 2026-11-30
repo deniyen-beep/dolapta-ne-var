@@ -2292,7 +2292,14 @@ function basucuKapat() { clearInterval(basucuSaat); try { uyanikKilit?.release()
 document.addEventListener("visibilitychange", () => { if (!document.hidden && $("basucuEl")) uyanikTut(); });
 
 // ---------- AİLE GRUBU (sunucu ile) ----------
-// S.aile = { uid, token, rol: "takipci" | "takip", kod }   ·   S.aileSon = son sunucu cevabı (çevrimdışı gösterim için)
+// S.aile = { uid, token, rol: "takipci" | "takip" | "tek", kod }  ("tek": grup yok, sadece kapalıyken kendi hatırlatmaları)
+const aileVar = () => S.aile && S.aile.rol !== "tek";
+// Bildirim izni verilmişse, aile grubu olmasa da sunucuya sadece ilaç saatlerini kaydet: uygulama kapalıyken de hatırlatma gelsin
+async function tekKayit() {
+  if (S.aile || S.ayar.bulut === false) return !!S.aile;
+  try { const j = await aileApi({ islem: "tek" }); S.aile = { uid: j.uid, token: j.token, rol: "tek" }; kaydet(); await aileSenk(); return true; } catch { return false; }
+}
+// S.aileSon = son sunucu cevabı (çevrimdışı gösterim için)
 async function aileApi(veri, get) {
   const r = await fetch("/api/aile" + (get ? "?" + new URLSearchParams(veri) : ""), get ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(veri) });
   const j = await r.json().catch(() => ({}));
@@ -2380,12 +2387,19 @@ async function aileSenk() {
     if (ui.tab === "bugun" && !yigin.length) ciz();
     if ($("aileIc")) aileIcCiz();
   } catch (e) {
-    if (e.cikis) { delete S.aile; delete S.aileSon; kaydet(); adlariYaz(); toast("Aile grubuyla bağlantı kesildi"); ciz(); }
+    if (e.cikis) { const tek = S.aile.rol === "tek"; delete S.aile; delete S.aileSon; kaydet(); adlariYaz(); if (!tek) toast("Aile grubuyla bağlantı kesildi"); ciz(); }
   } finally { aileCalisiyor = false; }
 }
 const b64Bayt = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function bulutTog(el) {
+  if (S.ayar.bulut === false) { S.ayar.bulut = true; kaydet(); el.classList.add("on"); if (await pushAbone()) toast("Kapalıyken hatırlatma açık"); return; }
+  S.ayar.bulut = false; el.classList.remove("on");
+  if (S.aile?.rol === "tek") { try { await aileApi({ islem: "ayril", uid: S.aile.uid, token: S.aile.token }); } catch {} delete S.aile; delete S.aileSon; }
+  kaydet(); toast("Kapalıyken hatırlatma kapatıldı");
+}
 async function pushAbone(sessiz) {
-  if (!S.aile || izinDurumu() !== "granted" || !("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+  if (izinDurumu() !== "granted" || !("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+  if (!S.aile && !(await tekKayit())) return false;
   try {
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
@@ -2398,12 +2412,12 @@ async function pushAbone(sessiz) {
 const ONAY_METNI = "İlaçlarımın adları, saatleri ve “Aldım” kayıtlarım aile grubumdaki takip eden kişiyle paylaşılsın. İlaç adları şifreli gönderilir; sunucuda sadece saatler ve “Aldım” kayıtları okunabilir durur. Bunun sağlık verisi olduğunu biliyorum; istediğim zaman gruptan ayrılarak verilerimi silebilirim.";
 function ailemAc(kod) {
   sheetAc(`<div class="sh-head"><h3>Ailem</h3><button class="closex" onclick="sheetKapat()" aria-label="Kapat">${ic("x", 18)}</button></div><div id="aileIc"></div>`, true);
-  if (kod && !S.aile) aileKatilFormu(kod); else aileIcCiz();
-  if (S.aile) aileSenk();
+  if (kod && !aileVar()) aileKatilFormu(kod); else aileIcCiz();
+  if (aileVar()) aileSenk();
 }
 function aileIcCiz() {
   const el = $("aileIc"); if (!el) return;
-  if (!S.aile) {
+  if (!aileVar()) {
     el.innerHTML = `<p style="color:var(--ink2);margin-bottom:1rem">Annen, baban ya da sevdiklerin kendi telefonlarında MediTime kullanırken onların ilaçlarını buradan takip edebilirsin. Bir dozu kaçırırlarsa sana bildirim gelir.</p>
       <button class="opt" style="margin-bottom:.6rem" onclick="aileKurFormu()"><i></i><span><b>Aile grubu kur</b><span>Ben ailemi takip edeceğim. Bir davet kodu alırım ve onlara gönderirim.</span></span></button>
       <button class="opt" onclick="aileKatilFormu()"><i></i><span><b>Aileme katıl</b><span>Bana bir davet kodu gönderildi. İlaçlarımı ailem görsün.</span></span></button>
@@ -2467,6 +2481,7 @@ async function aileBaslat(islem, veri) {
   if (!$("aOnay").checked) { toast("Devam etmek için paylaşım onayını işaretle"); return; }
   const ad = $("aAd").value.trim(); if (!ad) { toast("Adını yaz"); return; }
   try {
+    if (S.aile?.rol === "tek") { try { await aileApi({ islem: "ayril", uid: S.aile.uid, token: S.aile.token }); } catch {} delete S.aile; }
     const { ozel, acik } = await anahtarUret();
     const j = await aileApi({ islem, ad, onay: true, acik, ...veri });
     S.aile = { uid: j.uid, token: j.token, rol: j.rol, kod: j.kod, ozel, hedef: j.rol === "takip" ? j.takipciAcik : null };
@@ -2483,7 +2498,7 @@ const aileKatil = () => aileBaslat("katil", { kod: $("aKod").value.trim() });
 async function aileAyril() {
   if (!confirm("Aile grubundan ayrılmak istiyor musun? Sunucudaki ilaç bilgilerin silinir.")) return;
   try { await aileApi({ islem: "ayril", uid: S.aile.uid, token: S.aile.token }); } catch {}
-  delete S.aile; delete S.aileSon; kaydet(); adlariYaz(); sheetKapat(true); ciz(); toast("Gruptan ayrıldın");
+  delete S.aile; delete S.aileSon; kaydet(); adlariYaz(); sheetKapat(true); ciz(); toast("Gruptan ayrıldın"); pushAbone(true);
 }
 // Bugün ekranında takip eden kişi için "Ailem" bölümü
 function aileBolumu() {
@@ -2643,20 +2658,21 @@ function ayarlarAc() {
   sheetAc(`<div class="sh-head"><h3>Ayarlar</h3><button class="closex" onclick="sheetKapat()">${ic("x", 18)}</button></div>
     <div class="card"><div class="lbl">Sen</div>
       ${satir("user", "Adın", esc(S.ayar.isim || "Belirtilmedi"), ic("chevR", 18), "isimDegis()")}
-      ${satir("users", "Ailem", S.aile ? (S.aile.rol === "takipci" ? `Grup kuruldu · kod ${esc(S.aile.kod || "")}` : "Aile grubuna katıldın") : "Aileni takip et ya da aile grubuna katıl", ic("chevR", 18), "sheetKapat(true);ailemAc()")}
+      ${satir("users", "Ailem", aileVar() ? (S.aile.rol === "takipci" ? `Grup kuruldu · kod ${esc(S.aile.kod || "")}` : "Aile grubuna katıldın") : "Aileni takip et ya da aile grubuna katıl", ic("chevR", 18), "sheetKapat(true);ailemAc()")}
       ${satir("phone", "WhatsApp ile haber", prof().aile?.tel ? `${esc(prof().aile.ad)} · ${prof().aile.gecikme} dk gecikince` : "Doz gecikince WhatsApp mesajı hazırla", ic("chevR", 18), "sheetKapat(true);aileFormu()")}
       ${satir("users", "Aile", `${S.profiller.length} kişi`, ic("chevR", 18), "sheetKapat(true);profilMenu()")}</div>
     <div class="card"><div class="lbl">Hatırlatma</div>
       ${satir("bell", "Bildirimler", n === "granted" ? "Açık" : n === "denied" ? "Kapalı — telefonun ayarlarından açabilirsin" : n === "yok" ? "iPhone'da önce ana ekrana ekle" : "Henüz izin verilmedi", n === "granted" ? "" : `<button class="pill-btn" onclick="izinEkrani()">${n === "default" ? "İzin ver" : "Nasıl?"}</button>`)}
+      ${n === "granted" && "PushManager" in window ? satir("bell", "Uygulama kapalıyken hatırlat", S.ayar.bulut === false ? "Kapalı" : S.aile?.push ? "Açık · telefon kilitliyken de bildirim gelir" : "Açılıyor…", aileVar() ? "" : `<button class="sw ${S.ayar.bulut === false ? "" : "on"}" onclick="event.stopPropagation();bulutTog(this)"></button>`) : ""}
       ${satir("moon", "Başucu modu", "Ekran açık kalır, saatinde sakin müzik çalar", `<button class="pill-btn" onclick="basucuAc()">Aç</button>`)}
       ${satir("volume", "Sesli uyarı", "Saat gelince zil çalsın", `<button class="sw ${S.ayar.ses ? "on" : ""}" onclick="event.stopPropagation();S.ayar.ses=!S.ayar.ses;kaydet();this.classList.toggle('on')"></button>`)}
-      <div style="padding:.3rem 0 .6rem"><div class="chips">${[["huzur", "Huzur (sakin piyano, 10 sn)"], ["kristal", "Kristal"], ["yumusak", "Yumuşak"], ["klasik", "Klasik"]].map(([k, a]) => `<button class="${(S.ayar.zil || "huzur") === k ? "on" : ""}" onclick="S.ayar.zil='${k}';kaydet();zil(true);this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${a}</button>`).join("")}</div></div>
+      <div style="padding:.3rem 0 .6rem"><div class="chips">${[["huzur", "Huzur (sakin müzik kutusu, 12 sn)"], ["kristal", "Kristal"], ["yumusak", "Yumuşak"], ["klasik", "Klasik"]].map(([k, a]) => `<button class="${(S.ayar.zil || "huzur") === k ? "on" : ""}" onclick="S.ayar.zil='${k}';kaydet();zil(true);this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${a}</button>`).join("")}</div></div>
       ${satir("konus", "Sesli okuma", "Saat gelince ilacın adını ve dozunu sesli okusun", konusVar() ? `<button class="sw ${S.ayar.konus !== false ? "on" : ""}" onclick="event.stopPropagation();S.ayar.konus=S.ayar.konus===false;kaydet();this.classList.toggle('on')"></button>` : "")}
       ${konusVar() ? `<div style="padding:.3rem 0 .7rem"><div class="chips">${[["normal", "Normal hız"], ["yavas", "Yavaş"]].map(([k, a]) => `<button class="${(S.ayar.konusHiz || "normal") === k ? "on" : ""}" onclick="S.ayar.konusHiz='${k}';kaydet();this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${a}</button>`).join("")}<button onclick="konusDene()">${ic("volume", 16)} Dinle</button></div>
         <p class="hint">Uygulama açıkken çalışır. Ses gelmiyorsa telefonun sessizde olmadığından emin ol. iPhone'da Türkçe ses yoksa: Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Türkçe.</p></div>` : `<p class="hint">Bu tarayıcı sesli okumayı desteklemiyor.</p>`}
       ${satir("clock", "İlaçtan önce hatırlat", "Seçtiğin her süre için ayrı bildirim gelir", "")}
       <div style="padding:.1rem 0 .7rem"><div class="chips">${ONCE_SECENEK.map(n => `<button class="${onceListe().includes(n) ? "on" : ""}" onclick="onceTog(${n},this)">${n} dk önce</button>`).join("")}</div>
-        <p class="hint">Hiçbirini seçmezsen sadece ilaç saatinde hatırlatırım. Uygulama kapalıyken de gelmesi için aşağıdan takvime ekle.</p></div>
+        <p class="hint">Hiçbirini seçmezsen sadece ilaç saatinde hatırlatırım. Uygulama kapalıyken de gelir (bildirim izni ve ana ekrana ekleme gerekli).</p></div>
       ${satir("clock", "Deneme", "Hatırlatma ekranını gör", `<button class="pill-btn" onclick="denemeAlarm()">Dene</button>`)}</div>
     <div class="card"><div class="lbl">Uygulama kapalıyken</div>
       <p class="muted" style="font-weight:500;font-size:.9rem;margin-bottom:.8rem">Telefonun kendi takvimi, uygulama kapalıyken bile ilaç saatlerini ve randevularını hatırlatır. İlaçlarını değiştirdikten sonra bir kez daha bas, açılan ekranda <b>“Tümünü ekle”</b> de.</p>
@@ -2770,7 +2786,7 @@ async function huzurHazirla() {
   if (huzurBuf || !huzurHam || !sesCtx) return;
   try { huzurBuf = await new Promise((ok, no) => sesCtx.decodeAudioData(huzurHam.slice(0), ok, no)); } catch {}
 }
-// "Huzur": 10 saniyelik sakin piyano müziği (ilac/huzur.mp3)
+// "Huzur": 12 saniyelik sakin müzik kutusu ve yumuşak akorlar (ilac/huzur.mp3)
 function huzurCal() {
   const cal = () => {
     if (!huzurBuf) return;
@@ -2780,7 +2796,7 @@ function huzurCal() {
   };
   if (huzurBuf) cal(); else huzurHazirla().then(cal);
 }
-const zilSuresi = () => !S.ayar.ses ? 300 : (S.ayar.zil || "huzur") === "huzur" ? 10300 : 1800;
+const zilSuresi = () => !S.ayar.ses ? 300 : (S.ayar.zil || "huzur") === "huzur" ? 12300 : 1800;
 function zil(zorla) {
   if (!S.ayar.ses && !zorla) return;
   try {
@@ -3023,7 +3039,8 @@ if ("serviceWorker" in navigator) {
 
 ciz();
 if (S.ayar.hosgeldin) setTimeout(() => ui.katil ? ailemAc(ui.katil) : izinEkrani(true), 700);
-if (S.aile) { aileSenk(); pushAbone(true); }
+if (S.aile) aileSenk();
+pushAbone(true);
 setInterval(() => { if (S.aile && !document.hidden) aileSenk(); }, 120000);
 if (!S.ayar.hosgeldin) karsilama();
 kontrol();
