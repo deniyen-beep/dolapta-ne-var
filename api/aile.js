@@ -1,4 +1,7 @@
 // MediTime — aile grubu ve sunucudan bildirim
+// Gizlilik: ilaç adı, gücü, miktarı, rengi ve nasıl alındığı telefonlarda şifrelenir (AES-GCM, anahtar ECDH ile
+// sadece takip eden kişi ve ilgili üyenin telefonunda hesaplanır). Sunucu sadece saatleri ve plan bilgisini görür;
+// bildirimlerde ilaç numarası gider, adı telefon kendi listesinden bulur.
 // POST { islem: "kur", ad, onay }              → takip eden kişi için aile grubu ve davet kodu
 // POST { islem: "katil", kod, ad, onay }       → davet koduyla gruba katılma
 // POST { islem: "push", uid, token, abonelik } → bu telefonun bildirim aboneliğini kaydet
@@ -16,6 +19,7 @@ const HARF = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const kodUret = () => Array.from(crypto.randomBytes(6), b => HARF[b % HARF.length]).join("");
 const idUret = () => crypto.randomBytes(9).toString("base64url");
 const temiz = (s, n = 40) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+const acikAnahtar = j => j && j.kty === "EC" && j.crv === "P-256" && typeof j.x === "string" && typeof j.y === "string" && j.x.length < 60 && j.y.length < 60 ? { kty: "EC", crv: "P-256", x: j.x, y: j.y } : null;
 const GUN_U = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 
 async function vapid() {
@@ -51,7 +55,6 @@ function bugunkuDozlar(ozet, z) {
   return out.sort((a, b) => a.saat.localeCompare(b.saat));
 }
 const alindiMi = (u, gun, key) => u.ozet?.kayit?.[gun]?.[key] || u.uzak?.[gun]?.[key];
-const miktar = m => `${String(m.miktar ?? 1).replace(".", ",")} ${m.birim || ""}`.trim();
 
 // Bir üyenin bugünkü durumu (takip eden kişinin ekranı için)
 function durumOzeti(u) {
@@ -60,9 +63,10 @@ function durumOzeti(u) {
   const liste = ds.map(d => {
     const k = alindiMi(u, z.gun, d.key), f = z.dk - dkS(d.saat);
     const durum = k ? (k.d === "skip" ? "atlandi" : "alindi") : f >= (u.gecikme || 30) ? "kacirildi" : f >= 0 ? "simdi" : "bekliyor";
-    return { saat: d.saat, ad: d.m.ad, guc: d.m.guc || "", miktar: miktar(d.m), renk1: d.m.renk1, renk2: d.m.renk2, form: d.m.form, durum, t: k?.t || null };
+    return { saat: d.saat, id: d.m.id, durum, t: k?.t || null };
   });
-  return { ad: u.ad, rol: u.rol, liste, guncel: u.guncel || null, push: !!u.push };
+  const gizli = Object.fromEntries((u.ozet.ilaclar || []).filter(m => m.gizli).map(m => [m.id, m.gizli]));
+  return { ad: u.ad, rol: u.rol, liste, gizli, acik: u.acik || null, guncel: u.guncel || null, push: !!u.push };
 }
 
 async function pushGonder(uid, u, yuk) {
@@ -95,32 +99,32 @@ async function tara(site) {
         const fark = dkS(d.saat) + 1440 - z.dk, kim = `${yarin.gun}:${uid}:${d.key}`, o = once.find(n => fark > 0 && fark <= n);
         if (o == null || !(await birKez(`h:${kim}:o${o}`, 86400))) continue;
         for (const n of once.filter(n => n > o)) await birKez(`h:${kim}:o${n}`, 86400);
-        if (await pushGonder(uid, u, { baslik: `${fark} dk sonra: ${d.m.ad}`, govde: `${d.saat} · ${d.m.ad}${d.m.guc ? " " + d.m.guc : ""} — ${miktar(d.m)}`, tag: `once-${yarin.gun}-${d.saat}` })) gonderilen++;
+        if (await pushGonder(uid, u, { tip: "once", dk: fark, saat: d.saat, uid, ilac: d.m.id, baslik: `${fark} dk sonra ilaç zamanı`, govde: `Saat ${d.saat}`, tag: `once-${yarin.gun}-${d.saat}` })) gonderilen++;
       }
       for (const d of bugunkuDozlar(u.ozet, z)) {
         if (alindiMi(u, z.gun, d.key)) continue;
         const fark = dkS(d.saat) - z.dk, kim = `${z.gun}:${uid}:${d.key}`;
-        const govde = `${d.saat} · ${d.m.ad}${d.m.guc ? " " + d.m.guc : ""} — ${miktar(d.m)}${d.m.nasil && d.m.nasil !== "Fark etmez" ? " (" + d.m.nasil + ")" : ""}`;
+        const govde = `Saat ${d.saat} · ayrıntılar için dokun`, bilgi = { saat: d.saat, uid, ilac: d.m.id };
         const veri = { dozlar: [[u.ozet.pid, d.key]], gun: z.gun, uzak: { uid, token: u.token } };
         // 1) İlaçtan önce (en yakın süre için bir kez)
         const o = once.find(n => fark > 0 && fark <= n);
         if (o != null && await birKez(`h:${kim}:o${o}`, 86400)) {
           for (const n of once.filter(n => n > o)) await birKez(`h:${kim}:o${n}`, 86400);
-          if (await pushGonder(uid, u, { baslik: `${fark} dk sonra: ${d.m.ad}`, govde, tag: `once-${z.gun}-${d.saat}` })) gonderilen++;
+          if (await pushGonder(uid, u, { ...bilgi, tip: "once", dk: fark, baslik: `${fark} dk sonra ilaç zamanı`, govde: `Saat ${d.saat}`, tag: `once-${z.gun}-${d.saat}` })) gonderilen++;
         }
         // 2) Saatinde ve 15 dk sonra bir kez daha
         if (fark <= 0 && fark > -15 && await birKez(`h:${kim}:z`, 86400)) {
-          if (await pushGonder(uid, u, { baslik: `${d.m.ad} zamanı`, govde, tag: `ilac-${z.gun}-${d.key}`, israr: true, veri })) gonderilen++;
+          if (await pushGonder(uid, u, { ...bilgi, tip: "zaman", baslik: "İlaç zamanı", govde, tag: `ilac-${z.gun}-${d.key}`, israr: true, veri })) gonderilen++;
         } else if (fark <= -15 && fark > -60 && await birKez(`h:${kim}:z2`, 86400)) {
           await birKez(`h:${kim}:z`, 86400);
-          if (await pushGonder(uid, u, { baslik: `${d.m.ad} dozu bekliyor`, govde, tag: `ilac-${z.gun}-${d.key}`, israr: true, veri })) gonderilen++;
+          if (await pushGonder(uid, u, { ...bilgi, tip: "bekliyor", baslik: "İlaç dozu bekliyor", govde, tag: `ilac-${z.gun}-${d.key}`, israr: true, veri })) gonderilen++;
         }
         // 3) Gecikince takip eden kişiye haber
         const gec = u.gecikme || 30;
         if (-fark >= gec && -fark < gec + 240) for (const [tid, t] of Object.entries(uyeler)) {
           if (tid === uid || t.rol !== "takipci" || !t.push) continue;
           if (!(await birKez(`t:${tid}:${kim}`, 86400))) continue;
-          if (await pushGonder(tid, t, { baslik: `${u.ad} ilacını almadı`, govde: `Saat ${d.saat} · ${d.m.ad} dozu ${-fark} dakikadır bekliyor. Bir arayıp sormak ister misin?`, tag: `aile-${kim}`, israr: true })) gonderilen++;
+          if (await pushGonder(tid, t, { ...bilgi, tip: "aile", uyeAd: u.ad, dk: -fark, baslik: `${u.ad} ilacını almadı`, govde: `Saat ${d.saat} dozu ${-fark} dakikadır bekliyor. Bir arayıp sormak ister misin?`, tag: `aile-${kim}`, israr: true })) gonderilen++;
         }
       }
     }
@@ -145,13 +149,14 @@ export default async function handler(req, res) {
       const sinir = sinirKontrol(req, "aile", 20, 5);
       if (sinir) return res.status(429).json({ hata: sinir });
       if (b.onay !== true) return res.status(400).json({ hata: "Devam etmek için paylaşım onayı gerekli." });
-      const ad = temiz(b.ad, 20);
+      const ad = temiz(b.ad, 20), acik = acikAnahtar(b.acik);
+      if (!acik) return res.status(400).json({ hata: "Şifreleme anahtarı oluşturulamadı. Uygulamayı güncelleyip tekrar dene." });
       if (!ad) return res.status(400).json({ hata: "Adını yaz." });
       let aid, aile;
       if (islem === "kur") {
         aid = idUret();
         let kod; for (let i = 0; i < 5; i++) { kod = kodUret(); if (!(await oku("kod:" + kod))) break; }
-        aile = { kod, uyeler: [], t: Date.now() };
+        aile = { kod, uyeler: [], t: Date.now(), takipciAcik: acik };
         await yaz("kod:" + kod, aid);
         await kumeEkle("aileler", aid);
       } else {
@@ -163,10 +168,10 @@ export default async function handler(req, res) {
       }
       const uid = idUret(), token = crypto.randomBytes(18).toString("base64url");
       const rol = islem === "kur" ? "takipci" : "takip";
-      await yaz("uye:" + uid, { aid, ad, rol, token, gecikme: 30, katilma: Date.now(), onay: Date.now() });
+      await yaz("uye:" + uid, { aid, ad, rol, token, acik, gecikme: 30, katilma: Date.now(), onay: Date.now() });
       aile.uyeler = [...(aile.uyeler || []), uid];
       await yaz("aile:" + aid, aile);
-      return res.status(200).json({ uid, token, rol, kod: aile.kod });
+      return res.status(200).json({ uid, token, rol, kod: aile.kod, takipciAcik: aile.takipciAcik });
     }
 
     const g = await giris(b);
@@ -188,8 +193,8 @@ export default async function handler(req, res) {
           pid: temiz(o.pid, 20), tz: Math.max(-720, Math.min(840, Number.isFinite(Number(o.tz)) ? Number(o.tz) : 180)),
           once: (Array.isArray(o.once) ? o.once : []).map(Number).filter(n => n > 0 && n <= 240).slice(0, 4),
           ilaclar: o.ilaclar.slice(0, 40).map(m => ({
-            id: temiz(m.id, 16), ad: temiz(m.ad, 40), guc: temiz(m.guc, 20), miktar: Number(m.miktar) || 1, birim: temiz(m.birim, 14), form: temiz(m.form, 12),
-            renk1: temiz(m.renk1, 9), renk2: temiz(m.renk2, 9), nasil: temiz(m.nasil, 20), plan: temiz(m.plan, 10),
+            id: temiz(m.id, 16), plan: temiz(m.plan, 10),
+            gizli: typeof m.gizli === "string" && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(m.gizli) && m.gizli.length < 2400 ? m.gizli : undefined,
             gunler: (Array.isArray(m.gunler) ? m.gunler : []).map(Number).filter(n => n >= 0 && n <= 6), aralik: Number(m.aralik) || 2,
             saatler: (Array.isArray(m.saatler) ? m.saatler : []).filter(s => /^\d{2}:\d{2}$/.test(s)).slice(0, 12),
             baslangic: temiz(m.baslangic, 10), bitis: temiz(m.bitis, 10), durdu: temiz(m.durdu, 10)

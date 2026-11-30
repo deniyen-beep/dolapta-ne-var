@@ -2299,12 +2299,68 @@ async function aileApi(veri, get) {
   if (!r.ok) { const e = new Error(j.hata || "Bağlanılamadı"); e.kurulum = j.kurulum; e.cikis = j.cikis; throw e; }
   return j;
 }
-function aileOzet() {
+// Uçtan uca şifreleme: ilaç adları sunucuya şifreli gider. Anahtar sadece aile telefonlarında durur.
+// Her üye ile takip eden kişi arasında ECDH (P-256) ortak anahtarı → AES-GCM.
+const ksub = crypto.subtle, b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function anahtarUret() {
+  const k = await ksub.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
+  const ozel = await ksub.exportKey("jwk", k.privateKey), acik = await ksub.exportKey("jwk", k.publicKey);
+  return { ozel, acik: { kty: "EC", crv: "P-256", x: acik.x, y: acik.y } };
+}
+const anahtarBellek = new Map();
+async function ortakAnahtar(ozelJwk, acikJwk) {
+  const id = acikJwk.x + acikJwk.y;
+  if (!anahtarBellek.has(id)) anahtarBellek.set(id, (async () => {
+    const oz = await ksub.importKey("jwk", ozelJwk, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+    const ac = await ksub.importKey("jwk", { kty: "EC", crv: "P-256", x: acikJwk.x, y: acikJwk.y, ext: true }, { name: "ECDH", namedCurve: "P-256" }, false, []);
+    return ksub.deriveKey({ name: "ECDH", public: ac }, oz, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  })());
+  return anahtarBellek.get(id);
+}
+async function sifrele(key, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await ksub.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return b64u(iv) + "." + b64u(ct);
+}
+async function coz(key, s) {
+  const [iv, ct] = String(s).split(".");
+  return JSON.parse(new TextDecoder().decode(await ksub.decrypt({ name: "AES-GCM", iv: b64Bayt(iv) }, key, b64Bayt(ct))));
+}
+const gizliBilgi = m => ({ ad: m.ad, guc: m.guc, miktar: miktarYaz(m), form: m.form, renk1: m.renk1, renk2: m.renk2, nasil: m.nasil });
+async function aileOzet() {
   const p = S.profiller[0], kayit = {};
   for (let i = 0; i < 8; i++) { const g = gunEkle(bugun(), -i); if (p.kayit[g]) kayit[g] = Object.fromEntries(Object.entries(p.kayit[g]).filter(([k]) => !k.includes("@~"))); }
-  return { pid: p.id, ad: gorunenAd(p) === "Ben" ? (S.ayar.isim || "Ben") : gorunenAd(p), tz: -new Date().getTimezoneOffset(), once: onceListe(),
-    ilaclar: p.ilaclar.filter(m => m.plan !== "gerekirse").map(m => ({ id: m.id, ad: m.ad, guc: m.guc, miktar: m.miktar, birim: m.birim, form: m.form, renk1: m.renk1, renk2: m.renk2, nasil: m.nasil, plan: m.plan, gunler: m.gunler, aralik: m.aralik, saatler: m.saatler, baslangic: m.baslangic, bitis: m.bitis, durdu: m.durdu })),
-    kayit };
+  // Sadece takip edilen kişi, ilaç adlarını takip eden kişinin açık anahtarıyla şifreleyip gönderir
+  const key = S.aile.rol === "takip" && S.aile.ozel && S.aile.hedef ? await ortakAnahtar(S.aile.ozel, S.aile.hedef) : null;
+  const ilaclar = [];
+  for (const m of p.ilaclar.filter(m => m.plan !== "gerekirse"))
+    ilaclar.push({ id: m.id, plan: m.plan, gunler: m.gunler, aralik: m.aralik, saatler: m.saatler, baslangic: m.baslangic, bitis: m.bitis, durdu: m.durdu, gizli: key ? await sifrele(key, gizliBilgi(m)) : undefined });
+  return { pid: p.id, ad: gorunenAd(p) === "Ben" ? (S.ayar.isim || "Ben") : gorunenAd(p), tz: -new Date().getTimezoneOffset(), once: onceListe(), ilaclar, kayit };
+}
+// Takip eden kişinin telefonunda: üyelerin şifreli ilaç bilgilerini çöz ve listeye ekle
+async function aileCoz(uyeler) {
+  for (const x of uyeler || []) {
+    const bilgi = {};
+    if (S.aile.ozel && x.acik) {
+      try { const key = await ortakAnahtar(S.aile.ozel, x.acik); for (const [id, g] of Object.entries(x.gizli || {})) { try { bilgi[id] = await coz(key, g); } catch {} } } catch {}
+    }
+    x.liste = (x.liste || []).map(d => ({ ...d, ...(bilgi[d.id] || { ad: "Şifreli ilaç", guc: "", miktar: "" }) }));
+    x.adlar = Object.fromEntries(Object.entries(bilgi).map(([id, b]) => [id, [b.ad, b.guc].filter(Boolean).join(" ")]));
+    delete x.gizli;
+  }
+  return uyeler || [];
+}
+// Bildirimlerde ilaç adını gösterebilmek için adları sadece bu telefonda (servis çalışanının okuyacağı yerde) tut
+async function adlariYaz(uyeler) {
+  if (!("caches" in window)) return;
+  try {
+    const c = await caches.open("meditime-adlar");
+    if (!S.aile) { await c.delete("/ilac/_adlar.json"); return; }
+    const benim = Object.fromEntries(S.profiller[0].ilaclar.map(m => [m.id, [m.ad, m.guc].filter(Boolean).join(" ")]));
+    const harita = { [S.aile.uid]: benim };
+    for (const x of uyeler || []) if (x.adlar) harita[x.id] = x.adlar;
+    await c.put("/ilac/_adlar.json", new Response(JSON.stringify(harita), { headers: { "Content-Type": "application/json" } }));
+  } catch {}
 }
 let aileZaman = null, aileCalisiyor = false;
 function aileSenkSonra() { if (!S.aile) return; clearTimeout(aileZaman); aileZaman = setTimeout(aileSenk, 2500); }
@@ -2312,16 +2368,19 @@ async function aileSenk() {
   if (!S.aile || aileCalisiyor || !navigator.onLine) return;
   aileCalisiyor = true;
   try {
-    const j = await aileApi({ islem: "senk", uid: S.aile.uid, token: S.aile.token, ozet: aileOzet() });
+    const j = await aileApi({ islem: "senk", uid: S.aile.uid, token: S.aile.token, ozet: await aileOzet() });
     // Bildirimdeki "Aldım" ile sunucuya düşen kayıtları uygulamaya işle
     const pid = S.profiller[0].id;
     for (const [gun, gv] of Object.entries(j.uzak || {})) for (const key of Object.keys(gv)) if (!(S.profiller[0].kayit[gun] || {})[key]) al(pid, key, gun, true);
+    if (j.uyeler) j.uyeler = await aileCoz(j.uyeler);
+    if (j.takipciAcik && !S.aile.hedef) S.aile.hedef = j.takipciAcik;
     S.aileSon = { ...j, t: Date.now() }; S.aile.kod = j.kod || S.aile.kod;
+    adlariYaz(j.uyeler);
     try { localStorage.setItem(ANAHTAR, JSON.stringify(S)); } catch {}
     if (ui.tab === "bugun" && !yigin.length) ciz();
     if ($("aileIc")) aileIcCiz();
   } catch (e) {
-    if (e.cikis) { delete S.aile; delete S.aileSon; kaydet(); toast("Aile grubuyla bağlantı kesildi"); ciz(); }
+    if (e.cikis) { delete S.aile; delete S.aileSon; kaydet(); adlariYaz(); toast("Aile grubuyla bağlantı kesildi"); ciz(); }
   } finally { aileCalisiyor = false; }
 }
 const b64Bayt = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
@@ -2336,7 +2395,7 @@ async function pushAbone(sessiz) {
     return true;
   } catch (e) { if (!sessiz) toast("Bildirim aboneliği yapılamadı: " + e.message); return false; }
 }
-const ONAY_METNI = "İlaçlarımın adları, saatleri ve “Aldım” kayıtlarım aile grubumdaki takip eden kişiyle paylaşılsın ve bu amaçla sunucuda saklansın. Bunun sağlık verisi olduğunu biliyorum; istediğim zaman gruptan ayrılarak verilerimi silebilirim.";
+const ONAY_METNI = "İlaçlarımın adları, saatleri ve “Aldım” kayıtlarım aile grubumdaki takip eden kişiyle paylaşılsın. İlaç adları şifreli gönderilir; sunucuda sadece saatler ve “Aldım” kayıtları okunabilir durur. Bunun sağlık verisi olduğunu biliyorum; istediğim zaman gruptan ayrılarak verilerimi silebilirim.";
 function ailemAc(kod) {
   sheetAc(`<div class="sh-head"><h3>Ailem</h3><button class="closex" onclick="sheetKapat()" aria-label="Kapat">${ic("x", 18)}</button></div><div id="aileIc"></div>`, true);
   if (kod && !S.aile) aileKatilFormu(kod); else aileIcCiz();
@@ -2348,7 +2407,7 @@ function aileIcCiz() {
     el.innerHTML = `<p style="color:var(--ink2);margin-bottom:1rem">Annen, baban ya da sevdiklerin kendi telefonlarında MediTime kullanırken onların ilaçlarını buradan takip edebilirsin. Bir dozu kaçırırlarsa sana bildirim gelir.</p>
       <button class="opt" style="margin-bottom:.6rem" onclick="aileKurFormu()"><i></i><span><b>Aile grubu kur</b><span>Ben ailemi takip edeceğim. Bir davet kodu alırım ve onlara gönderirim.</span></span></button>
       <button class="opt" onclick="aileKatilFormu()"><i></i><span><b>Aileme katıl</b><span>Bana bir davet kodu gönderildi. İlaçlarımı ailem görsün.</span></span></button>
-      <div class="notice n-em" style="margin-top:1rem"><div class="ni">${ic("shield", 20, 2)}</div><div class="nt"><b>Gizlilik</b><span>Sadece gruba katılan ve onay veren kişilerin ilaç bilgileri paylaşılır. Gruptan ayrılınca sunucudaki bilgiler silinir.</span></div></div>`;
+      <div class="notice n-em" style="margin-top:1rem"><div class="ni">${ic("shield", 20, 2)}</div><div class="nt"><b>Gizlilik</b><span>İlaç adları telefonda şifrelenir; sunucu, uygulamayı yapanlar dahil kimse adları okuyamaz. Şifreyi açan anahtar sadece takip eden kişinin telefonunda durur. Gruptan ayrılınca sunucudaki bilgiler silinir.</span></div></div>`;
     return;
   }
   const son = S.aileSon || {}, takipci = S.aile.rol === "takipci";
@@ -2360,6 +2419,7 @@ function aileIcCiz() {
       <div style="font-size:2.3rem;font-weight:900;letter-spacing:.18em;color:var(--blue);margin:.2rem 0 .6rem">${esc(S.aile.kod || "…")}</div>
       <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(davet)}">WhatsApp'tan gönder</a><button class="btn soft" style="margin-top:.5rem;width:100%" onclick="navigator.clipboard?.writeText(${esc(JSON.stringify(davet))}).then(()=>toast('Davet mesajı kopyalandı'))">Davet mesajını kopyala</button>
       <p class="hint" style="margin-top:.7rem">Annene ve babana gönder; kendi telefonlarında “Aileme katıl” deyip bu kodu girsinler.</p></div>`;
+    h += `<p class="hint" style="margin:.2rem 0 0">🔒 İlaç adlarını çözen anahtar sadece bu telefonda. Telefonu değiştirir ya da uygulamayı silersen grubu yeniden kurman gerekir.</p>`;
     h += `<div class="sec"><h3>Takip ettiklerim</h3><button class="sc" onclick="aileSenk()">Yenile</button></div>`;
     h += (son.uyeler || []).length ? son.uyeler.map(aileUyeKart).join("") : `<div class="empty"><h3>Henüz kimse katılmadı</h3><p>Davet kodunu gönderdiğin kişiler katılınca burada görünür.</p></div>`;
   } else {
@@ -2407,8 +2467,9 @@ async function aileBaslat(islem, veri) {
   if (!$("aOnay").checked) { toast("Devam etmek için paylaşım onayını işaretle"); return; }
   const ad = $("aAd").value.trim(); if (!ad) { toast("Adını yaz"); return; }
   try {
-    const j = await aileApi({ islem, ad, onay: true, ...veri });
-    S.aile = { uid: j.uid, token: j.token, rol: j.rol, kod: j.kod };
+    const { ozel, acik } = await anahtarUret();
+    const j = await aileApi({ islem, ad, onay: true, acik, ...veri });
+    S.aile = { uid: j.uid, token: j.token, rol: j.rol, kod: j.kod, ozel, hedef: j.rol === "takip" ? j.takipciAcik : null };
     if (!S.ayar.isim && islem === "kur") S.ayar.isim = ad;
     kaydet(); toast(islem === "kur" ? "Aile grubun hazır" : "Aile grubuna katıldın");
     if (izinDurumu() === "default") { try { await Notification.requestPermission(); } catch {} }
@@ -2422,7 +2483,7 @@ const aileKatil = () => aileBaslat("katil", { kod: $("aKod").value.trim() });
 async function aileAyril() {
   if (!confirm("Aile grubundan ayrılmak istiyor musun? Sunucudaki ilaç bilgilerin silinir.")) return;
   try { await aileApi({ islem: "ayril", uid: S.aile.uid, token: S.aile.token }); } catch {}
-  delete S.aile; delete S.aileSon; kaydet(); sheetKapat(true); ciz(); toast("Gruptan ayrıldın");
+  delete S.aile; delete S.aileSon; kaydet(); adlariYaz(); sheetKapat(true); ciz(); toast("Gruptan ayrıldın");
 }
 // Bugün ekranında takip eden kişi için "Ailem" bölümü
 function aileBolumu() {

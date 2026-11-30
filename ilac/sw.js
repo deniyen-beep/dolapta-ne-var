@@ -1,6 +1,6 @@
 // MediTime (İlaç Saatim) — service worker
 // Uygulamanın telefona yüklenebilmesi, internet yokken açılması ve bildirim düğmelerinin çalışması için.
-const CACHE = "ilac-v14";
+const CACHE = "ilac-v15";
 const SHELL = ["/ilac/", "/ilac/manifest.json", "/ilac/icon-192.png", "/ilac/icon-512.png", "/ilac/apple-touch-icon.png", "/ilac/logo.png", "/ilac/huzur.mp3"];
 
 self.addEventListener("install", e => {
@@ -33,14 +33,29 @@ self.addEventListener("fetch", e => {
 });
 
 // Sunucudan gelen bildirim (aile grubu): ilaç saati, ilaçtan önce, aileden biri ilacını almadı
+// Sunucu bildirime ilaç adı koymaz (adlar şifreli). Adı bu telefondaki listeden bulup gösteririz.
+async function ilacAdi(uid, id) {
+  try { const r = await (await caches.open("meditime-adlar")).match("/ilac/_adlar.json"); if (!r) return ""; const h = await r.json(); return (h[uid] || {})[id] || ""; } catch { return ""; }
+}
+async function bildirimGoster(v) {
+  const veri = v.veri || {};
+  if (String(v.tag || "").startsWith("aile-")) veri.ac = "aile";
+  let baslik = v.baslik || "MediTime", govde = v.govde || "";
+  const ad = v.ilac ? await ilacAdi(v.uid, v.ilac) : "";
+  if (ad) {
+    if (v.tip === "zaman") { baslik = `${ad} zamanı`; govde = `Saat ${v.saat}`; }
+    else if (v.tip === "once") { baslik = `${v.dk} dk sonra: ${ad}`; govde = `Saat ${v.saat}`; }
+    else if (v.tip === "bekliyor") { baslik = `${ad} dozu bekliyor`; govde = `Saat ${v.saat} dozunu henüz almadın`; }
+    else if (v.tip === "aile") { govde = `Saat ${v.saat} · ${ad} dozu ${v.dk} dakikadır bekliyor. Bir arayıp sormak ister misin?`; }
+  }
+  const o = { body: govde, icon: "/ilac/icon-192.png", badge: "/ilac/icon-192.png", tag: v.tag || "meditime", renotify: true, requireInteraction: !!v.israr, vibrate: [300, 150, 300], data: veri };
+  if (veri.dozlar) o.actions = [{ action: "aldim", title: "✓ Aldım" }, { action: "ertele", title: "10 dk ertele" }];
+  return self.registration.showNotification(baslik, o);
+}
 self.addEventListener("push", e => {
   let v = {};
   try { v = e.data ? e.data.json() : {}; } catch { v = { govde: e.data && e.data.text() }; }
-  const veri = v.veri || {};
-  if (String(v.tag || "").startsWith("aile-")) veri.ac = "aile";
-  const o = { body: v.govde || "", icon: "/ilac/icon-192.png", badge: "/ilac/icon-192.png", tag: v.tag || "meditime", renotify: true, requireInteraction: !!v.israr, vibrate: [300, 150, 300], data: veri };
-  if (veri.dozlar) o.actions = [{ action: "aldim", title: "✓ Aldım" }, { action: "ertele", title: "10 dk ertele" }];
-  e.waitUntil(self.registration.showNotification(v.baslik || "MediTime", o));
+  e.waitUntil(bildirimGoster(v));
 });
 
 // Bildirime veya düğmelerine ("Aldım", "10 dk ertele") dokununca
