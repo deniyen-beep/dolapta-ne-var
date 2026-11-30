@@ -1,0 +1,15 @@
+# MediTime: her 5 dakikada bir sunucuya "saati gelen ve kaçırılan dozlara bak" der.
+# Sunucu da aile grubundaki telefonlara bildirim gönderir. (GitHub zamanlanmış işleri birkaç dakika gecikebilir.)
+name: MediTime bildirim taraması
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Sunucuya tara isteği gönder
+        run: curl -fsS -m 55 "https://dolapta-ne-var-three.vercel.app/api/aile?islem=tara" || echo "Tarama şu an yapılamadı"

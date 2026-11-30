@@ -62,6 +62,11 @@ GEMINI_API_KEY=anahtarın npm run dev
 - Takvim servisi: `api/takvim.js` — ilaç saatlerini ve randevuları telefonun takvimine alarmlı olarak ekler; uygulama kapalıyken de hatırlatılır.
 - Yapay zekâ servisi: `api/ilac.js` — ilaç kutusunun fotoğrafından ad/güç/adet okur ve ilaç hakkında genel bilgi verir (`GEMINI_API_KEY` ile; kişi başı günlük sınırlı).
 - Bütün sağlık bilgileri sadece kişinin kendi telefonunda durur (Ayarlar → Yedek ile taşınabilir).
+- **Aile grubu (isteğe bağlı):** `api/aile.js` + `api/_depo.js`. Takip eden kişi grup kurar, davet koduyla annesi/babası katılır (açık onay ile). Sunucuda (Upstash Redis) sadece ilaç saatleri ve "Aldım" kayıtları okunabilir durur; gruptan ayrılınca silinir.
+  - **Uçtan uca şifreleme:** İlaç adı, dozu ve rengi telefonda şifrelenir (ECDH P-256 ile ortak anahtar + AES-GCM). Şifreyi çözen özel anahtar sadece takip eden kişinin telefonunda durur; sunucu ve bildirim içerikleri ilaç adı taşımaz. Bildirim gelince servis çalışanı adı telefondaki yerel listeden (`meditime-adlar` önbelleği) bulur. Takip eden kişi telefonunu değiştirir ya da uygulamayı silerse grubu yeniden kurmalı, üyeler yeniden katılmalıdır.
+  - Kurulum: Vercel → proje → **Storage** → **Upstash for Redis** (ücretsiz) oluştur ve projeye bağla. Ortam değişkenleri kendiliğinden eklenir; sonra **Redeploy**.
+  - Bildirimler Web Push ile gider (anahtarlar ilk kullanımda otomatik üretilip depoda saklanır). `.github/workflows/meditime-bildirim.yml` her 5 dakikada `/api/aile?islem=tara` adresini çağırır: ilaçtan önce, ilaç saatinde ve doz gecikince takip eden kişiye bildirim.
+  - Yerelde denemek için: `DEPO_BELLEK=1 npm run dev`
 - Eczane servisi: `api/eczane.js` — kullanıcı izin verirse konumuna, vermezse seçtiği il ve ilçeye göre yakındaki eczaneleri (OpenStreetMap) bulur. Konum saklanmaz.
 - **Nöbetçi eczaneler (isteğe bağlı):** collectapi.com'dan "Nöbetçi Eczane" API anahtarı alıp Vercel'e `COLLECTAPI_KEY` olarak eklersen nöbetçi eczaneler uygulamanın içinde listelenir. Anahtar yoksa uygulama e-Devlet'in resmî nöbetçi eczane sayfasını ve haritayı açar.
 

@@ -1,6 +1,6 @@
 // MediTime (İlaç Saatim) — service worker
 // Uygulamanın telefona yüklenebilmesi, internet yokken açılması ve bildirim düğmelerinin çalışması için.
-const CACHE = "ilac-v13";
+const CACHE = "ilac-v15";
 const SHELL = ["/ilac/", "/ilac/manifest.json", "/ilac/icon-192.png", "/ilac/icon-512.png", "/ilac/apple-touch-icon.png", "/ilac/logo.png", "/ilac/huzur.mp3"];
 
 self.addEventListener("install", e => {
@@ -32,20 +32,52 @@ self.addEventListener("fetch", e => {
   );
 });
 
+// Sunucudan gelen bildirim (aile grubu): ilaç saati, ilaçtan önce, aileden biri ilacını almadı
+// Sunucu bildirime ilaç adı koymaz (adlar şifreli). Adı bu telefondaki listeden bulup gösteririz.
+async function ilacAdi(uid, id) {
+  try { const r = await (await caches.open("meditime-adlar")).match("/ilac/_adlar.json"); if (!r) return ""; const h = await r.json(); return (h[uid] || {})[id] || ""; } catch { return ""; }
+}
+async function bildirimGoster(v) {
+  const veri = v.veri || {};
+  if (String(v.tag || "").startsWith("aile-")) veri.ac = "aile";
+  let baslik = v.baslik || "MediTime", govde = v.govde || "";
+  const ad = v.ilac ? await ilacAdi(v.uid, v.ilac) : "";
+  if (ad) {
+    if (v.tip === "zaman") { baslik = `${ad} zamanı`; govde = `Saat ${v.saat}`; }
+    else if (v.tip === "once") { baslik = `${v.dk} dk sonra: ${ad}`; govde = `Saat ${v.saat}`; }
+    else if (v.tip === "bekliyor") { baslik = `${ad} dozu bekliyor`; govde = `Saat ${v.saat} dozunu henüz almadın`; }
+    else if (v.tip === "aile") { govde = `Saat ${v.saat} · ${ad} dozu ${v.dk} dakikadır bekliyor. Bir arayıp sormak ister misin?`; }
+  }
+  const o = { body: govde, icon: "/ilac/icon-192.png", badge: "/ilac/icon-192.png", tag: v.tag || "meditime", renotify: true, requireInteraction: !!v.israr, vibrate: [300, 150, 300], data: veri };
+  if (veri.dozlar) o.actions = [{ action: "aldim", title: "✓ Aldım" }, { action: "ertele", title: "10 dk ertele" }];
+  return self.registration.showNotification(baslik, o);
+}
+self.addEventListener("push", e => {
+  let v = {};
+  try { v = e.data ? e.data.json() : {}; } catch { v = { govde: e.data && e.data.text() }; }
+  e.waitUntil(bildirimGoster(v));
+});
+
 // Bildirime veya düğmelerine ("Aldım", "10 dk ertele") dokununca
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const veri = e.notification.data || {};
   const islem = e.action === "aldim" || e.action === "ertele" ? e.action : "";
+  // Sunucudan gelen bildirimde "Aldım": uygulamayı açmadan sunucuya kaydet
+  const uzaktan = islem === "aldim" && veri.uzak && veri.dozlar
+    ? fetch("/api/aile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ islem: "aldim", uid: veri.uzak.uid, token: veri.uzak.token, gun: veri.gun, anahtarlar: veri.dozlar.map(d => d[1]) }) }).catch(() => {})
+    : null;
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
       const acik = list.find(c => new URL(c.url).pathname.startsWith("/ilac/"));
       if (acik) {
-        acik.postMessage(islem ? { tip: islem, dozlar: veri.dozlar, gun: veri.gun } : { tip: "kontrol" });
+        acik.postMessage(islem ? { tip: islem, dozlar: veri.dozlar, gun: veri.gun } : { tip: veri.ac ? "ac-" + veri.ac : "kontrol" });
         return acik.focus();
       }
+      if (uzaktan) return uzaktan;
       let adres = "/ilac/";
       if (islem && veri.dozlar) adres += `?islem=${islem}&gun=${encodeURIComponent(veri.gun)}&d=${encodeURIComponent(JSON.stringify(veri.dozlar))}`;
+      else if (veri.ac) adres += `?ac=${veri.ac}`;
       return self.clients.openWindow(adres);
     })
   );
