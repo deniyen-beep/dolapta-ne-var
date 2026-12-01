@@ -147,7 +147,7 @@ export default async function handler(req, res) {
     if (req.method !== "POST") return res.status(405).json({ hata: "Sadece POST." });
 
     if (islem === "tek") {
-      const sinir = sinirKontrol(req, "aile", 20, 5);
+      const sinir = sinirKontrol(req, "aile-tek", 30, 5);
       if (sinir) return res.status(429).json({ hata: sinir });
       const aid = idUret(), uid = idUret(), token = crypto.randomBytes(18).toString("base64url");
       await yaz("uye:" + uid, { aid, ad: "", rol: "tek", token, gecikme: 30, katilma: Date.now() });

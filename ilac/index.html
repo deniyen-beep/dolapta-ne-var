@@ -2073,7 +2073,7 @@ async function ozetPaylas() {
 
 // ---------- Ekle menüsü, profiller, ayarlar ----------
 // ---------- Önceden hatırlatma ----------
-const ONCE_SECENEK = [60, 30, 15, 5];
+const ONCE_SECENEK = [60, 30, 15, 10, 5];
 const onceListe = () => Array.isArray(S.ayar.once) ? S.ayar.once : [60, 30, 5];
 function onceTog(n, el) {
   const l = onceListe().slice(), i = l.indexOf(n);
@@ -2295,9 +2295,16 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && $(
 // S.aile = { uid, token, rol: "takipci" | "takip" | "tek", kod }  ("tek": grup yok, sadece kapalıyken kendi hatırlatmaları)
 const aileVar = () => S.aile && S.aile.rol !== "tek";
 // Bildirim izni verilmişse, aile grubu olmasa da sunucuya sadece ilaç saatlerini kaydet: uygulama kapalıyken de hatırlatma gelsin
-async function tekKayit() {
-  if (S.aile || S.ayar.bulut === false) return !!S.aile;
-  try { const j = await aileApi({ islem: "tek" }); S.aile = { uid: j.uid, token: j.token, rol: "tek" }; kaydet(); await aileSenk(); return true; } catch { return false; }
+let tekSoz = null;
+function tekKayit() {
+  if (S.aile || S.ayar.bulut === false) return Promise.resolve(!!S.aile);
+  return tekSoz ||= (async () => {
+    try {
+      const j = await aileApi({ islem: "tek" });
+      if (S.aile) { aileApi({ islem: "ayril", uid: j.uid, token: j.token }).catch(() => {}); return true; } // bu arada aile grubu kurulduysa
+      S.aile = { uid: j.uid, token: j.token, rol: "tek" }; kaydet(); await aileSenk(); return true;
+    } catch { return false; } finally { tekSoz = null; }
+  })();
 }
 // S.aileSon = son sunucu cevabı (çevrimdışı gösterim için)
 async function aileApi(veri, get) {
@@ -2481,6 +2488,7 @@ async function aileBaslat(islem, veri) {
   if (!$("aOnay").checked) { toast("Devam etmek için paylaşım onayını işaretle"); return; }
   const ad = $("aAd").value.trim(); if (!ad) { toast("Adını yaz"); return; }
   try {
+    if (tekSoz) await tekSoz;
     if (S.aile?.rol === "tek") { try { await aileApi({ islem: "ayril", uid: S.aile.uid, token: S.aile.token }); } catch {} delete S.aile; }
     const { ozel, acik } = await anahtarUret();
     const j = await aileApi({ islem, ad, onay: true, acik, ...veri });
@@ -2774,7 +2782,11 @@ function konusDene() {
 function sesHazir() {
   // iPhone sesli okumaya ancak bir dokunuştan sonra izin verir: ilk dokunuşta sessizce hazırla
   if (konusVar() && !konusHazir) { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); konusHazir = true; } catch {} }
+  // iPhone'da sessiz moddayken de çalsın (yan tuş sessize alınmış olsa bile müzik gibi davran)
+  try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch {}
   try { sesCtx ||= new (window.AudioContext || window.webkitAudioContext)(); if (sesCtx.state === "suspended") sesCtx.resume(); huzurHazirla(); } catch {}
+  // Müzik çalar öğesini ilk dokunuşta sessizce açıp kapat: sonra dokunmadan da çalabilsin
+  if (!huzurAcik) { huzurAcik = true; try { const a = huzurOge(); a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; huzurAcik = false; }); } catch {} }
   // Uygulama bildirimden açıldıysa müzik ilk dokunuşta başlar (telefonlar dokunmadan ses çalmaya izin vermez)
   if (alarmSesBekliyor && $("alarmEl")) { alarmSesBekliyor = false; $("sesIpucu")?.remove(); setTimeout(() => { zil(); setTimeout(() => $("alarmEl") && konus(alarmMetinSon), zilSuresi()); }, 60); }
 }
@@ -2787,7 +2799,19 @@ async function huzurHazirla() {
   try { huzurBuf = await new Promise((ok, no) => sesCtx.decodeAudioData(huzurHam.slice(0), ok, no)); } catch {}
 }
 // "Huzur": 12 saniyelik sakin müzik kutusu ve yumuşak akorlar (ilac/huzur.mp3)
+let huzurEl = null, huzurAcik = false;
+const huzurOge = () => huzurEl ||= Object.assign(new Audio("/ilac/huzur.mp3"), { preload: "auto", playsInline: true });
 function huzurCal() {
+  // Önce normal müzik çalar (iPhone'da sessiz moddayken de duyulur); olmazsa Web Audio ile çal
+  try {
+    const a = huzurOge(); a.muted = false; a.currentTime = 0; a.volume = 1;
+    const p = a.play();
+    if (p && p.then) { p.catch(() => { if ($("alarmEl")) alarmSesBekliyor = true; webAudioCal(); }); return; }
+    return;
+  } catch {}
+  webAudioCal();
+}
+function webAudioCal() {
   const cal = () => {
     if (!huzurBuf) return;
     try { huzurKaynak?.stop(); } catch {}
@@ -2844,7 +2868,7 @@ function alarmGoster(liste) {
   zil(); titret([400, 200, 400, 200, 400]);
   const metin = alarmMetni(liste);
   alarmMetinSon = metin;
-  alarmSesBekliyor = !(sesCtx && sesCtx.state === "running");
+  alarmSesBekliyor = !huzurAcik && !(sesCtx && sesCtx.state === "running");
   if (alarmSesBekliyor && S.ayar.ses) d.querySelector(".eyebrow").insertAdjacentHTML("afterend", `<div class="hint" id="sesIpucu" style="margin:.2rem 0 0">Müziği duymak için ekrana dokun</div>`);
   setTimeout(() => $("alarmEl") && konus(metin), zilSuresi());
   clearInterval(alarmSes); let n = 0;
@@ -2852,7 +2876,7 @@ function alarmGoster(liste) {
   const uzun = S.ayar.ses && (S.ayar.zil || "huzur") === "huzur", tekrar = uzun ? 3 : 8, ikinciOkuma = uzun ? 2 : 6;
   alarmSes = setInterval(() => { if (++n > tekrar || !$("alarmEl")) return clearInterval(alarmSes); zil(); titret([300, 150, 300]); if (n === ikinciOkuma) setTimeout(() => $("alarmEl") && konus(metin), zilSuresi()); }, uzun ? 22000 : 5000);
 }
-function alarmKapat() { clearInterval(alarmSes); try { huzurKaynak?.stop(); } catch {} try { konusVar() && speechSynthesis.cancel(); } catch {} $("alarmEl")?.remove(); aktifAlarm = []; }
+function alarmKapat() { clearInterval(alarmSes); try { huzurKaynak?.stop(); } catch {} try { huzurEl?.pause(); } catch {} try { konusVar() && speechSynthesis.cancel(); } catch {} $("alarmEl")?.remove(); aktifAlarm = []; }
 function alarmAldim() { const g = bugun(); aktifAlarm.forEach(x => !x.deneme && al(x.pid, x.key, g, true)); alarmKapat(); toast("Kaydedildi. Kendine iyi bak."); ciz(); }
 function alarmAtla() { const g = bugun(); aktifAlarm.forEach(x => !x.deneme && atla(x.pid, x.key, g)); alarmKapat(); ciz(); }
 function alarmErtele() { const g = bugun(); aktifAlarm.forEach(x => { if (!x.deneme) S.ertele[g + "|" + x.pid + "|" + x.key] = Date.now() + 10 * 60000; }); kaydet(); alarmKapat(); toast("10 dakika sonra tekrar hatırlatacağım"); }
