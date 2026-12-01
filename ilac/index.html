@@ -2674,7 +2674,7 @@ function ayarlarAc() {
       ${n === "granted" && "PushManager" in window ? satir("bell", "Uygulama kapalıyken hatırlat", S.ayar.bulut === false ? "Kapalı" : S.aile?.push ? "Açık · telefon kilitliyken de bildirim gelir" : "Açılıyor…", aileVar() ? "" : `<button class="sw ${S.ayar.bulut === false ? "" : "on"}" onclick="event.stopPropagation();bulutTog(this)"></button>`) : ""}
       ${satir("moon", "Başucu modu", "Ekran açık kalır, saatinde sakin müzik çalar", `<button class="pill-btn" onclick="basucuAc()">Aç</button>`)}
       ${satir("volume", "Sesli uyarı", "Saat gelince zil çalsın", `<button class="sw ${S.ayar.ses ? "on" : ""}" onclick="event.stopPropagation();S.ayar.ses=!S.ayar.ses;kaydet();this.classList.toggle('on')"></button>`)}
-      <div style="padding:.3rem 0 .6rem"><div class="chips">${[["huzur", "Huzur (sakin müzik kutusu, 12 sn)"], ["kristal", "Kristal"], ["yumusak", "Yumuşak"], ["klasik", "Klasik"]].map(([k, a]) => `<button class="${(S.ayar.zil || "huzur") === k ? "on" : ""}" onclick="S.ayar.zil='${k}';kaydet();zil(true);this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${a}</button>`).join("")}</div></div>
+      <div style="padding:.3rem 0 .6rem"><div class="chips">${[["huzur", "Huzur (piyano, arp ve yaylılar, 21 sn)"], ["kristal", "Kristal"], ["yumusak", "Yumuşak"], ["klasik", "Klasik"]].map(([k, a]) => `<button class="${(S.ayar.zil || "huzur") === k ? "on" : ""}" onclick="S.ayar.zil='${k}';kaydet();zil(true);this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${a}</button>`).join("")}</div></div>
       ${satir("konus", "Sesli okuma", "Saat gelince ilacın adını ve dozunu sesli okusun", konusVar() ? `<button class="sw ${S.ayar.konus !== false ? "on" : ""}" onclick="event.stopPropagation();S.ayar.konus=S.ayar.konus===false;kaydet();this.classList.toggle('on')"></button>` : "")}
       ${konusVar() ? `<div style="padding:.3rem 0 .7rem"><div class="chips">${[["normal", "Normal hız"], ["yavas", "Yavaş"]].map(([k, a]) => `<button class="${(S.ayar.konusHiz || "normal") === k ? "on" : ""}" onclick="S.ayar.konusHiz='${k}';kaydet();this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${a}</button>`).join("")}<button onclick="konusDene()">${ic("volume", 16)} Dinle</button></div>
         <p class="hint">Uygulama açıkken çalışır. Ses gelmiyorsa telefonun sessizde olmadığından emin ol. iPhone'da Türkçe ses yoksa: Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Türkçe.</p></div>` : `<p class="hint">Bu tarayıcı sesli okumayı desteklemiyor.</p>`}
@@ -2798,7 +2798,7 @@ async function huzurHazirla() {
   if (huzurBuf || !huzurHam || !sesCtx) return;
   try { huzurBuf = await new Promise((ok, no) => sesCtx.decodeAudioData(huzurHam.slice(0), ok, no)); } catch {}
 }
-// "Huzur": 12 saniyelik sakin müzik kutusu ve yumuşak akorlar (ilac/huzur.mp3)
+// "Huzur": 21 saniyelik sakin ninni — piyano, arp, yumuşak yaylılar (ilac/huzur.mp3, FluidR3 GM ses örnekleriyle)
 let huzurEl = null, huzurAcik = false;
 const huzurOge = () => huzurEl ||= Object.assign(new Audio("/ilac/huzur.mp3"), { preload: "auto", playsInline: true });
 function huzurCal() {
@@ -2820,7 +2820,7 @@ function webAudioCal() {
   };
   if (huzurBuf) cal(); else huzurHazirla().then(cal);
 }
-const zilSuresi = () => !S.ayar.ses ? 300 : (S.ayar.zil || "huzur") === "huzur" ? 12300 : 1800;
+const zilSuresi = () => !S.ayar.ses ? 300 : (S.ayar.zil || "huzur") === "huzur" ? 21300 : 1800;
 function zil(zorla) {
   if (!S.ayar.ses && !zorla) return;
   try {
@@ -2872,9 +2872,9 @@ function alarmGoster(liste) {
   if (alarmSesBekliyor && S.ayar.ses) d.querySelector(".eyebrow").insertAdjacentHTML("afterend", `<div class="hint" id="sesIpucu" style="margin:.2rem 0 0">Müziği duymak için ekrana dokun</div>`);
   setTimeout(() => $("alarmEl") && konus(metin), zilSuresi());
   clearInterval(alarmSes); let n = 0;
-  // Huzur müziği 5 sn sürdüğü için tekrarlar seyrek: 15 sn arayla 3 kez; diğer zillerde 5 sn arayla 8 kez
+  // Huzur müziği 21 sn sürdüğü için tekrarlar seyrek: 32 sn arayla (müzik + sesli okuma); diğer zillerde 5 sn arayla 8 kez
   const uzun = S.ayar.ses && (S.ayar.zil || "huzur") === "huzur", tekrar = uzun ? 3 : 8, ikinciOkuma = uzun ? 2 : 6;
-  alarmSes = setInterval(() => { if (++n > tekrar || !$("alarmEl")) return clearInterval(alarmSes); zil(); titret([300, 150, 300]); if (n === ikinciOkuma) setTimeout(() => $("alarmEl") && konus(metin), zilSuresi()); }, uzun ? 22000 : 5000);
+  alarmSes = setInterval(() => { if (++n > tekrar || !$("alarmEl")) return clearInterval(alarmSes); zil(); titret([300, 150, 300]); if (n === ikinciOkuma) setTimeout(() => $("alarmEl") && konus(metin), zilSuresi()); }, uzun ? 32000 : 5000);
 }
 function alarmKapat() { clearInterval(alarmSes); try { huzurKaynak?.stop(); } catch {} try { huzurEl?.pause(); } catch {} try { konusVar() && speechSynthesis.cancel(); } catch {} $("alarmEl")?.remove(); aktifAlarm = []; }
 function alarmAldim() { const g = bugun(); aktifAlarm.forEach(x => !x.deneme && al(x.pid, x.key, g, true)); alarmKapat(); toast("Kaydedildi. Kendine iyi bak."); ciz(); }
