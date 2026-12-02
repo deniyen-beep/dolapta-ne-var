@@ -2044,8 +2044,29 @@ function raporCiz() {
   return h;
 }
 function uyumNot(o) { return o == null ? "—" : o >= .95 ? "A+" : o >= .85 ? "A" : o >= .7 ? "B" : o >= .5 ? "C" : "D"; }
+// Son n günün doz özeti: zamanında (±30 dk), geç, atlanan, alınmayan
+function dozOzeti(pid, n) {
+  const o = { zamaninda: 0, gec: 0, atlandi: 0, kacti: [] }, t = bugun(), sd = simdiDk();
+  for (let i = 0; i < n; i++) {
+    const g = gunEkle(t, -i);
+    for (const d of dozlar(pid, g, false)) {
+      const k = kayitAl(d);
+      if (g === t && !k && dk(d.saat) > sd - 30) continue;
+      if (!k) { o.kacti.push(d); continue; }
+      if (k.d === "skip") { o.atlandi++; continue; }
+      const al = new Date(k.t), fark = gunFark(g, gk(al)) * 1440 + al.getHours() * 60 + al.getMinutes() - dk(d.saat);
+      Math.abs(fark) <= 30 ? o.zamaninda++ : o.gec++;
+    }
+  }
+  return o;
+}
+function olcumOzeti(l) {
+  const v = l.map(x => x.d1), v2 = l.map(x => x.d2).filter(x => x != null);
+  const f = a => a.length ? `${sayiYaz(Math.round(a.reduce((s, x) => s + x, 0) / a.length * 10) / 10)}` : "";
+  return { ort: v2.length ? `${f(v)}/${f(v2)}` : f(v), min: Math.min(...v), max: Math.max(...v) };
+}
 function doktorRaporu() {
-  const p = prof(), u30 = uyum(p.id, 30), d = new Date();
+  const p = prof(), u30 = uyum(p.id, 30), d = new Date(), oz = dozOzeti(p.id, 30);
   const ilac = p.ilaclar.filter(aktifIlac);
   const olc = Object.entries(OLCUM).map(([k, o]) => [o, p.olcumler.filter(x => x.tur === k).sort((a, b) => b.t - a.t).slice(0, 6)]).filter(x => x[1].length);
   const rv = p.randevular.filter(r => new Date(r.t) > Date.now()).sort((a, b) => a.t.localeCompare(b.t));
@@ -2055,6 +2076,12 @@ function doktorRaporu() {
     <h2>Kullandığım ilaçlar</h2>
     ${ilac.length ? `<table><tr><th>İlaç</th><th>Doz</th><th>Sıklık</th><th>Saatler</th><th>Nasıl</th><th>Başlangıç</th><th>30 gün</th></tr>
       ${ilac.map(m => { const u = uyum(p.id, 30, m.id); return `<tr><td><b>${esc(m.ad)}</b> ${esc(m.guc || "")}<br><span style="color:#777">${esc((FORMLAR.find(f => f.k === m.form) || FORMLAR[0]).ad)}</span></td><td>${esc(miktarYaz(m))}</td><td>${esc(planYaz(m))}</td><td>${m.plan === "gerekirse" ? "—" : esc(m.saatler.join(", "))}</td><td>${esc(m.nasil)}</td><td>${m.baslangic ? tarihYaz(m.baslangic, true) : "—"}${m.receteBitis ? "<br>Reçete: " + tarihYaz(m.receteBitis, true) : ""}${m.bitis ? "<br>→ " + tarihYaz(m.bitis, true) : ""}</td><td>${u.oran == null ? "—" : "%" + Math.round(u.oran * 100)}</td></tr>`; }).join("")}</table>` : "<p>Kayıtlı ilaç yok.</p>"}
+    ${u30.top ? `<h2>Son 30 gün</h2><table><tr><th>Zamanında alındı</th><th>Geç alındı</th><th>Atlandı</th><th>Alınmadı</th></tr>
+      <tr><td><b>${oz.zamaninda}</b> doz</td><td>${oz.gec} doz</td><td>${oz.atlandi} doz</td><td style="color:${oz.kacti.length ? "#B03A2E" : "inherit"}"><b>${oz.kacti.length}</b> doz</td></tr></table>
+      <p style="color:#777;font-size:11px;margin-top:4px">“Zamanında”: ilaç saatinden en fazla 30 dakika önce ya da sonra alınan dozlar.</p>
+      ${oz.kacti.length ? `<h3 style="font-size:13px;margin:10px 0 4px">Alınmayan dozlar</h3><table><tr><th>Tarih</th><th>Saat</th><th>İlaç</th></tr>${oz.kacti.slice(0, 20).map(x => `<tr><td>${esc(tarihYaz(x.gun, true))}</td><td>${esc(x.saat)}</td><td>${esc(x.m.ad)} ${esc(x.m.guc || "")}</td></tr>`).join("")}</table>${oz.kacti.length > 20 ? `<p style="color:#777;font-size:11px">ve ${oz.kacti.length - 20} doz daha</p>` : ""}` : ""}` : ""}
+    ${(() => { const son30 = Date.now() - 30 * 864e5; const l = Object.entries(OLCUM).map(([k, o]) => [o, p.olcumler.filter(x => x.tur === k && x.t >= son30)]).filter(x => x[1].length >= 2);
+      return l.length ? `<h2>Ölçümler · son 30 gün</h2><table><tr><th>Ölçüm</th><th>Ölçüm sayısı</th><th>Ortalama</th><th>En düşük</th><th>En yüksek</th></tr>${l.map(([o, x]) => { const z = olcumOzeti(x); return `<tr><td><b>${o.ad}</b> <span style="color:#777">${o.birim}</span></td><td>${x.length}</td><td>${z.ort}</td><td>${sayiYaz(z.min)}</td><td>${sayiYaz(z.max)}</td></tr>`; }).join("")}</table>` : ""; })()}
     ${olc.length ? `<h2>Son ölçümler</h2><table><tr><th>Ölçüm</th><th>Değerler (en yeniden eskiye)</th></tr>${olc.map(([o, l]) => `<tr><td><b>${o.ad}</b><br><span style="color:#777">${o.birim}</span></td><td>${l.map(x => { const t = new Date(x.t); return `${esc(olcumDeger(x))} <span style="color:#888">(${t.getDate()} ${AY_K[t.getMonth()]}${x.baglam ? ", " + esc(x.baglam) : ""})</span>`; }).join(" · ")}</td></tr>`).join("")}</table>` : ""}
     ${rv.length ? `<h2>Yaklaşan randevular</h2><table>${rv.map(r => `<tr><td>${randevuZaman(r)}</td><td><b>${esc(r.doktor || "")}</b> ${esc(r.bolum || "")}</td><td>${esc(r.yer || "")}</td></tr>`).join("")}</table>` : ""}
     <h2>Notlarım</h2><div style="min-height:70px;border:1px dashed #ccc;border-radius:8px;padding:8px;color:#666">${ilac.filter(m => m.not).map(m => `<div><b>${esc(m.ad)}:</b> ${esc(m.not)}</div>`).join("") || "&nbsp;"}</div>
@@ -2689,20 +2716,41 @@ function ayarlarAc() {
       <div class="seg" style="margin:.2rem 0 .4rem">${[["acik", "Gündüz"], ["koyu", "Gece"], ["oto", "Otomatik"]].map(([k, a]) => `<button class="${S.ayar.tema === k ? "on" : ""}" onclick="S.ayar.tema='${k}';kaydet();ciz();this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${a}</button>`).join("")}</div>
       ${satir("text", "Büyük yazı", "Daha kolay okunur", `<button class="sw ${S.ayar.buyuk ? "on" : ""}" onclick="S.ayar.buyuk=!S.ayar.buyuk;kaydet();ciz();this.classList.toggle('on')"></button>`)}</div>
     <div class="card"><div class="lbl">Yedek</div>
-      <p class="muted" style="font-weight:500;font-size:.9rem;margin-bottom:.8rem">Bilgilerin sadece bu telefonda durur. Telefon değiştirirken yedeği indir, yeni telefonda yükle.</p>
+      <p class="muted" style="font-weight:500;font-size:.9rem;margin-bottom:.8rem">İlaçların ve kayıtların bu telefonda durur. Telefon değiştirirken yedeği indir, yeni telefonda yükle.</p>
       <div class="btns"><button class="btn soft" onclick="yedekIndir()">${ic("down", 18)} İndir</button><button class="btn soft" onclick="$('yedekInp').click()">${ic("up", 18)} Yükle</button></div></div>
     ${kurulu ? "" : `<div class="card"><div class="lbl">Telefona yükle</div>
       ${kurulum ? `<button class="btn gold" onclick="yukle()">Uygulamayı yükle</button>` : `<p style="font-weight:500;font-size:.92rem"><b>iPhone:</b> Safari'de Paylaş düğmesi → <b>Ana Ekrana Ekle</b><br><b>Android:</b> Chrome menüsü ⋮ → <b>Uygulamayı yükle</b></p>`}
       <p class="hint">iPhone'da bildirim gelmesi için uygulamayı ana ekrandan açman gerekir.</p></div>`}
     <div class="card"><div class="lbl">Güvenlik</div>
-      ${satir("shield", "Gizlilik", "Hiçbir sağlık bilgin sunucuya kaydedilmez", "")}
+      ${satir("shield", "Gizlilik", "Bilgilerin nerede durur, kim görebilir", ic("chevR", 18), "sheetKapat(true);gizlilikAc()")}
       <button class="btn danger" style="margin-top:.5rem" onclick="hepsiniSil()">${ic("trash", 18)} Bütün bilgileri sil</button></div>
     <div class="foot">MediTime bir hatırlatma aracıdır, tıbbi tavsiye vermez. İlacının dozu ve saati için her zaman doktoruna veya eczacına danış.</div>`, true);
 }
 function isimDegis() { const a = prompt("Sana nasıl hitap edeyim?", S.ayar.isim || ""); if (a == null) return; S.ayar.isim = a.trim().slice(0, 20); kaydet(); sheetKapat(true); ciz(); ayarlarAc(); }
-function hepsiniSil() {
+function gizlilikAc() {
+  const bulut = !!S.aile, aile = aileVar();
+  const madde = (b, t) => `<div style="padding:.65rem 0;border-bottom:1px solid var(--line)"><b style="display:block;margin-bottom:.15rem">${b}</b><span style="color:var(--ink2);font-size:.92rem">${t}</span></div>`;
+  sheetAc(`<div class="sh-head"><h3>Gizlilik</h3><button class="closex" onclick="sheetKapat()" aria-label="Kapat">${ic("x", 18)}</button></div>
+    <p style="color:var(--ink2);margin:0 0 1rem">Bilgilerinin nerede durduğunu ve kimin görebildiğini sade bir dille anlatıyoruz.</p>
+    <div class="card"><div class="lbl">Sadece bu telefonda</div>
+      ${madde("İlaçların, aldığın dozlar, ölçümlerin, randevuların, notların", "Bu telefonun içinde saklanır. Bir hesap yok; bizim sunucumuza kaydedilmez. Uygulamayı silersen bunlar da silinir, o yüzden ara sıra yedek indirmeni öneririz.")}</div>
+    <div class="card"><div class="lbl">Sunucuya gidenler</div>
+      ${madde(`Kapalıyken hatırlatma ${bulut ? "· şu an açık" : "· şu an kapalı"}`, "Uygulama kapalıyken bildirim gönderebilmek için sunucuda sadece ilaç <b>saatlerin</b>, hangi günlerde alınacağı, “Aldım” kayıtların ve saat dilimin durur. <b>İlaç adları gönderilmez.</b> Ayarlar'dan kapatınca sunucudaki kayıt silinir.")}
+      ${madde(`Aile grubu ${aile ? "· katıldın" : "· katılmadın"}`, "Gruba katılırsan, takip eden kişi ilaçlarını ve “Aldım” kayıtlarını görür. İlaç adları senin telefonunda <b>şifrelenir</b>; şifreyi sadece takip eden kişinin telefonu çözebilir. Sunucu ve uygulamayı yapanlar adları okuyamaz. Gruptan ayrılınca kayıtların silinir.")}
+      ${madde("Kutudan tanıma, ilaç bilgisi, etkileşim kontrolü", "Sadece sen bu düğmelere basınca, kutu fotoğrafı ya da ilaç adı cevap hazırlansın diye yapay zekâ servisine (Google Gemini) gönderilir. Bizim sunucumuzda saklanmaz.")}
+      ${madde("Eczaneler", "Sadece sen istersen konumun ya da seçtiğin il/ilçe yakındaki eczaneleri bulmak için harita (OpenStreetMap) ve nöbetçi eczane servisine gönderilir. Saklanmaz.")}
+      ${madde("Takvime ekle", "Sen basınca ilaç listen takvim dosyası hazırlanması için sunucudan geçer, saklanmaz.")}</div>
+    <div class="card"><div class="lbl">Hiç yapmadıklarımız</div>
+      <p style="color:var(--ink2);font-size:.92rem;margin:.2rem 0 .4rem">Reklam yok. Seni izleyen sayaç ya da takip kodu yok. Bilgilerin satılmaz ve kimseyle paylaşılmaz.</p></div>
+    <button class="btn danger" style="margin-top:.4rem" onclick="hepsiniSil()">${ic("trash", 18)} Bütün bilgilerimi sil</button>
+    <p class="hint" style="margin-top:.6rem">Telefondaki bütün bilgilerin ve sunucudaki kayıtların silinir.</p>`, true);
+}
+async function hepsiniSil() {
   if (!confirm("Bütün ilaçlar, kayıtlar, ölçümler ve kişiler silinsin mi? Bu geri alınamaz.")) return;
   if (!confirm("Emin misin? Önce yedek indirmek isteyebilirsin.")) return;
+  if (S.aile) { try { await aileApi({ islem: "ayril", uid: S.aile.uid, token: S.aile.token }); } catch {} }
+  try { const reg = await navigator.serviceWorker?.getRegistration("/ilac/"); await (await reg?.pushManager?.getSubscription())?.unsubscribe(); } catch {}
+  try { await caches.delete("meditime-adlar"); } catch {}
   localStorage.removeItem(ANAHTAR); localStorage.removeItem("is_ilaclar"); localStorage.removeItem("is_kayit"); location.reload();
 }
 
@@ -3013,7 +3061,7 @@ function karsilama() {
     ${satir("camera", "Kutudan tanıma", "İlaç kutusunun fotoğrafını çek; adı ve dozu kendiliğinden yazılsın.")}
     ${satir("users", "Ailen için", "Annenin, babanın ya da çocuğunun ilaçlarını ayrı ayrı takip et.")}
     ${satir("map", "Eczaneler", "Yakınındaki ve nöbetçi eczaneleri gör.")}
-    ${satir("shield", "Gizlilik", "Bilgilerin yalnızca bu telefonda saklanır.")}
+    ${satir("shield", "Gizlilik", "İlaçların bu telefonda saklanır. Bildirim için sunucuya sadece saatler gider, ilaç adları gitmez.")}
     <div style="border-top:1px solid #EFEBE3;padding-top:1rem;margin-top:.2rem"><label style="font-weight:600;display:block">Adın</label><span style="color:#8C877B;font-size:.86rem">İsteğe bağlı. Seni adınla selamlayalım.</span>
     <input class="inp" id="onbAd" maxlength="20" placeholder="Örn. Ayşe" autocomplete="given-name"></div>
     <button class="btn" onclick="karsilamaBitti()">Başla</button></div>`;
