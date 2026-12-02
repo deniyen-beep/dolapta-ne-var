@@ -1420,6 +1420,9 @@ function bugunCiz() {
   const p = prof(), t = bugun(), g = ui.gun, d0 = new Date();
   const ad = gorunenAd(p) !== "Ben" ? gorunenAd(p) : "";
   let h = ustBolum(`${selam()}${ad ? `, ${esc(ad)}` : ""}`, `${GUN_U[d0.getDay()]}, ${d0.getDate()} ${AY[d0.getMonth()]}`, true);
+  if (ESKI_ADRES && YENI_ADRES) h += S.tasindi
+    ? `<div class="notice n-em" onclick="tasiKodGoster('${esc(S.tasiKod || "")}')"><div class="ni">${ic("check", 20, 2)}</div><div class="nt"><b>Bilgilerin yeni MediTime'a hazır</b><span>Yeni MediTime'ı kullan; bu uygulama artık bildirim göndermez. Kodu tekrar görmek için dokun.</span></div></div>`
+    : `<div class="notice n-em" onclick="tasiBaslat()"><div class="ni">${ic("share", 20, 2)}</div><div class="nt"><b>MediTime yeni adresine taşındı</b><span>Bilgilerini tek dokunuşla yeni MediTime'a aktar. İlaçların, kayıtların ve ailen gelir.</span></div><button class="pill-btn">Taşı</button></div>`;
 
   if (!p.ilaclar.length) {
     if (S.aile?.rol === "takipci") return h + aileBolumu() + `<div class="notice n-em" style="margin-top:1rem" onclick="ilacFormu()"><div class="ni">${ic("pill", 20, 2)}</div><div class="nt"><b>Kendi ilaçların</b><span>Senin de kullandığın bir ilaç varsa ekleyebilirsin</span></div><button class="pill-btn">Ekle</button></div>` + hizliIslemler();
@@ -2404,9 +2407,9 @@ async function adlariYaz(uyeler) {
   } catch {}
 }
 let aileZaman = null, aileCalisiyor = false;
-function aileSenkSonra() { if (!S.aile) return; clearTimeout(aileZaman); aileZaman = setTimeout(aileSenk, 2500); }
+function aileSenkSonra() { if (!S.aile || S.tasindi) return; clearTimeout(aileZaman); aileZaman = setTimeout(aileSenk, 2500); }
 async function aileSenk() {
-  if (!S.aile || aileCalisiyor || !navigator.onLine) return;
+  if (!S.aile || S.tasindi || aileCalisiyor || !navigator.onLine) return;
   aileCalisiyor = true;
   try {
     const j = await aileApi({ islem: "senk", uid: S.aile.uid, token: S.aile.token, ozet: await aileOzet() });
@@ -2432,7 +2435,7 @@ async function bulutTog(el) {
   kaydet(); toast("Kapalıyken hatırlatma kapatıldı");
 }
 async function pushAbone(sessiz) {
-  if (izinDurumu() !== "granted" || !("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+  if (S.tasindi || izinDurumu() !== "granted" || !("serviceWorker" in navigator) || !("PushManager" in window)) return false;
   if (!S.aile && !(await tekKayit())) return false;
   try {
     const reg = await navigator.serviceWorker.ready;
@@ -2717,7 +2720,9 @@ function ayarlarAc() {
       ${satir("text", "Büyük yazı", "Daha kolay okunur", `<button class="sw ${S.ayar.buyuk ? "on" : ""}" onclick="S.ayar.buyuk=!S.ayar.buyuk;kaydet();ciz();this.classList.toggle('on')"></button>`)}</div>
     <div class="card"><div class="lbl">Yedek</div>
       <p class="muted" style="font-weight:500;font-size:.9rem;margin-bottom:.8rem">İlaçların ve kayıtların bu telefonda durur. Telefon değiştirirken yedeği indir, yeni telefonda yükle.</p>
-      <div class="btns"><button class="btn soft" onclick="yedekIndir()">${ic("down", 18)} İndir</button><button class="btn soft" onclick="$('yedekInp').click()">${ic("up", 18)} Yükle</button></div></div>
+      <div class="btns"><button class="btn soft" onclick="yedekIndir()">${ic("down", 18)} İndir</button><button class="btn soft" onclick="$('yedekInp').click()">${ic("up", 18)} Yükle</button></div>
+      <div class="btns" style="margin-top:.5rem"><button class="btn soft" onclick="sheetKapat(true);tasiBaslat()">${ic("share", 18)} Kodla taşı</button><button class="btn soft" onclick="sheetKapat(true);tasiGetir()">${ic("down", 18)} Kodla getir</button></div>
+      <p class="hint" style="margin-top:.5rem">Kodla taşı: dosya uğraşmadan, 10 haneli bir kodla bilgilerini başka telefona aktar.</p></div>
     ${kurulu ? "" : `<div class="card"><div class="lbl">Telefona yükle</div>
       ${kurulum ? `<button class="btn gold" onclick="yukle()">Uygulamayı yükle</button>` : `<p style="font-weight:500;font-size:.92rem"><b>iPhone:</b> Safari'de Paylaş düğmesi → <b>Ana Ekrana Ekle</b><br><b>Android:</b> Chrome menüsü ⋮ → <b>Uygulamayı yükle</b></p>`}
       <p class="hint">iPhone'da bildirim gelmesi için uygulamayı ana ekrandan açman gerekir.</p></div>`}
@@ -3027,6 +3032,67 @@ function takvimeEkle() {
   S.ayar.takvimVar = true; kaydet();
   location.href = "/api/takvim?v=" + b64;
 }
+// ---------- Kodla taşıma (yeni telefona ya da yeni adrese) ----------
+// Bilgiler bu telefonda kodla şifrelenir; sunucu sadece şifreli hâlini 24 saat tutar ve kodu bilmez.
+const YENI_ADRES = ""; // MediTime'ın yeni adresi (eski /ilac/ adresinde taşıma bandını gösterir)
+const ESKI_ADRES = location.pathname.startsWith("/ilac");
+const TASI_HARF = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const tasiKodYaz = k => k.slice(0, 5) + "-" + k.slice(5);
+async function tasiAnahtar(kod) {
+  const k = String(kod).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (k.length !== 10) throw new Error("Kod 10 harf ve rakamdan oluşur");
+  const ham = await ksub.importKey("raw", new TextEncoder().encode(k), "PBKDF2", false, ["deriveBits"]);
+  const b = new Uint8Array(await ksub.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode("meditime-tasi-v1"), iterations: 200000, hash: "SHA-256" }, ham, 384));
+  return { id: [...b.slice(0, 16)].map(x => x.toString(16).padStart(2, "0")).join(""), key: await ksub.importKey("raw", b.slice(16), "AES-GCM", false, ["encrypt", "decrypt"]) };
+}
+async function tasiKodAl() {
+  const kod = Array.from(crypto.getRandomValues(new Uint8Array(10)), x => TASI_HARF[x % TASI_HARF.length]).join("");
+  const { id, key } = await tasiAnahtar(kod);
+  const kopya = JSON.parse(JSON.stringify(S)); delete kopya.tasindi; delete kopya.tasiKod;
+  await aileApi({ islem: "tasiKoy", id, veri: await sifrele(key, { uygulama: "meditime", surum: 1, S: kopya }) });
+  return kod;
+}
+async function tasiBaslat() {
+  toast("Kod hazırlanıyor…");
+  try {
+    const kod = await tasiKodAl();
+    if (ESKI_ADRES && YENI_ADRES) {
+      // Bu telefondaki eski uygulama artık bildirim almasın; yeni uygulama kendi aboneliğini kuracak
+      S.tasindi = Date.now(); S.tasiKod = kod; kaydet(); ciz();
+      try { const reg = await navigator.serviceWorker?.getRegistration("/ilac/"); await (await reg?.pushManager?.getSubscription())?.unsubscribe(); } catch {}
+    }
+    tasiKodGoster(kod);
+  } catch (e) { toast(e.kurulum ? "Taşıma şu an kullanılamıyor" : e.message === "Failed to fetch" ? "İnternet bağlantısı yok gibi görünüyor" : e.message); }
+}
+function tasiKodGoster(kod) {
+  const yeni = ESKI_ADRES && YENI_ADRES;
+  sheetAc(`<div class="sh-head"><h3>${yeni ? "Yeni MediTime'a geç" : "Başka telefona taşı"}</h3><button class="closex" onclick="sheetKapat()" aria-label="Kapat">${ic("x", 18)}</button></div>
+    <div class="hk" style="margin-top:0;text-align:center"><div class="hint" style="margin:0">Taşıma kodun</div>
+      <div style="font-size:2rem;font-weight:900;letter-spacing:.12em;color:var(--blue);margin:.3rem 0 .6rem;font-variant-numeric:tabular-nums">${tasiKodYaz(kod)}</div>
+      <button class="btn soft" onclick="navigator.clipboard?.writeText('${tasiKodYaz(kod)}').then(()=>toast('Kod kopyalandı'))">Kodu kopyala</button></div>
+    <ol style="padding-left:1.2rem;color:var(--ink2);line-height:1.6;margin:1rem 0">
+      ${yeni ? `<li>Aşağıdaki düğmeye bas, yeni MediTime açılır.</li><li>Paylaş düğmesi → <b>Ana Ekrana Ekle</b>.</li><li>Ana ekrandaki yeni MediTime'ı aç, <b>“Eski MediTime'dan geliyorum”</b> de ve bu kodu yaz.</li><li>Her şey geldiyse eski MediTime simgesini ana ekrandan silebilirsin.</li>`
+        : `<li>Yeni telefonda MediTime'ı aç.</li><li>Karşılama ekranında <b>“Eski MediTime'dan geliyorum”</b> de, ya da Ayarlar → Yedek → <b>Kodla getir</b>.</li><li>Bu kodu yaz.</li>`}</ol>
+    ${yeni ? `<a class="btn gold" href="${YENI_ADRES}/#tasi=${kod}" target="_blank" rel="noopener">Yeni MediTime'ı aç</a>` : ""}
+    <p class="hint" style="margin-top:.8rem">Kod 24 saat geçerli. Bilgilerin bu kodla şifrelenir; kodu bilmeyen kimse, biz dahil, açamaz. Kodu kimseyle paylaşma.</p>`, true);
+}
+async function tasiGetir(kod) {
+  if (!kod) { kod = prompt("Eski MediTime'daki 10 haneli taşıma kodunu yaz (örn. ABCDE-23456)"); if (!kod) return; }
+  toast("Bilgiler getiriliyor…");
+  try {
+    const { id, key } = await tasiAnahtar(kod);
+    const j = await aileApi({ islem: "tasiAl", id });
+    let v; try { v = await coz(key, j.veri); } catch { throw new Error("Kod yanlış görünüyor"); }
+    if (!v?.S?.profiller) throw new Error("Bilgiler okunamadı");
+    const n = v.S.profiller.reduce((s, p) => s + p.ilaclar.length, 0);
+    const dolu = S.profiller.some(p => p.ilaclar.length);
+    if (dolu && !confirm(`Gelen bilgilerde ${n} ilaç var. Bu telefondaki şimdiki bilgilerin yerine geçsin mi?`)) return;
+    S = v.S; S.ayar.hosgeldin = true; kaydet();
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    toast(`${n} ilaç ve bütün kayıtların geldi ✓`);
+    setTimeout(() => location.reload(), 900);
+  } catch (e) { toast(e.message === "Failed to fetch" ? "İnternet bağlantısı yok gibi görünüyor" : e.message); }
+}
 function yedekIndir() {
   const blob = new Blob([JSON.stringify({ uygulama: "ilac-saatim", surum: 2, veri: S }, null, 1)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `meditime-yedek-${bugun()}.json`;
@@ -3064,7 +3130,8 @@ function karsilama() {
     ${satir("shield", "Gizlilik", "İlaçların bu telefonda saklanır. Bildirim için sunucuya sadece saatler gider, ilaç adları gitmez.")}
     <div style="border-top:1px solid #EFEBE3;padding-top:1rem;margin-top:.2rem"><label style="font-weight:600;display:block">Adın</label><span style="color:#8C877B;font-size:.86rem">İsteğe bağlı. Seni adınla selamlayalım.</span>
     <input class="inp" id="onbAd" maxlength="20" placeholder="Örn. Ayşe" autocomplete="given-name"></div>
-    <button class="btn" onclick="karsilamaBitti()">Başla</button></div>`;
+    <button class="btn" onclick="karsilamaBitti()">Başla</button>
+    <button class="btn line" style="margin-top:.6rem" onclick="tasiGetir()">Eski MediTime'dan geliyorum</button></div>`;
   document.body.appendChild(d);
 }
 function karsilamaBitti() {
@@ -3111,9 +3178,9 @@ if ("serviceWorker" in navigator) {
 
 ciz();
 if (S.ayar.hosgeldin) setTimeout(() => ui.katil ? ailemAc(ui.katil) : izinEkrani(true), 700);
-if (S.aile) aileSenk();
-pushAbone(true);
-setInterval(() => { if (S.aile && !document.hidden) aileSenk(); }, 120000);
+if (!S.tasindi) { if (S.aile) aileSenk(); pushAbone(true); }
+if (location.hash.startsWith("#tasi=")) setTimeout(() => tasiGetir(location.hash.slice(6)), 600);
+setInterval(() => { if (S.aile && !S.tasindi && !document.hidden) aileSenk(); }, 120000);
 if (!S.ayar.hosgeldin) karsilama();
 kontrol();
 setInterval(kontrol, 20000);

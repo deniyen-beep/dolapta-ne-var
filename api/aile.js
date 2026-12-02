@@ -9,6 +9,8 @@
 // POST { islem: "senk", uid, token, ozet }     → bu telefonun ilaç özetini gönder; aile durumunu al
 // POST { islem: "aldim", uid, token, gun, anahtarlar } → bildirimdeki "Aldım" düğmesi
 // POST { islem: "ayril", uid, token }          → gruptan ayrıl, bu telefonun verilerini sil
+// POST { islem: "tasiKoy", id, veri }         → yeni adrese taşınma: şifreli yedeği 24 saat sakla (sunucu kodu ve içeriği bilmez)
+// POST { islem: "tasiAl", id }                → şifreli yedeği geri ver
 // GET  ?islem=anahtar                          → bildirim için genel anahtar
 // GET  ?islem=tara                             → (her 5 dakikada bir zamanlayıcı çağırır) saati gelen ve kaçırılan dozlar için bildirim gönderir
 import crypto from "node:crypto";
@@ -146,6 +148,21 @@ export default async function handler(req, res) {
     }
     if (req.method !== "POST") return res.status(405).json({ hata: "Sadece POST." });
 
+    if (islem === "tasiKoy" || islem === "tasiAl") {
+      const sinir = sinirKontrol(req, "aile-" + islem, 30, 6);
+      if (sinir) return res.status(429).json({ hata: sinir });
+      const id = String(b.id || "");
+      if (!/^[a-f0-9]{32}$/.test(id)) return res.status(400).json({ hata: "Kod okunamadı." });
+      if (islem === "tasiKoy") {
+        const veri = String(b.veri || "");
+        if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(veri) || veri.length > 900000) return res.status(400).json({ hata: "Bilgiler çok büyük ya da okunamadı." });
+        await yaz("tasi:" + id, veri, 86400);
+        return res.status(200).json({ tamam: true });
+      }
+      const veri = await oku("tasi:" + id);
+      if (!veri) return res.status(404).json({ hata: "Bu kod bulunamadı ya da süresi doldu. Eski uygulamada yeni bir kod al." });
+      return res.status(200).json({ veri });
+    }
     if (islem === "tek") {
       const sinir = sinirKontrol(req, "aile-tek", 30, 5);
       if (sinir) return res.status(429).json({ hata: sinir });
