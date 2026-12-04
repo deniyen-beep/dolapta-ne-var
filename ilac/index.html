@@ -3034,7 +3034,7 @@ function takvimeEkle() {
 }
 // ---------- Kodla taşıma (yeni telefona ya da yeni adrese) ----------
 // Bilgiler bu telefonda kodla şifrelenir; sunucu sadece şifreli hâlini 24 saat tutar ve kodu bilmez.
-const YENI_ADRES = ""; // MediTime'ın yeni adresi (eski /ilac/ adresinde taşıma bandını gösterir)
+const YENI_ADRES = "https://meditime-rose.vercel.app"; // MediTime'ın yeni adresi (eski /ilac/ adresinde taşıma bandını gösterir)
 const ESKI_ADRES = location.pathname.startsWith("/ilac");
 const TASI_HARF = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const tasiKodYaz = k => k.slice(0, 5) + "-" + k.slice(5);
