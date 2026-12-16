@@ -3,7 +3,7 @@ export class Hata extends Error {
   constructor(status, mesaj) { super(mesaj); this.status = status; }
 }
 
-export const TARIF_SEMASI = `{"ad": string, "emoji": tek bir yemek emojisi, "tur": "tatlı" ya da "tuzlu", "ogun": "Kahvaltı"|"Öğle Yemeği"|"Akşam Yemeği"|"Atıştırmalık"|"Tatlı", "sure": "20 dk" gibi, "zorluk": "Kolay"|"Orta"|"Zor", "aciklama": tek cümlelik iştah açıcı tanım, "mutfak": kısa köken etiketi (örn. "Ev usulü", "Ege usulü", "Karadeniz usulü", "Antep usulü", "Klasik Türk", "Dünya mutfağı"), "besin": {"kalori": porsiyon başı yaklaşık kcal (sayı), "protein": gram (sayı), "karbonhidrat": gram (sayı), "yag": gram (sayı)}, "malzemeler": miktarlı string listesi, "eksik_malzemeler": string listesi, "adimlar": kısa ve net adım listesi (4-7 adım)}`;
+export const TARIF_SEMASI = `{"ad": string, "emoji": tek bir yemek emojisi, "tur": "tatlı" ya da "tuzlu", "ogun": "Kahvaltı"|"Öğle Yemeği"|"Akşam Yemeği"|"Atıştırmalık"|"Tatlı", "sure": "20 dk" gibi, "zorluk": "Kolay"|"Orta"|"Zor", "aciklama": tek cümlelik iştah açıcı tanım, "mutfak": yemeğin ait olduğu ülke mutfağı (örn. "Türk mutfağı", "İtalyan mutfağı", "Fransız mutfağı", "Japon mutfağı", "Meksika mutfağı", "Hint mutfağı", "Yunan mutfağı", "Amerikan mutfağı"), "bayrak": o ülkenin bayrak emojisi (örn. "🇹🇷", "🇮🇹"), "yore": Türk yemeğiyse bilinen yöresi (örn. "Ege", "Karadeniz", "Gaziantep", "Adana", "Konya"), bilinmiyorsa ya da Türk yemeği değilse "", "besin": {"kalori": porsiyon başı yaklaşık kcal (sayı), "protein": gram (sayı), "karbonhidrat": gram (sayı), "yag": gram (sayı)}, "malzemeler": miktarlı string listesi, "eksik_malzemeler": string listesi, "adimlar": kısa ve net adım listesi (4-7 adım)}`;
 
 const DIYETLER = {
   "vejetaryen": "vejetaryen (et, tavuk, balık yok)",
