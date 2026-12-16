@@ -125,7 +125,12 @@
   .rate button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font:700 13px Nunito;color:var(--muted);cursor:pointer}
   .rate button.on{border-color:var(--gold);color:var(--gold-deep);background:linear-gradient(180deg,#FFFBF1,#F7ECD4);box-shadow:0 0 0 1px var(--gold) inset}
   [data-theme="dark"] .rate button.on{background:linear-gradient(180deg,#2E2216,#241A10);color:var(--gold2)}
-  .tag.yore{background:transparent;border:1px solid var(--gold2);color:var(--gold-deep)}
+  .koken{display:flex;align-items:center;gap:6px;margin-top:4px;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:17px;color:var(--gold-deep)}
+  .koken .bayrak{font-style:normal;font-size:16px}
+  .emo{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-align:-.12em}
+  .remoji .emo{width:34px;height:34px}
+  .type .e .emo{width:32px;height:32px}
+  .mrow .me .emo{width:30px;height:30px}
   .daily{padding:0;overflow:hidden;border-color:var(--gold2)}
   .daily .dhead{display:flex;align-items:center;gap:10px;padding:16px 18px 0}
   .daily .dhead b{font:700 11px Nunito;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold)}
@@ -349,12 +354,12 @@
     <div class="card">
       <label class="t">Canın ne çekiyor?</label>
       <div class="types">
-        <button class="type" data-type="kahvaltı"><span class="e">🍳</span>Kahvaltı</button>
-        <button class="type" data-type="öğle yemeği"><span class="e">🥗</span>Öğle</button>
-        <button class="type" data-type="akşam yemeği"><span class="e">🍲</span>Akşam</button>
-        <button class="type" data-type="atıştırmalık"><span class="e">🥨</span>Atıştırmalık</button>
-        <button class="type" data-type="tatlı"><span class="e">🍰</span>Tatlı</button>
-        <button class="type on" data-type="fark etmez"><span class="e">✨</span>Fark Etmez</button>
+        <button class="type" data-type="kahvaltı"><span class="e" data-emo="🍳">🍳</span>Kahvaltı</button>
+        <button class="type" data-type="öğle yemeği"><span class="e" data-emo="🥗">🥗</span>Öğle</button>
+        <button class="type" data-type="akşam yemeği"><span class="e" data-emo="🍲">🍲</span>Akşam</button>
+        <button class="type" data-type="atıştırmalık"><span class="e" data-emo="🥨">🥨</span>Atıştırmalık</button>
+        <button class="type" data-type="tatlı"><span class="e" data-emo="🍰">🍰</span>Tatlı</button>
+        <button class="type on" data-type="fark etmez"><span class="e" data-emo="✨">✨</span>Fark Etmez</button>
       </div>
     </div>
 
@@ -433,6 +438,45 @@ const saveFavs = () => { try { localStorage.setItem("tarif-favs", JSON.stringify
 
 const QUICK = ["yumurta","un","süt","şeker","domates","peynir","patates","tavuk","makarna","soğan"];
 
+// --- 3 boyutlu yemek emojileri (Microsoft Fluent Emoji, MIT lisansı; /emoji klasöründe) ---
+const EMOJI_VAR = new Set("1f31f 1f32d 1f32e 1f32f 1f330 1f331 1f336-fe0f 1f33d 1f33e 1f33f 1f340 1f341 1f342 1f343 1f344 1f345 1f346 1f347 1f348 1f349 1f34a 1f34b 1f34c 1f34d 1f34e 1f34f 1f350 1f351 1f352 1f353 1f354 1f355 1f356 1f357 1f358 1f359 1f35a 1f35b 1f35c 1f35d 1f35e 1f35f 1f360 1f361 1f362 1f363 1f364 1f365 1f366 1f367 1f368 1f369 1f36a 1f36b 1f36c 1f36d 1f36e 1f36f 1f370 1f371 1f372 1f373 1f374 1f375 1f376 1f377 1f378 1f379 1f37a 1f37b 1f37c 1f37d-fe0f 1f37e 1f37f 1f382 1f383 1f3fa 1f41f 1f420 1f4c5 1f525 1f52a 1f6d2 1f90d 1f942 1f943 1f944 1f950 1f951 1f952 1f953 1f954 1f955 1f956 1f957 1f958 1f959 1f95a 1f95b 1f95c 1f95d 1f95e 1f95f 1f960 1f961 1f962 1f963 1f964 1f965 1f966 1f967 1f968 1f969 1f96a 1f96b 1f96c 1f96d 1f96e 1f96f 1f980 1f983 1f990 1f991 1f99e 1f9aa 1f9c0 1f9c1 1f9c2 1f9c3 1f9c4 1f9c5 1f9c6 1f9c7 1f9c8 1f9c9 1f9ca 1f9cb 1fad0 1fad1 1fad2 1fad3 1fad4 1fad5 1fad6 1fad7 1fad8 1fad9 1fada 1fadb 2615 2728 2764-fe0f 2b50".split(" "));
+function emojiAdresi(ch){
+  if (!ch) return "";
+  const kod = Array.from(String(ch).trim()).map(c => c.codePointAt(0).toString(16)).filter(h => h !== "fe0f" && h !== "200d");
+  if (kod.length !== 1) return "";
+  if (EMOJI_VAR.has(kod[0])) return `/emoji/${kod[0]}.webp`;
+  if (EMOJI_VAR.has(kod[0] + "-fe0f")) return `/emoji/${kod[0]}-fe0f.webp`;
+  return "";
+}
+function emo(ch){
+  const a = emojiAdresi(ch);
+  return a ? `<img class="emo" src="${a}" alt="${esc(ch)}" loading="lazy" decoding="async">` : esc(ch);
+}
+// --- Yemeğin ait olduğu mutfak ---
+const BAYRAKLAR = [["türk","🇹🇷"],["osmanlı","🇹🇷"],["italyan","🇮🇹"],["fransız","🇫🇷"],["japon","🇯🇵"],["çin","🇨🇳"],["meksika","🇲🇽"],["hint","🇮🇳"],["yunan","🇬🇷"],["ispanyol","🇪🇸"],["amerikan","🇺🇸"],["kore","🇰🇷"],["tayland","🇹🇭"],["tay ","🇹🇭"],["lübnan","🇱🇧"],["ingiliz","🇬🇧"],["alman","🇩🇪"],["rus","🇷🇺"],["fas","🇲🇦"],["iran","🇮🇷"],["arap","🌍"],["orta doğu","🌍"],["akdeniz","🌊"],["dünya","🌍"]];
+function koken(r){
+  let metin = String(r.mutfak || "").trim();
+  if (!metin) return { metin: "" };
+  const kucuk = metin.toLocaleLowerCase("tr");
+  // Eski kayıtlarda "Ev usulü", "Ege usulü" gibi yazılar var: bunları Türk mutfağı say
+  if (/usulü|klasik türk|anadolu/.test(kucuk) && !/italyan|fransız|japon|çin|meksika|hint|yunan/.test(kucuk)) {
+    const yore = kucuk.includes("ev usulü") || kucuk.includes("klasik") ? "" : metin.replace(/\s*usulü$/i, "");
+    return { metin: "Türk mutfağı" + (yore ? " · " + yore : ""), bayrak: "🇹🇷" };
+  }
+  const yore = String(r.yore || "").trim();
+  if (yore && !kucuk.includes(yore.toLocaleLowerCase("tr"))) metin += " · " + yore;
+  let bayrak = /^[\u{1F1E6}-\u{1F1FF}]{2}$/u.test(String(r.bayrak || "").trim()) ? r.bayrak.trim() : "";
+  if (!bayrak) { const b = BAYRAKLAR.find(([k]) => kucuk.includes(k)); bayrak = b ? b[1] : "🍽️"; }
+  return { metin, bayrak };
+}
+function kokenHTML(r){
+  const k = koken(r);
+  return k.metin ? `<div class="koken"><span class="bayrak">${esc(k.bayrak)}</span><span>${esc(k.metin)}</span></div>` : "";
+}
+function emojileriYerlestir(kok){
+  (kok || document).querySelectorAll("[data-emo]").forEach(el => { const a = emojiAdresi(el.dataset.emo); if (a) el.innerHTML = emo(el.dataset.emo); });
+}
+
 function esc(s){ return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 function renderChips(){
@@ -503,15 +547,15 @@ function recipeCard(r, idx, src, acik){
   const kal = r.besin && r.besin.kalori ? `<span class="tag">≈ ${esc(Math.round(+r.besin.kalori) || r.besin.kalori)} kcal</span>` : "";
   return `<div class="card recipe ${acik?"open":""}" data-src="${src}" data-idx="${idx}">
     <div class="rhead">
-      <div class="remoji">${esc(r.emoji||"🍽️")}</div>
+      <div class="remoji">${emo(r.emoji||"🍽️")}</div>
       <div style="flex:1;min-width:0">
         <div class="rtitle">${esc(r.ad)}</div>
+        ${kokenHTML(r)}
         <div class="meta">
           <span class="tag ${kind}">${esc(etiket)}</span>
           ${r.sure?`<span class="tag">${esc(r.sure)}</span>`:""}
           ${r.zorluk?`<span class="tag">${esc(r.zorluk)}</span>`:""}
           ${kal}
-          ${r.mutfak?`<span class="tag yore">${esc(r.mutfak)}</span>`:""}
         </div>
         ${r.aciklama?`<div class="desc">${esc(r.aciklama)}</div>`:""}
         <span class="more">Tarifi gör ›</span>
@@ -694,8 +738,9 @@ async function kartCiz(r){
   x.fillStyle = "#E9C77B"; x.font = "700 30px Nunito"; x.letterSpacing = "10px";
   x.fillText("DOLAPTA NE VAR?", W/2 + 5, 345); x.letterSpacing = "0px";
   // Emoji
-  x.font = "170px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-  x.fillText(r.emoji || "🍽️", W/2, 580);
+  const emoResim = emojiAdresi(r.emoji) ? await resimYukle(emojiAdresi(r.emoji)) : null;
+  if (emoResim) x.drawImage(emoResim, W/2 - 105, 400, 210, 210);
+  else { x.font = "170px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; x.fillText(r.emoji || "🍽️", W/2, 580); }
   // Başlık
   x.font = "800 86px Fraunces, Georgia, serif";
   const baslik = satirlaraBol(x, r.ad || "Tarif", W - 220, 3);
@@ -706,7 +751,8 @@ async function kartCiz(r){
   const bilgi = [r.ogun, r.sure, r.zorluk, r.besin && r.besin.kalori ? `≈ ${Math.round(+r.besin.kalori)} kcal` : ""].filter(Boolean).join("  ·  ").toLocaleUpperCase("tr");
   x.fillStyle = "#D9C6A3"; x.font = "700 32px Nunito"; x.letterSpacing = "3px";
   x.fillText(bilgi, W/2, y + 10); x.letterSpacing = "0px";
-  if (r.mutfak) { x.font = "italic 500 46px 'Cormorant Garamond', Georgia, serif"; x.fillStyle = "#E9C77B"; x.fillText(r.mutfak, W/2, y + 78); y += 60; }
+  const kk = koken(r);
+  if (kk.metin) { x.font = "italic 600 46px 'Cormorant Garamond', Georgia, serif"; x.fillStyle = "#E9C77B"; x.fillText((kk.bayrak ? kk.bayrak + "  " : "") + kk.metin, W/2, y + 78); y += 60; }
   // Süs çizgisi
   y += 100;
   const cz = x.createLinearGradient(W/2-260, 0, W/2+260, 0); cz.addColorStop(0,"rgba(233,199,123,0)"); cz.addColorStop(.5,"#E9C77B"); cz.addColorStop(1,"rgba(233,199,123,0)");
@@ -1009,7 +1055,7 @@ const saveMenu = () => { try { localStorage.setItem("menu", JSON.stringify(menu)
 function ogunSatiri(o, g, tur){
   if (!o || !o.ad) return "";
   return `<button type="button" class="mrow" data-g="${g}" data-o="${tur}">
-    <span class="me">${esc(o.emoji||"🍽️")}</span>
+    <span class="me">${emo(o.emoji||"🍽️")}</span>
     <span class="mt"><small>${tur==="kahvalti"?"Kahvaltı":"Akşam"}</small><b>${esc(o.ad)}</b>${o.kisa?`<em>${esc(o.kisa)}</em>`:""}</span>
     <span class="mx">›</span></button><div class="mdet" data-det="${g}-${tur}"></div>`;
 }
@@ -1072,6 +1118,7 @@ $("#menuGo").addEventListener("click", async () => {
   uygula();
 })();
 
+emojileriYerlestir();
 gununTarifi();
 renderGecmis(); if (menu) { renderMenu(); $("#menuGo").textContent = "Yeni Menü Oluştur ✦"; }
 renderPrefs(); updateShopCount();
