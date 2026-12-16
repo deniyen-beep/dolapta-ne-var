@@ -7,319 +7,283 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Dolapta Ne Var">
-<meta name="theme-color" content="#14100C">
+<meta name="theme-color" content="#EEF3F1">
 <!-- Ana ekran logosu sayfanın içine gömülü: iPhone ayrıca dosya indirmek zorunda kalmaz -->
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAMAUExURf7+/f39+/399f389P378v358P357Pz27Pz16/364Pz33vz15/z21/zz5vvz5vzz1/vy4/vx4vzx2/vx3fvw3Prw5Pvv3frt2vjt4Pzw1fvu1Prv1vrs1/rs0vns1Pvvzvrszvvvx/vutfrr1fnq0/rq0Prp0PvrzfrrzfrqzfrpzPnqzfnn0Pnnzvroy/nny/nmzfnmy/fq2/bp2/fp1Pfn0PTm1vrpyfzoyProyvroyPrnyfrnx/rmyPnnyfnmyvnmx/jmyfroxfrmxfnmxfjmxvrnwfrop/nlyvnlyPnlxvnkx/rlw/nlxfnlwvnkwvbkzvLk1PjkxvfixPbfwfDh0vLgy/Ddye7axevayvnjvPjivPjfuvbevfbdufXauPLZufjgrPfbsPnilffdkvbZsPTZsvfZmPXXrvTVq/HWtfLVrvHSrO7Sr+7Pq+jVxOrUvefRu+jOsujLreLMufbVpfXTo/XSofLSpfDOo+/LoezMperKpPbUk/fTffXOjPXNdfLOlPHKk+3InenIoufIpOjFnebEn+/HlerElvHGgvTGa+zBi+bBl+m+iui6hfK/Zu69bOy4bO64W9/Is9zDr+PDoN3Dp9+/oNi+qOO/leG+lNy7m9q4l9W6o9O2neG6kNy4j+C4iN+0hd2vfdmzjNmuguuzYOywU+SwaeGsad6qb9iqedqkaeioTeKmUeShR9ygTdGzms2ul9OwjdKtitGphdSofcypismpjtKledGidtOibtKeasulg8ugeseigtybR9qWQdGbZNSWSMqccMmYbMuXZMmUYNaPPdGOP8eQXsyORM+IOMiGPMmCNch8L8CVb8COYsGKWLqJX72EU8GAOriCVLOAVb96M7V7SL50LLV0MrB5TK90Qqh0SrZtKaxtMqVtP6RpN6lnK6BnNqVjKKRdIp1kNpZkPZlfLJNeNpZbKZZXI5BXKopWLpFRH4dQJIlLHYdGF4FLIXlJJH5DGXVDHXo9E3M8FXA6FGk2FFMpEEIeCToYBS0PAkAa64oAAEdWSURBVHjajZ0JQM351/+vVKiIGCYmKRH9hphhDFmrp8hUphpjWrVoEYYxKUUr0b4ZRtlKq3brSEkLKtqUSFFIWSayhVl+z/+c8/l87735zfP8nyNN03Zf933fn3POZ/l+ib6gmMNDa+rUuZ/PmLVMd/xIOVlZOfkhiiNHjR47juIziMnimKilpaamhn+nwB+K8Riq+FcV3lTpf8erTZo0SX0SjymSgB/FX4O/9DP87WPHjhk9atTIEYqKQ+TlBg8SQciNnaI7Y4qWFn0XPD58F6MVDUDWmjp37ozZy2aMUZQdLCuvOBJ5JahaQkydOnXKlKn40FM5AiFxbOlQ50FfnzZp2rTp07WnY+AP4a8SwMcx8LEEPnzE0CGyMgA+eMSUxdPhuyZ+xkOA/lICPReRLXTHyCPxqNGkrjTs5yymfj4V36bCYxM+MqshsxryjRfeiYmJmrinIfV0HYKm582xJ0v0RmymuJysjEg0SFFryYypU7ncX4ihpZDnzloJyLJyiiPHjBkAPEcA5tQzZujMmCGWbIqYGAOcocxCVXUAN4S29jT6qena7GUSiz1ZQs2xh4Pecog9fMayuUA9Z85kQWvRlxLiubOWLZsgjyKPRWJElRYYYwYPnRk6OjoMmjmDaJWVMIBUgwI+Q59QVpXmnjZNe9q0/7DIQI8Q9qhPRg5n2GOXL/t8LlDP4dSiOV/N+YqIV82abTFjOKiMyEg8Zw5QDlB4xqxZM2aJoSXIk4BXQUFZw9rJOzg6Jj4r60RGRlZWfHxceHjATi9HTQ0lBQUlVTE3hyaxp06ZStxakydLi83UBpeMGCIL3pbTWgmEKC5T+quvgHkVxnKLz+QJGU3xOWj/+edzubqzZjFWXV34i8wY0/kAHK+soKRh7xtzIr+wsKy8vKww/8SJLIiMzMzMDIyE2IgAN02lYcOU4DVg5Dgmp02bMp2wmdhagthAjGIL2IpDMJeMtVjFqCEQmiEvs7QYJSs/fDQTGZ4XI4aYRdTEPFN35kz6y5iRWElB3T4su/B6DUR54YmYkLWrxo1SHDp0xKjPljl4h8cTNuAnxAY6I7iy2CnTmMHRI1MhdUq0ZlIzaBR7qBxQD12+fC5Xe46ImFevXma1TFFWftS4z7SYvVFg+EvQs8gV8J6AiRyYQSk1ZaVpPqmF1+vrrl+/XlOZ7Td3iMygQTKD5eTkKGOBHYfM2BaXgYInIHhEgDEJrsF8QjbBLEJJSEuMPVYae+RwSCTgbNm5FrM4tuhbYl5ttUxeVnH0uMmMecZcJJ5BDmbMs2bNnj2bqYxCQ96apqqg7pN9vb6+DpDraitC58jKDBlBD/MJPM7QIVAkMGmJZLS2x+dnZmQmUMT6g94KAjYfkEQtJBJxEhFTM4vIzLVcxTwiIuTVVqvkBiuO/Wzy5yTzDFD3c6JlsXw5EC/BmE3IOtN1Jikr26dUtrS2EHJ97kZF2RGQ77/44lMY9Z+MgDSL2Cg5OnKIa3xeHqdOSIhw0QS5pdSeIs5/pDVSjyFosbFHDIXxOGgOUCO2iJjXzB08eDjIrMWYpXhnzZ4FxMshVqxYvhyhdXV05k9SVverAGJAhmio3Kio+Bn8vq+++vKLTz/99BOkhscZgoHYoPdgh7hMDM4daKyAw5KsPU1Qe4q4QI4bO26Ar2E4EvVcKxx+c0WrV3///ZpVMjIjgfnzzwlZmnkWAVOsWL5ED2TWXTxJWT/xWmtbC4u6ysRRiqvgt6z+7ltOTVrD4ygOFbBB7kFGAXFxCWLsCGclwhbXG6qtYq3HSCU+pB6uiMNx0Cqr1atXrRIh8/eDB434jDPPnTVA59kS6OWL9EDm+dOUzVKut7UScGtL5YmQCfJaVmsgBOoviJqwIYtwj8jAwFR0DNgZLuGO3alOuYQ7m+URNYlDxnGpRxL0cEXM2INXrwFq0ffwcHIiRWCeKs7J0tDMFyj0ksXoDWXD43XthNzaej17r7eR4jjLtZs3b/5xzQ/ff/etQM0sMpygmdQyMjIg9k43twApbsBW1YCsPV08IKnSfCbxNRd6JGqN1HJrgBqgN38CzIQMuVkCPXs56syVXrIIQk9PV1X7WF1nOxG3VMR4e3npjpi7dvOWLVuAGqA59aecevhwLjUqLYNiq7jthAiIyBBjQw7S0J6mQ83fFF7YJ0rKDCceybQeLBJ9svb71aI1m78VyY1j1ZrlOfEInDV7JmYN1HoJUptoq+5q6mxvhWhvyQ12dPLaNkVx1tqffvrp55+3APQPq4n6yy+//FRwCOUQoB4sMwiYB4FF3HYSd3hsQmZGAmTvWEclZQ0+Ghm3mpbQiYwB6JEjpalhSH+19nvR5jWDB43RGtBfIC+ojGIvWYJvK1asWKS3YpGqQ0Vne3t7a3t7S7a3o5eXh4fa8GVrf9q6b98+Bg1Sk60lOUSAlkNiCBmRvBejJndT0Qk0UlKfh20UqK1N1NiJQN83bswYaWh0CAxGmTVrRJs/FY2cIt10CgNwNibn5UuWL4L0vHSRnom2dko7Mrd3tmQHIbKTu5ri8vVbDxz45ReA/hGgB0j9Kbl6BIeWZQUStJYHrQXsDNab7FRXnac9bZqQ/MghbDSOGQgN1GCQ9aLVg+S1qOOUUprGH0CDM5YuJTcvNVF1vcaQW3ODnLy8vJycvHTkP1+79cDBg7/sE6BJatJanK551oMZ1CBOreDmhtQBEIGxLHcHaipTByVQo0XIIWPURg+kRoOsFsnJjOPt5gzWLlMFpMFHFWUFyTxTncnc2V4VDMReHu5O7ubyk4H5CEL/jNDoj9UfQw8VlAZXDyLoQaLxKLObo7X+tPHjDW2cvEHxBDd19Wk4HqeJUx+NxtFOaor/YRA5mM/o8L4TWzl083JKGFi0EXophMkk0womc12MlxfkDHcnJyd7xdFrd/969MjBXyTQ4gSCrh4ATdQiTm3kqK8ij20JD7nJTuH+murT5g2YHQD15LHh5kOgiA+XopaFHxg8EZzABJ4teHmJhHmFyaKlJuM33OxC5vZcb0T2cEfo0fKWWw+d/F+gPxWg5VgQNhuOirI41YeAz1KVFw3ScXPUn4cO0RZyCM6ZpuZ7yIEphsPgEKjRIKMWr5BAo5XJzswZEEtXmJiMj2LWqIv28haY3RfLTNz46ymCBuaft3Dq7/hQ/Aiagw9mOUQkrzJMkYKDE/doI6N5grFJ6ymfa7mXh8sNV4SEDyE2iEg0BVw7S1dctDEvMzOboDMgOS/VTmXWqAja5r0NE507hNMQxbW/njp18giD3rJlgNQD7SEHDhG6EKoxgwapKCsAAGIPQWxW5kXD54HY2lzrqVNnLJ+SVZnxL6SWNghIvXTliiWzJVWbXIGDEBQmZr15JSRzayrIvM2LQ3vpDF62+9QpsTvESlPW40lP7OkhQ4cqKlLOFvjk1TADC2KzOg+vgIyqPsvYGDNmawXV5ifEywKzYA7MgCD1SoBePlvwM5UT7OdAZhMsgjPNqpC5qyWSrEHQEE7yozaeZNCU8STU3/P6IoEeCjGCArv5IXKEpzJBAackTGrenGB6Ga0/b940WhjRmjwvoLw60z8zfKTcUEWiZjV9+BCRqSnU6Nni4NkONF5qsnTRSh3zJtL5WhDJvG3bNi/6ozvY6tB5sdIMmqdqLrUk5xEzfPwJTA+gRg5BjwySmzCKCQ1PA6kHc9+IFIF6HswyFtp4x8McOcLZJSHOUcjWrNQoiixXSpBpcrIIxF5KiW6p6Uyb68Rc4U2xzWudk62trb2T+3DFracEoaWgfxzgDzE0Mn/66Rc0rcF5KlIrjlIcCD2ID1KinmnmFVdQW4PQzgH55RlB00aNEvfWI0TmJiA0zkk4NKUMNIaJicV8c8ac6x0UtM3JfPJwOUxaMjJyo+SXnZRAc1ND+4H96WqJPz79ZAQPgP4CF+DGjR1FPSbIKi8gc3+I6zxQL1i40MTcKaCsviYvMLY631tnjHjqhdQMGtsiXQkzGMPE0MB06Tfk5/Zs72APkxGsGNBkW3H0yAPEfBSTh7TUa4SiKGk/BOYvv/r2K5hDjv10FFoEqGXlKZjScnIyIqH2jDZbYGhmDuGY31AYUZv19dhxHJqBI/RyyhhLlugxZpDYBHQ2NDRZWNHZisxBHpNlAVWedxFyQ8aNm3tSDE3+EA9FmL9wf/BOjwWY46vvVn+36ts5AvXgwYNZfWGpGoqMhHqimam5ubWNvYNXeU1+/tefq00gaGGmi9ArKDFzaEQGpeG9qXYuY/bSkpUdOmIUPjKLL1at2nJKGloqf3zsDzHzl9/CLBLmd3PQIkSNVRFDgGaVEaFlFoLM1ra2Drbh9WVOWlMnThgzRgp6lMjMBGfZS3Bugj0oUoPIJoaW2qlt2O1nr5SXHTEWXtwvhfj2ux82HyTokwR9cCA0Ukv6008JGc3xHU0jV3+LywyfjFCEjM3LO4NmCzzCYLQGoW1sQeraE9oz1D6bME5ljDS0uclSRF66aOlSLNoc2sBcOwxnKG2po+VGTp6zSqjOEF8B9M9HT30k9c9S1AO6avbafPHVt6s3bybsb7+CJIKjUU6AHiIvcCM15j6Rmg2jts6PHj9Da/yECTAhGCOmBqWh8pmQIbAE4seGJoam813rgLkzVVZx8qrv14ibiq849JFT/yA1Tl+4Qb5l1DTHRWYUGieSSD13DlDj9FFeTk4YikPETQiFSA7sgdQGcdsmTFUb/5k09WhQ2pSgCXspc7OhoamJfiXMuNtyZEbOslqzWWiFiOXb77774ceDJ6WpJUNxM0t74mf4JZFj5li9+aef4OtAvQqSyFhcNVKk1ZyhlPqw3ItLI1CPsSZqU2/biVPUJoLUYGsxNUAbmAwINLQpGBqYi2RGW6zZLNQ6Tv0dQv/C/PERNc/VPIMA9VcMGpm/37KVU69G6k+JmgWuNfA2hI1IqDSy1taY9MytF0xBaDSIijS04SJSmgtuamBqaKrjWw/MV2VHWcJcW9Itf8fjhx9/PnJSQn3wY+ofvmfZGrHRUF99CxbbegCpwSHfr2YpZCRvSIaz92AYSfMkI9KwRWZTPVxSVgNs5pDRo8dwaEPOi8gUhtZgjtbrnwy35HPtj6gBmvtjgNZSBuE1hnF/u2r16jWb9/96YB9SYypf9RVUGSputIDEF2SG80YVsUWKjmbmZoYL9WghHLfNwCEqjBmgYdgZLl1qKMVsrh3fUNfSukbWks+1P6b+gfnj/PnzA0uMuAUBh5DYDByZ12w8fOgA0xrXiMjXY6HOUPBVXepV5Xn7NEjT0dBg4YL5bPlebeLEiQCtwnwtMgNhAXmpFPMCr5q6urY00SyctwptHKOW8gdBnz//cWFkDvmRqMHa8AbM369ZuzsNoH/ZxwzyPVFjK0LBV6TZAjqfFIjUnY0W6i+YxzdK1NRQ6nHjGPQ3hiC04VITQzG1udGJ+rr660NH22399RDv437+mS8S/MCVRn9waKI+KF0ZcWWPxEZuRF6zeW1S2qFfgZrZGh0C2HP4luYc3G7jqxxkEfKHs6M+QM8TQyP1BOxCxojMDA0NWHo2RWYzM/N5wbU1dQ1bZaw2/npUbFiA+ZHPTYD5hx+3/HKEQZPW7NsOSCzCsIkbVzg3r92YRtDM1kS9mi/r48YabUtoTR43dgx22ST1oMGObtYLF2BzrTOdGYRsraKC0AYLIRaBQ5jMkGXya2vqq2Qnrt99mLpPgVqYUGH8+OO+gyfP/4YhRQ3YYJGfmNiU/Fhs3rx+RxFAD6BmrcgqtnuCHwH2ZyA2OQT94ejiZrQAqOfDnGDaFJ6twdaktD5AL11qQMzQEc4Lr66pqV8vY7X1ECvVR/h6DFH/yJm3/AxD8SIEwz7JjX2AYWNGRm4h1q9PvpB2GKh/5YORlXQhrCAsUXmgHg3dFEktMgrY6bhAf8GCBYtp+iUYBAajyIykXoR+hhwDQtsW1tTUVsiprN9/WjLMfpGmxvcAfeTUb5cuEfVvRH0Ivu8Axi/7tg7AXr9+/aYLCM20xi/S54UXYi0GYK9a9bnWZ2NHw2gEqWVF+v47d1oj9bz5HHoiuVqFoBctNWCDEJht9MOrq2vqd8lY7jh8Wuqll5pz/8ig9x08ev4SUiP2mdOnpbEPbEUylHTLlp82bvT0jLp6jkGj1PRF/ozWwtt6DMC2XD5jrhaMNEYtmhYYEOCmr79wwQI0CCZrKjETCNrQwMAQw5TPFsrLayrnKoLQ+MKfF4oe7+Q495afAfrIyYulpZeYR4D69MnDRzkXkTHunxDa59zVs2mHBeoD4q9tBNqNLIiaGWQ0DUbRFIDeaa1vSCmEEgjLexNUREbfGBguhNJtiInDzFo/oBygUxW1/A6f4aNMMoH9mWNDAPQvR07+dvlyKUKf/e3sGRT7MIIxst27t7LYBMxh166cPS354m7hi/iMNm7atAk+BGorq9VoENQaoAfNjfP393czMtLXh7GIQ5En6wnjmKdBawOEhtSRUV5WUxgqb7UnjaUGwdeSPMxj3y8Hj54ubbxcCthnIZD6NCMDsP379+/G2OG3aYPP9pybF86kiaH3i7+Iz2nTJr9d8CSY1MuQegJJPWhGfDhQOxoaYbpmaY8NxQloD0MyCEJbm7kVlJVVZm9SXJ90+qxADdgSagF7H0FfbLxRWlpUdO6cgI1oh6XRdmz38Q1raio9w78i/tqePbt374LntMk3MWoP8G/ktp6qNVFltIKi4iCLmPBAf38XowHQ4xk0GtoAqwpA2xjFlZWVV6SuHe2XfEac0FhKOyKueix++eXAoZO/lTbfuHABoMXYaWnJBJeUGAVce3b5bvcNKbp7QwqauAE6NHTXdh8fn7CUY/v3kNTr19pZWcwG6gkqCgqKMnbhECC1vpGh/vz50tSQp9HQhjBnNzOztnHMRKFTLSfuSTt78SLHlq4fv/zCuYH54KGTZy7duH2FU58j6jSI5OTkY0lJiYlRUaEhviFh0XfvNnJopGZfwS9t9/LYnpKakkjQXGqLWTOmjJ8wWkFBxiMuHKV2Q2ghgTBqkZm+AWGj0NbmAQWFZYUxqcssok5zaALnzj7Cyh52fr/A+18PHT5zsfH23SuXLxQV5Zw7l86DuI8dO5YYFQaRGH3j8e0bpWdPJxN1kpjZ28vRK7o45/ixRHTKDhixKLWlxRLdKePBIHLBIHQgUFszg8zDXD1+PNZFEZYWfej0yB3WsQWF5SdiYpZZJZ2RgiaX0Hjk3JSNf2XQzQ86SoqLi3JyclJTOfXx48dTUpAakI+lXH72AKGZ1IAMxGEhIdu3eXntLa4qTk9JitrDqDHv2dkBtY6a6oRho9EdQB0IUusbLmB5j5VFBm1oaoBCgzvyCgpjYmIsHDg0Vg98uyiUPcI+cgQG06+HDh0G6MvNHc86SkqKCZoFQgN19LHo6GMpqcXPELqxlHIeMYcBs7eXd3RJ07XiVBA6igYljEmktrezXLlYR01N3iqGQ4PU+vpYGHW0p7GsJzIEaENwCHNHXn5ZLkDbrD925qxAzQKxTwM2gvPhdOjw6TNnS5s7nrx4UlVSkpMj4UbmmJSU1Jziq7devn3xuOPu7ebG0nNnwTWJaJq9e6Nzrt25cw3MkZwUhUpD/kBqT6Q2N1mgM0neN4ZLjUORoDFZU4ERwf9RnjbDSXsEQGcDtP36Y6fPCv6Qombl+uRhHqdPn7lY2nz3yYu3L5pKQG2J3Dk5xcUl4PWzh4+ePMgG7gF4jueKLhTjd5XcfPDw3s1rFUXpKcdwuIbu2bUL0h/kdE9XB6A2XaA8ISZG7A8jcvV8dPUk9AeD1kehbWwcE/Ly0R0xHg5JaWc+or4o7jJO8ypyGqEbEfrF27dPbl2rqrqKUQVx5fLF04f2rfnuyy9GKQ6nrk1GRmaw3Ig5a7Yml9598eb5o3t3mq7SKETm0F27pKltzPWHecZERjJqNhQXLmDJGqXm0IYE7ZaZWQDuiIzxtYtKOyMMRQCGFoM1GRcprZ0RyMEdjWiPF2/f/fXn2ycdt28332i89NupI7/8vJl1nqtXw9SWlnhxrRp3XWSHrjpw6fbDh3ebrl4AaLB4aAgLX1/f7ds3eLi72lurKkQDdCTL1OgPcYWZRNAL9cDVBuBoWxv/zMzCbPjumGCb0GSx1MjMQsDm5Pi0ShtvdzwD5neA3Hjp0vlTR48c2CeecsGs6tuvvmBnKej8B64W4OTk8/2Nd25eLU5NOUbDUhyA7ePh7mQ9zDM1OpJR+/sHOoM/vtHHSS7NBtQQWm8p2MPcxtYxIjMP3REZHmm//ZgYWkA+V1R0saioSFxIzp47V8qEftZxu/E8G6RHcPYiYYYJLEB/OhZ3ABQVh9LKzKjR4z7TGj9195WmkpzjKdHSzIgN1E6qk2JiEDoggJR2sTYig8xjp1QBWl9PD5W2trZ1jM3Mz43Gb47xco1KTuP5gyFfLr1wLv1cEY9zgF5UVHoZdAbgS8JUkW8bCQtN7KzNF+No12KEIu5kKOKWz9hxWnNXLbc/DhkPoPfulSDDh77eHvoK0akIHRzMqR1pKOrx9YQpIjA4uJrs4ZaQmX8ikqCDbUMEqRny5UaIy5AWioouIPUFiMs3mm9zYmxPjop3jRjzD7g69u1XX/LVJLZyN2ToiOEjR4+b/PksKzu7sKqS1JjIvcFBLIKD9+LH3rYKfsS8F6EDJNAL5nNqGIjzF+gtNDSztrX1z8zIR/tHRsfEOHmQ1GeloG8032ougZQG2awYE9qNW5B8z0vWEZjM+9g8gTGvolE4FqHZISxcbxw+Es8szrKwW+saVpUbEx0sgcYPvR2VPLOPA3QYQAfhWQXqqskf2IGArVFpPcwe1rZOgQAdHcag91qHJKalI7UUdDOYAYZPdm5uSUUTIJfCIP1odsMGITFj5qBtlk8/pSOjArTiyFFjP9OasczSztU9piIrJlICDe/cHJVcs8E1aJu98P9E7cKgFwK0thia3OEYkZF5AjocZAap3cOOIfU5Dn2FoO92PH727PGDBw8e3W0upez9D8xsw+h7tiMwByxNW1rirdvhBP35cks723VeJ/Ljw8MDhAja6aaptCk7FccnDFB6Kvj5nTASvzE0XKiHBpk+nTy90BC3OBxjMzKzADoaoVMjrbeFHTueDimiSIAGf9y+++DJi5dv/3x7t5TVHKFtlTbHZr6WRxtDuEA6EHoEh7YwNzdzCi7MipNQA7N6FPQjmAkx/3l7c2o09TeGCxfrzcfzlwS9yBRKuK1bbEZGTAhBH09Nzfax9o1KOZ4O6Q1GHUBfucGkfgJp+cFloVoKfj4yYOuFCY3DUAItLKGP4ErPNjFdME3f8URGnEC9c6exhn2qwAwpm3Zc6XgZQJt9A9kZxiJQA7SengQ6OgQb4JTj2D3YOoUkpqSnY24j6qs3bjTdutvx4NmL2+ekOu2P9hO3CKmDjUNcZpSCBqWHjxg5mqCX6k1TVTbKysez4eGosrGm9bGS4lTsR8IoYfts28apHfXNzL6BhlSPQy+eT9A2tjsBOiyEWmCEzk21dtobDdQ5OUR95WrVtaabt+4+eHYDnojQZwurSwc/gmarXt/OEZTm58bI0iOxunyuqzdPXVlBKR6gA8MDdjobazqmlEBlTz+OzFgafTy8vLy2eeMpLUwfZgaMGqH1ANrAHApiQGxsvBR0Tslxa0egxg+xOSu5ehWg79x7fCMVK+KAJbEjH0P/wJTGBcbPxtEiLp3h5JYeQ9Azp49XUJQPT4gI9HdxcQuKzrkKHRQwpyRGhVATguHl5Y3UbkZmRt8g9GKUWqQHsdQUof0BOiQkNCwKoNMxG1ekWjsGR4LBsdEsLqkg6Ie3UnMk0OeloYUtLr7QK3X0dBSd4KQtIbQ0Qk/V1dFWVZCXzblekZubW1HVdK2qhJiPEfOmDewwDIrt5kZKA/MiPVBaF6AXA7QJNtP+sRnxviEhYVEkNYJezXF0DIqEVJJKqbmClKZZ1TkqluJZmPS2C+2FrVnzI655QdjZWcG8b/bcOZ+NHQVt3lAUesy4yVNn6E6fpAzQV+/fuXPnZlNTVQUw0xjEGe+GDZ7u6zCQ2tvNzc3oG4Tmpkall5qYkNJxsTEw3w8laHDyBXBERZijN1JnAzVB37sWc/w4TAM59PmB0LgecuDX5OM5ubn5EBmxEf44vjT1NeZpGMGwsTHTHTtixMgxIDRAj1cZBtCtN282XbtWdbXkAmfeBTJ7uru6Oji4OkF4oNRu1myhdCEbiHp6SxaZWCB0YFxsOEKHJh6DBJ1O0FXXcrzdAsJj4rNOAHRl5fWW3EiihlrJlksl608Hj5w+W5RbUVhZiRc1VONlGBmxgTjCNJTwmhElDU1jF39IE7baKuO0dOcTtHzVHWS+WiFh9kNkB3sWQM2gDc0MwR6L0NMzUenFS01MCTo+coOv7y6SGhxQhBnjWtO11OCdAeFInV9Yeb0uNTgSUiJCnxVDHzl45NSly1WVlYUYlTwYtL8LQKvjNToaBB2RkJeXH7/TWmcqjUPFqzdJ5mJiTowK3QHMDvau9rYUCE3UAA3MC8nTuiK9mYsXLwFoc9vAiLjgDdv9CDo5TYAGSzSV4HQNsJE6Jig4MkUsNdjj6NFTl27cbLl+vbIwP1+Arqnh0BESaHUOnZlfVl2eF+g4DZVWvNpUhXaWZrZ11FCcYWsDwagdYTAS9EKCBqUXzdRbwqD9GfQOoE46lsylrrrRBMn5zs1ruSeysk6cyK+M9w4SpMb5+cnzjXcf3m8nZh6VzB9S0EZELYYuKCsrK8iLdTZSVZQdUXGtAodgDq0lMObw8nwvRcWlaFkxtTVuDaEr9PTQHjNnMmgb/8C4IM/tfn47UGpoltLPXaDiTdR37927B8P83sMSR+9ghIa51m+nTzd2PO/r7Wpvaam7Xlkpgb5eU3O9BpTPTAj0d+ZKAzNAB8YidHlZAXzJWEMJoKsqilnaELzhXV1ZWV0QrGSIFY+oHR0dEXoRyIxCi6FNLW0CEHoDrrzukTIIUd+6devu3bv3oLt73OzoFRSZkpKWfub02eZn/f2vep92tbdLQxdWlpWh0PlxAQHxmXHhAUFejkYa5GpjZ/R0QTmDdtbQUPqk4iPm9bZZNWXwUtVnWFvS8QlbMTRUFh26zEa0WHfmkuUAbW4dEBjo7blhwyYwyB40iGBraJRuEnQHUt/1ckR/pKWdvfX8/fv+V30AfV+AhjRXWFnX2t7Vev/p/br8WH/b0p7unp6uzs721pbrVRUn4uMiYjPzysrLC/IQWknTsaQkGzK/2Buudo6VNWivunq3FeZMa4Q2NzDEJD2Prg8SLZk5U2+5yUrwB0zHvF1J6h17kDotXax18y1oSkFqpN7rGATF/fjV7tevX73uf/WKQwMyJMT73X2v3rx809X5uq+9MNZF01nzAFYOGM5Ql+60t3d2trU21EI6FKBdcnOzU9kY3OW3aYOrq3l4LSDX1rWVgdKMGqHNkJkNQ12E1tVdsgKhdxI0Ue/esycxKfkfqR8e1/TeG5Za19PX9+o1cAN0N0C3tHf19r18/uxBB8zBLp/o73vYWhZrLJLxNz5cVVwM00pcU4U25kLJtZutbW0N1Xmx/gjtnJXL80YIW6mxLaxD5pa2gOl0dALaT1uCNlgIo3A+DMTF80V6ukuW6K1YaWFpCkXE28HVc+NGkHr3nv1EffZj6o5HxZrewfG1nd09BP0aoXt6+169fNLRjHsZMEO/EfLgj0d3WuryXZSG+WcuO5cDwMdpFZUW8qKjU3Ovt7ZVR8BANHaOh3lKTDT2z9uR2Sqovq62rr6uLV/fwlSK2gDsgUIvhuqyWETn8VaYmFqabAsIAGhukF0S6lI2a8Fpy92Ojgc3HL3CyxoQGqlf4bvnD+42444Rm5k1Nsa/7n94p6W9LsPfP6HcKykHiVFLX7/tLHz3RqZebyhzAaVjsmHmjYsf20lo64yGurr6+tYGx9nmpnwbCLCt9Q2YO+idSI8O8q5Yab7SkaBxj2wTH4xAnSahJq07Htx2dIktrwfo3lcQSNyMAl/iayTAfKXm/fuXT7t/72qprq5tiItKT0lGZtxg2eDp6Ym9G7RwMNNqyNJ0Dkehw8JYk+Rq71VbD8wtnXHabAcZF3MxoLAs0GMxHzyNpzWXr1xputIpIMANmhRXRr0bB+Nhoi4tZdPaW7dJ67jA2ILatq6eXjBF74NbVy5f5itml5jON25U973u7+9/DRm8s7MzMyWdJbRQXz+fDR6erti8YXW2NgquLQDomJhomqgAs6t5XEN9fX1DW42mBUF/842BuZm2kaO13kLqobG4zNcT0SHT5StMVq603Rmw08HBYT3Xevfu/b8i9Rmgviyh7ujIROiGTjDy07s3rlxh0KWCNXABpw6+9vr9+9e9nQ1tDQnp6Ywa1QRqdw5ta22kblReEI7rMuxLOAwrW4G5tS1A2xxP+BgaGJipa7qpKxgtWEjVEIchKq0rQNvAtMaBqD251vt/PUTURUgt2PpuZmAEQT++dZWQL0shN8Lc93bHvZ7X7z/88b6vraCgofzEOejsj0vmfURN0Prqw6xrs3DVbi8t4bmvswtqaG1taOjM1zA1ROSFBgbqbvnleUZKJPR8REZoOu1N0JYwrYGOUKz1jt37kTqNUfMlBJA6PzAis7rn6c2SEg6NwRbOUOaOjo4nD9///ddff/35uu9VWyFufmFWwwwBww3gPPA6CIJWHRafHxMTGcah3a1PtLXCnwbHmQhtsNBwsXo4lM/yggCNxQuoiMNQnDlfNFMXLwNYgab22rnT1U6gZgbZn0hSn5XY+m5HYURgQc+9ipKKkpISCTWtQEFAFalruf/6zz8//PGhr7urIT48PDISet2UFDbegM6LqMEeGqrDNoDSkXs5tKt3fRtEZ7y2OW646ZtN08ioLoeoLnebvpA1Hjq6UFzYtQsE7ejm5kTQ5BCUWmyQi0jNpO6oDCzsuZadW1LCoDHgVbjRWJSTnZVRWFnT0tra+7qvp7OtNtPZOa8gIQGbajdHR5/te8PQCHQ1hABtj5YGaHoFbOOJudbalLaRTdUd82srq2tqa2sbMrQX67FuCXuP2bqzlhO0xUpbhGbUDmjrrTgWD/2H1IV5PZVZJ3DWCHNdcEjVjRuXz6WEB8bnl9e3tt/v6urqhn6ju6utoRbLdWZCLF4xGUH9nr3P3r3BeOTdwxGyh4b6MNvUmEiAJrN7uJcTdPg8czMwh6G6W3ktIMPIbGgr1MC8gQ2Tjg5Bo6dXroTmdJu3F0Hbu7ui1AA9QGqWrO9WdtXFQW9NU92rMEu4kh68MzCjvLatE3EpoBtpb2utrykvy8/LjPV3cXHxD4yAQG5rJ+8gvCYCOjcNdQUbKWj3oAZkLjOywT1vPQ3sQhhyZ2f4JANixsNjM0Wg9iyENrU0t4Q5pD1C2wW7OyC1lD/O8nwGUt/piqPZVy4uKlxNDXLxTyhA4u7u33///elTQAbm1tYWZEZoUBlgjaEtDQxEbk0NI0egBmhoWG3J0gTt4+GNSje4mVubm5nP08yoB18w5Ibwrw2orMwkbBFeGc6gLVc6cWibLB87qDGCPw6nnZaS+vbdlvDwOISG/j3GzSUir7qhrav76e+/9/YiMyCDzsBcC9AFMA+IjY2ICIT5C8wBiDvQ31hD3RqlhhmvDa2eM2if7QEFDQ3xZjZQu7UdyxpqUebWzp62LGttk0WUpHWJGrIHg15pbmlh6+VFI9GpMsCcCqOQ9QRoJnVTAEFX5EY6E3InVsfe3ucoNFqDdK6rq6nmlkY/+7s4a2rC1NYZjYLYSvoEbY2r+Cx7+EBT4h0QZGsLSusH1DagMUDmtnzHry1MTWhSS1dTz9QFaDD1EhyIlpbmTo44Eq0i6+PMIYWg1ASNO7N8KKLUN6HzzjqRFe7sHJjJupC+vufPn//OdW7nzExoMbQLzrvYjByxoS/VcNRUF6C3M6l9XG3tbW3MreMbGgC5FZAL3TQMbcxNTbDJg9pCtwhg0Muh+bAwt7REaFuopdcDvWb/pz8uc3/cCg+Iiwdk/9iCeqzmfS85Mx+C7CJ4tvKRiYlDgEZqdVIbP+WsrqiuYR0tURoTyDongLbNb2gglTsrd+ovsIFcgtCLqYSjrQGaZw8wtSXMx+ztbLPa8o0jbKw8PTdu3fqRqZk/YgICYFwFZla3AfJLDIRmOncJzDBLLCvEewkwpf0Rms1xYaroEojYmvLy+lL2wKS3ztXe3jwYiQG5JtxoHvZ5dB6W9R2YPGaKUGjsqNEella2ttZOWfU1GZrGEU5W6zdu3SGBFvuj+W48jCpj/8zaLo4sZr5//37TzbYWMkcNCp3PoQMZM4MepkBrCbHoEXkrZA6GkuOzDZcc17k6ODnsrMXU1xCnOc8Ml3iB2QDXDzBT68ycrztfNHvmLCqJxGzlHpxVU1uYGWusoeHi5uRJpj7E+g9WFVHqZBxS/nn13b2v3rwZyNzVeUylqpWYJdCQoF2MVBQVjQAaxp68vKw8zcshFfobyytujwxG6G0k9Lp1rus81sU1dDZkOX5tg5ue35jhsTCYii+mCcB8nATM1qWr8FFoKyvboPjytvrK/AQXZ+f4grzwEFIaMzX3B9TyKxtAK3WXzAaYb70RoBlz1/2kprZNSrn1eIuSSgaNA9HfiC4uk9fEvKcxDC/dgjmLfyAWeGclGbvgYF8O7U4LpR7u4XFe+ubWZma0f0gHSxcuWLCYejzsPZYg8zJmDisrO1vHgLK2+sLAiNrqGN8du3EgSpkaXH3WSENRJKMpML8RmB89fHj/Tnfyv1pa1yql1oqhUeqdKiNH0+WHCiS1uryMjEgEFvGPSEiI8HfRlBkbhBfhSUF7OEB9hgFIO3EQRnjklC3V0LIYQS9faYFK29k5rHO3d8zvrImtLfPe6LeD8rTY1EWlpVcOKwGzaFhGW2/fmzfS0A8fdt37/kr3pvWd1/+lkFpbCcxQD1FqNxU6GK8Aahs7k0HoEmEFTVy5ycR1M9mh23y3ITSto7uvc6ccYmNtZqQ/T1t9vKqysiqe7uUdE3h6Cc0BOLS9g+s6d0+3mpa8cu9NfjApF0Ojqc8VXd6vpCE/SFYjs7P31RsBWjDHze4i5ZvtNjs6S8aPR2rMHvn5ed4TpqkJ1MYupPUwuiJOidabsDUxHjZ4nbePj5cA7eRga2PEbotkZGTt6OjlZqQwb/6C+XxVbKZoubTS0ODBq7MuvKE6boPfR9Aw7bq8VUNzmLyScTkw90uEhgz96FH3nflNPck27TeVkzpz1KdlVzPogshJ86dNUhs/QQWwR7uxZK0uT1fcaUAOic3Mi3UB6kH23h5ipWHa5ZV1Al6mAnEEGOkR9ExcGBPRNbXAbAGWRmhw1AavumpfJrQAjSPxTOlPGsZKSpoutT19b/rfSEGjo+/f97O90+m6vrNCPbstWnnSCaQuLMwyN1ioMx2oVSdMGD3BheoiGEQWL9GSZ1JnRgC1wiDbbQwap5CutvltUBNra6tpDoBzF7fpBD2P8vQSsdBMaVeAdirM9/T7CDrt9Lmf1J01NIz9W3r6YK799q2UOx49enS/q0l/Y0udUWJXjnpFi5+6fRmYurDQ29DccLEOO3ukYu0fIFAPlpGRlVFyplXUvEBn0trLnSmNroYkhlGL3BQBUxYK/pjPlWYZj6DdPTa4xses/w/os1vVXYygKtT19vW/63/z9i1hC9Cg9P0U5dDOJuuczjDVqus2X0fSSLS3watV8FTuJLUJbtQ4OfNsDaGJNSYzL88fzD5MxklgBodm4HQACmM9j4aASYZ8ksigly1jlmbQru6ersHBtGAjBZ2c9qsytJcu/tf7XvV/ePfuHYOm3PGUQ9/x/Dqnu1i9uHWTfZiNpVUhZJB4G2h/zE0NF86bN328NZ5nDBCohykoDFPC5gmkznQGanm5dZzZ08NjW3x+WXU9TgqIvaHBa7rh0gXcHyLQWYC2Q2gHXIP08dkggU48hMyHJ7i4AXPhK2BG6HccmiVpgu66ZmNd3Jmkfq3K1tbOzjy3prI6xgZzlzmqrT8pgOq5v+AQJSVVJWN/JnUC9DKa8iO8cPGJFqA2eLp7eQfBZKMQ0Ts7c782XESzxHk683REdDW+AG3HoTds2MSh98CE/BCu2cw1DoDBngFp4z0xD4B+jKUFqNPN7a+1h67b7uBgb29L0Lbwga2Ntbm59Txv3oWwhg8mApjSoHNC6LxATWdnTdnJXgiNaQR1w00uB3snL++AmGBzE1MDaj4Ae75oGd30gHsapV7vKoamlLc/MSkpKW2zZqALPED7a4GZQz8XlEbo++1h9puacuxdcWpsX1hTWXPC3pWobWwWemUIvZP/TrII5GDouwA6Ia+gINPFGKhlrHAwekiFp6urg52l4VL0GO3XYohWLF+xTALNlg9wPwBTHkDv2bM/KjHp2H51eKzAiOvIzKHfScYhZg9Gfcd3Hby8rjAw7MPofmM+Drgl6GBr5J2RidRxEczYgK2JEzCo5bgLU1CABnHWkBtI7OlOm6D2djgwgHoBh7YAnS2EgSiG3kTQu3ft2bMnKioxMWmiS4R/YGx+3+t+MfO7d2+k7MGhu+74Orl7wkDytI9urbteW0gNso2NUzgW9MyMDJowcmxjY0djt50IDVIXBAK0i9JYL/f/gLa3t7PCy/zQIMweFitXUsIT22MtUHN37ELo/VFRx9ZqJkBPltCOzBJoiaexXXrIbH0nBTeHXV093XPr6677OthvD9m+NyafNU9IHceoaVbg5gYTY4IuK89zcYbaI28lZQ8xtC1Sw/Rl6WLQejFAM5ktBaXxqhNP7g5kBqkT96hD75uQWfNqAPMA6EcsgRD2tZLia8UePq65dXtd7aOvY59ahrteErED8YQxiO3isnMniJGJG17lCbg8YqzoMVDqdaS0HVCbmpou0qMtDIAWMyP1WinoXbtCQ0OjQGhLt8yI2LyC7v7+D398eCdtal7Fmam51jBR7GzvLHby2R7msS6EJgTUhxSKxY5AsdEjeBJMgK4uIP2VlvhIQXOl7Tm0AS4kLFggYsRcaKa050Zp6NCoXRowgjIL6l8jMwWD7hf3S0zqR4+6KHDdo/1+Ds759l6vY9MYMXYeaR3Lsf3hPaa8gnKo1JnwmUCXYQOVdmUjkQ9Fw0ULEVrCzKDXS1uaoBMtd+bBAC/v7n//B4f+IBmIL59LUXc/6qLFGsC+3+67wWddThvem+46py5jzsa7QsZyueF9LFkauoxy9E2ExkIpqbF/Qq0BmqjxbM3ixSJLKW9IQYPQISGhZA8QOjOhoLweHP2/QGN3+ogt5BF1SzQuZXhlt9I99WgmU15exmZgjJrA4+B9Zj64A6Br8/Az/krSWc+dS0111Zz5Y7HIyoohS9xBy7x+fr54YDU0NCzKdWdBZl55LQn9h8QfbyXzFk4NwGwpr+t+970wjxBcM3LKbq3j1DDVFagxZXPuWLZZXl1dW19bjrPgWE3zbdLQ3NYMGncTF+iJrIRgRZwSHii93Zeg8ZoPzYS8zLKatj4UmlNzR/NELVBTkNbd9xJ9QjxSm4B6XapYazE1YhN3QgK8zyDoGmxE84A6wV8dz1sNGIuuXGpwNc5xRVLMfBiSpRk0Mvu4FOQVVNd3MaEl0FJTxOcSZpIadIbsHHKvp9jdl6jrEbsWj9tIY/PbntJeOUHXl+M9u2I17fHeOD5eYq1ZriZqQ6A2ENlJMws1fLsg9N69YY5x5WDott73HwRoce4g6ufPP6buQeYQ35td97uOe23f7pHNbxZZS6eEOHV+Xl4mj3x0B65E19cW4CedjfD2OGyZTGxrQWoDghaHUFjEzHspnHGUtHa+QugPYp3f9fe/kfaHFPTv98Lgp7dV9VAH5eO73T0H72QoUFfTjCafgpDzGTSukTZUI3WEhsc2Ci+GTdQotbU5Xj1paChA27PNOOzwfAYwe/vDa1ff1v36/Yc/pLN0v+Dpj13NmH1yWBZpwcsTPFJbW8Va1zBqxp2XmYfQJDRC15YVwCtg7IR39YHw8WEmobqIvSJQmxqaIjTbZYFa6Cpm9hWY97plwMBu7aSdwQGVZQA0Uv/+FMF7HySGhIX4prAy0955zQd+mUd2W0tLfX1dPbcIpeyCAjIJ9EoATWv+rQ315QVA7aLpzW9H5LONqFFr7mrANhMRL76tZ37+iHnvzoLaapg69FKv9OH9+35JDFT6d8b9OAWGb0jY/W5eGzsrfOBV88ltRep6KWOTSYAQqbEeEnQDPKG8vAgBGvVm1FxqdisKEUq8ljoOYhbMAbjBe4ODI4MDcVO+rasPO2lpYgZNa6Z9Yuinv/de2A4ZJ+ROj1Bm2juziboSDILQdbW1Empc2EDscsrT5A86dGPsJU2Ne0jU4rI5EECvF4KQpZgxgiODYmtrGxo6u2mLvv81vQkqc+i+Pinmp8cAeXtTL6+NXXgSKBWofSCF1KPW9VJaE3FeHms9yCAN9TBQC/KcHb3xvDdR+/ClJ0Fr+CMFvYHyhsAchKdpAwIDEzIy8mtau3CD/j0dSqF480oKWuIO4E7xDfG91tsthgap249v2+6VS/dCHQCNzCzpkdYMurwgE3fDcLfUyR0373BEehE0szVwi6R15syo8X8NGzZMA5djYxMS4uLis3Krmu7cp92Vvr5XQggL6r20s8XiXnHxvV6oME/FUrd3dlalVuBte1oZNC3AlHNmLNyxVBsh+2VkxGMTRXt4GkryMjJa/PZgXoLURC0iYDGywOxknJkVHuSkr66Mmw0B2EFGxGXkF5aDv3Gb5fVr5hEEf86Bn1LeA/zep91CEHR7e2cbu08ujUM6Gwm9XlwcbmvADBdmhy7+tMmIOwa4wKCurK6qbuTo5jxsMdPaixbcydaALfLkyFxmxgwVBfc84LHa79+7e7v5xpXLxdnZ8XHhNL2FtqyyrqW1Hbc7e6W1J4PjZ3pZ4GZzF/4WELlBWOWCkZZPWzER/nSkU0F+mIKSugaujroFRcakZldUwdPi644JmkFsNKLW65yciNpWJMhM7QYfgsF7I6rbGuicElj5jz/+xPKNh0567rfiTb0xWCOBw74aT3fhGZ6WViHooxa+90ILkfnw0meIT/+7GTs6amoaGWmoKg2Tl5EdpmEcgIcMoTLWUlTjuEQPFfiz4SgYhENv2MCRebuB0JGRMfdp1OHoY6kZj1j1gXQsmL4gJdvqJDx8Jvw0Ly/S+UJLlJElBJ7DzmWHq7H5oKP1tIPk7IwmBAfW1LV2glo86sPxUheBmsYicIuIeBOvKOKSEhTT8fLtu3d//vkXxp8YKHUfnWbs7OomcPQyb0Ypnor/0/OPgT9KnsN8jDbJpD1G8DJOjPCwTg+X6T0V3jd998LxQhdvdodBD24Qe3vRJlri8BOYIx3wH9lQm6at/q9/LVu2+vs1mzfj/SVOnb/UeBsvcXnT/55yH1ddyGs4oWVz8a4ufhahR5KpEbSttZ6vN0syHeU6rF2dnfcf0DHExkvnTx05+MvP7H5Nc5WUVFSUVRRUSGpK1ngmx0nkx5kFaxioqExA7En0T4bQPwmhJITqNMvN+45eaux48vavv//977/Za/AHVUpI4FIDsIePQcbLoxXGNcx44Tk9/b0P2/P3H/pfPLjd+NvRA5u/nzNaYdjHoUChKC9jGyQYhEH7+gnMYXvDwiK3W6upULB/u2IC/FGeAB/SjRP4U1BVVzf76WQjkP/7v6Xi30L8/U/Bv0bfRd/919uOS4d+MlNXUlIQ8wn3DZUKvD5XcZ7E1gQd4kdzWJylILS7+UKdZZa4/MFuYkGxYYPnelcHO6v/mj+N9iEmTpqkrq6upG514NKTP/+W5v3/BtAj75NLu23wn/YAXZRRogkT1KboLhMm2HQ7GAuLZfN1/jVlwmh4RqrbggSHALO7KGyX7w5hNhgWudfpG1MHPJyyJwoXSymOsWDXqYeGbN/gYLV0Eug/cYq2urLy/AONT/76v2MD8ZPG/TZQO9QmTpygOl7tXxZ2Dp50/hmm/nv4dc1+fkwqT0gXNvOUFZSdgiR5z91LFBYSsgsvySHmyO2235ivx5PIUVF4+T9GIoSYHE994VHXKF9Pu/+aBKJrTVFXVl17/v/CDRr/919Pzq//Wltbd67a+PH/sli70W8XrWGxIOQdO9CvkpfY3cFaXUVZX5L33D22iejC3FCGHBnpYWtuv3HT1q07hNhFKzahbAUkCs/dAzW7bcCxsO2uhuNVJmjpaqsqb258++///vvv/8HOf5Mt/n57ab229qJlM9TGz7fbuCOUXku6NwXCAqhwJxh+Exts89fa29voKCure3NocIiXtygmDHg4c/ReJxsbPFGzldaXKEI/CkZ+jINHh223n07cytonn/z977//pwDkJ0e/0Tax0FWbbrl+RxS8dMnHwHB79uDtBDA2ErQAzsjX4paCnSm8mE4S6G3BIjziFyZA+9rb2G+ks7FgCXRFEnlDbA52l4soQXMGnujrMEVl4twZysoHn/wPqePv//6r48DXX1ta6uhYbdyTdIxuAJJIN0DY4cdf0F279pAqdK0+BrkED6CCq1WNBH94eXlHiuJjJMyRXrY267fuZveT2eEnkRt+355QeCLAnUyephte4BYB5/axVFHRmqGqfPQtZO+/qYz+Je2PJwe0DaxWzLT0DAXgNECme3rQ+nco3Qthz64dJLe0Qaj9xLFoqK46j7fWXtu8gwE6NVqAjtnrYW+//ie6bw9uXWCwJWoKsUGAFYcjyp6YyPU+FmI3QWXqLJUpjQIzD/i/f7879fU3Vkt1rPzwQDbeeYLuM0FjHdX22yrk1q1ibAk73tBhnqq6E5vHbPOGTlAUH08GAZ2jo33X2YOjt/5EP7lJHH5c8z18NArG5uR4qRdyR61VVZm7RHnf24+o/+5Y+7WdpZ7dLiBOT0umFwk9F0Xu2EHy0H2CxAqzYQgDcT1OYIHaUE3dhjVO3kF7YxA6NSaaMcd42LriqbZDh9P46Q7hnPG5s2fg0fCw+Q7KUYnM2ygzcSfhxV7px0MtVbQsxq968vcApS9pW1ktstqF10WkJyfRdx8D4l30SqLQKO8mPzzDw07DnMW7FpzBW9/gQ/p5utqbqaGpCXpvNEDHxmfFRGNEZmQEp1xopIt/IR5QPJGKBx3Y0pSeTU4MhSQZxW7kEpWUnJKMlQcvrEs/vmOKisUS1WYp6j+PaNtZLN2UjLeFwdvvIHEiumP//j27gXfH/sNnShvpCPMDIfDxO+5C3L59q+lG1eWc42FeTuHUpQZHxgB0RHxWNlHHF8SnXoMfvs2gJSFhf/bs2Ytnz4C++XL6MXI3KQ5OxfvqEPYxuwmzLVUbJcwHvrZbZJdIyPhNySjynv0gNKSNpDOXmzse4K+F3wqqcFxGjCS3b91qbm6+cfVqcaq3fwJjTo0PF0XEZmXhsfyYvLyYKuR9IOD9QzxjgR8+6WguTUZwFDwxmS4JSU4/l57upzbbSrVZYD70tZ3eevx82jHKG0k4eKP27NiVdLEZW90XjFfye5+zxbXHjx/T5tODex13bzXfqCqO9I6NCAreC8wA7R+RkXUi9XjMifKCypZ2Fp3/EdAjY9ff9/LNm5dSz6HjxtmoXaGJNBqPH4fsm37uXHrUEl0r7Q4G/Rvo7JcOzCAzIcP3hu6KOtPY8YxrAP/BqWUvThHaGthZCbYgXDjg6sb8uITMcGCGmWoAQMdmnMhOTc10Md4ZHnei8DpMWHukpqvUJPfghlUbTk6hYYcvv3zzlthfvnnxpPlsFF4rmpSUnA7YaefOnUuzXGFp+RaZm79ea74L78yEz4ccnRgaeqb5yQv2zF++efmytxtYcV5YX99K3TbfbIKPW242VeVmp0bvDXKDKaWxsX8sXjcbH75T5EJSZ58oqLrzsPcVrY3+8ec/xR/Y7L/q7b4PcxA8a9uHRz6I+0HjsdAkQDpG9406V3TuuJXFN4eA+a2Dg80exgy5AMZgYmjS5Y4Xb17gTW7evuntaquvBdTu3r5X/f3vhcAJqVSAej3d9+/crMoJT8jOzs6KD3cTBbkEgtS5Jxpev5f6sQHB5my0ps7o37/6vRMvkuh51f/uLQI8a06D4UgXMaaR1lZ2Xzf/9edpW/s94Jc0yHZpgJwUmgwzh5f4A/14/L6hrav3Ndtf+CAFSy/vP0RPZ0E2CR0kOooXYwJ1WRtbMLwnCUo/Dx/BmHj87Nnz5y/B0P24oc/Q37/q6cSVyX46r/LidlpUMpogHa8ILEqzM1/71xMjh134DKCmwBNKjkq6Abgv3r7r7+uGUYK8OFejldhXr2jtFTz+mA3Bh8Jeqnjm2dlZm597IisuwO206GiSs39sRkZuRUVFVdU1ugaPXVsmla0fPXospDygf/kSxSf0933dbW09rz8g94tmsHUyJZBzFy5EWRg1n7HeiPxpmKChTpQ+g2979+51T1d372u2Qg+4L18+5zkJswgSi9M1KXf37p1bN/HqwCq8KP5EfLhz0nnRoZNBzmiQioqrjLnpJlDfuXP3LgMXfgP8OnFqwjH/Etd+AfzD657Orr4PfwDPk3NRnLroQpGfrbuPZ3JRESoPzInJHfDE3n3o6+np60eF38NUWOAlRQbwCsCAfIdDX62oQGaXoN9OA/QpFxdGXVUlhU3XenK9xeQSvZnmb/rxJQajdPe9/+Pdu7c3EtELSF16YZPrhmMXYFCmn4NxGHX2xTtAftXT+xrXq2BEPxcEfjwQlxUX4kXgO7cAGS+Hr0LorMAAlzNnjop+PXrytIs/UOcSNccGbgK/LUU+oLKLwV8Rd39vz6sPgN2RTPkjPSX9Qoqrb07O8ePpRTAOExtx5QcSQT9pzBXG1w6AB9B23BXHHQRgyOQOYI7zd0777fRh0YEjR08l4wlbgZrAm5qaxIpjYf8P0Z88FsCfP2cbX329rz68+/MJjrrjl2+/eIf18O2T5qKU5LSkxnegbt8rzBTvXz1/xscbDDgpXPYYWLl5MFoKULKKMSddOn30iOjAr4dOnk/Go4gZ+TAYK66y+4PBt924gRcyC+gCu4Rc4vHnfTiw3vf29v/515P0FJwuiuOvjvToxnd/gsx4hqH/JSd+JKUvx/0ItKnpxjVJiJnPnDx0QHTgABiEqGMZNV3ddPXqFXZvs4/QuegC+GOx4M9xE7q/t/ePv568ZUs3Yuy/n7z98xXkiw8f+p9zhT9u5YiXgbJAzAFRkZsRF+iceOm300d/PSDad+DAIaJmRSYX7yBXXFJyGe9SQ3H1Kv9FdD3ZLTG6WPDHDPw5+rWnvHfAqhOLP7s6X8Mr8VLiiHtc39tS4nLSq0JcEX+EYzCDdP7tNAi9T7RvHxgEqNME6ly6N1TxhQsXiovp+jeGXlUlsGMiZ2YRBMf68+zJs1dg2e786919/e/5Pjr4of9VX1dDG7QH/XgQjmczQd+bTFvuAOTlSl0pEQJffMh1GRH+zimlF5EZoH/ah3egPHn6/BkXssgJogZkuhMXRrGEHFS/xjX/SHDgfvL4OSSS9/evl1dLR21r16sP7z+8giInAIPATF7gZdLC7ybUy/AaF0sFYefmZiBzeiMy/3pg38+iLUh95PDJ079dDMZ9IeyesrNzWBQJtxG7cFksumCX5uabPCdKuJ/2Y4Vnq6gU2LnQRkKfmJgyr+AGkpYUvXy5RPwSM60YNZbBjNhAF5eLjczQ+37eItpM1IeQ+lIyXjYD8y8JtcDOf41E8iqmeBMXnGM/etzH6vuA7hCai6eIjNWCWYLxCsCCrBcuFEmCUTNkkDmytPEiMB858Mu+LQj9s4T6YhCIHRH3T9hFH3nlKnM5Syu3JRX/0VOoN1Lx+lXf74+oJlM9pnsMMPdKeMWwAx4TiTkyWOPSRRqEeDO+zaLNAvVRpL6UBs4Gk/wndk6RBLxYPDohmzc1NX3kkwcPHz4SN2qsjRA6CCxtJDEHZuLm/EPA42efOAFmDnRxjr7ceIkSx8ED9O8Din7cvGXLzzyFgK8vXUpxwV09UpvdPPOfFAfskitXeBkSuO/Q3RLuPRgQ9xgza3rIFRViiS8MwJR+JELOApUBOai0kTEf4cw/iNaIqY8g9W+XGhHbGcC5S1I/1oDZjeUjXoGuUbPC2sM79wYENj13brI7AKHIFRIT5/wPgcTZWVnxeBsW54DS5sZSYMabSzLmNQAtpj7IqS81NqaHI7d/IHAjuNgo2fgnW5KNSljhF3crCH7noxB3PNinsYrLhli2EITJWRkv/mPUuJvrHA0qA/NvfAwy5u9FPwykPoUOge8sTfH3x73fiLi4+Pgshi6JXHFUsBjQHn4UjLiKf6f4J7P/IbKINz6OXXXpkt7Y3EzWODOAefX/A5aOhW2BFjyVAAAAAElFTkSuQmCC">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="manifest" href="/manifest.json">
 <title>Dolapta Ne Var?</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  /* Dolapta Ne Var? — "buzdolabı kapağı" tasarımı. Notlar: .claude/skills/frontend-design/KAYNAK.md */
   :root{
-    --bg:#FAF5EC; --card:#FFFDF8; --ink:#2A1E14; --muted:#8C7A64; --line:#EADFCB;
-    --gold:#B8862F; --gold2:#E9C77B; --gold-deep:#7A5418; --espresso:#1C140D;
-    --sweet:#A8566F; --sweet-bg:#F7E9EC; --salty:#8A6A2E; --salty-bg:#F3EAD6;
+    --door:#EEF3F1; --card:#FFFFFF; --ink:#17324D; --muted:#5F7385; --line:#D6E0DD; --soft:#F5F8F7; --field:#FFFFFF;
+    --tomato:#E2412E; --tomato-ink:#FFFFFF; --basil:#2E8B57; --lemon:#F6C445; --blue:#2F6FD6; --orange:#F28C28;
+    --kahvalti:#F6C445; --ogle:#2E8B57; --aksam:#E2412E; --atistirmalik:#F28C28; --tatli:#D9508A;
+    --head:"Fredoka", "Trebuchet MS", system-ui, sans-serif; --body:"Source Sans 3", system-ui, sans-serif;
+  }
+  [data-theme="dark"]{
+    --door:#10202E; --card:#172B3D; --ink:#EAF1F5; --muted:#94A8B8; --line:#27415A; --soft:#1C3347; --field:#1C3347;
+    --tomato:#F0563F;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);min-height:100vh;padding-bottom:80px;
-    background:radial-gradient(ellipse 120% 60% at 50% 0%,#FFFBF2 0%,var(--bg) 60%) fixed,var(--bg)}
-  .wrap{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
-  header{text-align:center;padding:12px 0 22px}
-  .logo{width:96px;height:96px;border-radius:24px;display:block;margin:0 auto;
-    box-shadow:0 10px 28px rgba(122,84,24,.28),0 0 0 1px rgba(184,134,47,.35)}
-  h1{font-family:Fraunces,serif;font-weight:800;font-size:32px;margin-top:16px;letter-spacing:-.5px;
-     background:linear-gradient(100deg,#7A5418 0%,#C9973B 35%,#E9C77B 50%,#B8862F 65%,#7A5418 100%);
-     -webkit-background-clip:text;background-clip:text;color:transparent}
-  .orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 0;color:var(--gold);font-size:11px}
-  .orn::before,.orn::after{content:"";height:1px;width:56px;background:linear-gradient(90deg,transparent,var(--gold))}
-  .orn::after{background:linear-gradient(90deg,var(--gold),transparent)}
-  .sub{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;color:#7D6A55;font-size:19px;margin-top:6px}
+  body{font-family:var(--body);font-size:16px;line-height:1.45;color:var(--ink);background:var(--door);min-height:100vh;padding-bottom:80px}
+  button,input{font-family:inherit}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .wrap{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
 
-  .tabs{display:flex;margin-bottom:18px;border-bottom:1px solid var(--line)}
-  .tabs button{flex:1;border:0;background:none;padding:12px 2px 13px;font:700 11px Nunito;letter-spacing:1.4px;text-transform:uppercase;
-    color:var(--muted);cursor:pointer;position:relative}
-  .tabs button.on{color:var(--ink)}
-  .tabs button.on::after{content:"";position:absolute;left:14%;right:14%;bottom:-1px;height:2px;border-radius:2px;
-    background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold))}
-  #favCount{color:var(--gold)}
+  /* Başlık: mıknatıs harfler */
+  header{position:relative;padding:28px 0 18px;text-align:center}
+  .logo,.orn{display:none}
+  h1{font:600 0/1 var(--head)}
+  .magnets{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 3px;padding:0 44px}
+  .magnets .w{display:flex;gap:3px;margin:0 6px}
+  .mg{display:inline-grid;place-items:center;min-width:.72em;height:1.08em;padding:0 .06em;border-radius:.16em;font:700 38px/1 var(--head);color:#fff;
+    transform:rotate(var(--r,0deg));box-shadow:0 3px 0 rgba(0,0,0,.18),inset 0 -3px 0 rgba(0,0,0,.12)}
+  .mg.c0{background:var(--tomato)} .mg.c1{background:var(--lemon);color:#5A4300} .mg.c2{background:var(--basil)} .mg.c3{background:var(--blue)} .mg.c4{background:var(--orange)}
+  .sub{font-size:16px;color:var(--muted);margin-top:14px}
+  .themebtn{position:absolute;right:0;top:22px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;cursor:pointer}
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px;
-    box-shadow:0 1px 0 #fff inset,0 12px 30px -14px rgba(90,60,20,.18)}
-  label.t{display:block;font-family:Fraunces,serif;font-weight:600;font-size:18px;margin-bottom:12px}
+  /* Sekmeler */
+  .tabs{display:flex;gap:4px;margin:6px 0 16px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .tabs button{flex:1;border:0;background:none;padding:9px 2px;border-radius:10px;font:600 15px var(--body);color:var(--muted);cursor:pointer}
+  .tabs button.on{background:var(--ink);color:var(--door)}
+  #favCount,#shopCount{font-weight:400;opacity:.8}
+
+  /* Kartlar */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+  label.t{display:block;font:600 20px/1.2 var(--head);margin-bottom:12px}
+  .hint{color:var(--muted);font-size:14px;margin-top:12px}
   .inrow{display:flex;gap:8px}
-  input[type=text]{flex:1;border:1px solid var(--line);background:var(--field);border-radius:14px;padding:13px 15px;font:600 16px Nunito;color:var(--ink);outline:none;min-width:0;
-    transition:border-color .2s,box-shadow .2s}
-  input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(233,199,123,.25)}
-  .add{border:0;background:var(--espresso);color:var(--gold2);border-radius:14px;width:50px;font:400 26px Nunito;cursor:pointer}
-  .cam{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:13px;border-radius:14px;cursor:pointer;
-    border:1px dashed var(--gold);background:linear-gradient(180deg,#FFFBF1,#F7ECD4);color:var(--gold-deep);font:700 12px Nunito;letter-spacing:2px;text-transform:uppercase}
-  .cam svg{width:19px;height:19px}
-  .cam:disabled{opacity:.6;cursor:wait}
-  .camnote{font-size:13px;color:var(--muted);margin-top:8px;text-align:center;min-height:0}
-  .camnote.ok{color:var(--gold-deep);font-weight:700}
-  .camnote.err{color:#8A3A22}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;min-height:4px}
-  .chip{background:linear-gradient(180deg,#FFF9EC,#F8EED9);border:1px solid #E6D3AC;border-radius:999px;padding:6px 7px 6px 13px;
-    font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px;color:var(--gold-deep)}
-  .chip button{border:0;background:rgba(184,134,47,.15);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:10px;color:var(--gold-deep)}
-  .hint{color:var(--muted);font-size:13px;margin-top:12px}
-  .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .quick button{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 11px;font:600 13px Nunito;color:var(--muted);cursor:pointer}
-
-  .types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-  .type{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 6px 12px;text-align:center;cursor:pointer;
-    font:700 11px Nunito;letter-spacing:1px;text-transform:uppercase;color:var(--muted);transition:all .2s;min-width:0}
-  .type .e{font-size:26px;display:block;margin-bottom:6px}
-  .type.on{border-color:var(--gold);color:var(--gold-deep);background:linear-gradient(180deg,#FFFBF1,#F7ECD4);
-    box-shadow:0 0 0 1px var(--gold) inset,0 8px 18px -10px rgba(184,134,47,.6)}
-
-  .go{width:100%;border:0;border-radius:18px;padding:18px;font:800 14px Nunito;letter-spacing:3px;text-transform:uppercase;color:var(--espresso);cursor:pointer;
-      background:linear-gradient(135deg,#C9973B,#F1D48E 50%,#C9973B);box-shadow:0 12px 26px -10px rgba(184,134,47,.75),0 1px 0 rgba(255,255,255,.6) inset}
-  .go:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-
-  .status{text-align:center;color:var(--muted);padding:28px 8px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:19px}
-  .spin{width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:dn 1s linear infinite}
-  @keyframes dn{to{transform:rotate(360deg)}}
-  .err{background:#FBEFEA;border:1px solid #EBCFC3;color:#8A3A22;border-radius:14px;padding:13px;font-size:14px;margin-bottom:14px}
-  .lead{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--muted);font-size:18px;text-align:center;margin:4px 0 14px}
-
-  .recipe{padding:0;overflow:hidden}
-  .rhead{padding:18px;display:flex;gap:14px;align-items:flex-start;cursor:pointer}
-  .remoji{flex-shrink:0;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:28px;
-    background:radial-gradient(circle at 35% 30%,#FFFDF6,#F3E6C8);box-shadow:0 0 0 1px var(--gold2),0 6px 14px -6px rgba(122,84,24,.4)}
-  .rtitle{font-family:Fraunces,serif;font-weight:600;font-size:20px;line-height:1.2}
-  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  .tag{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:#F4EEE3;color:var(--muted)}
-  .tag.s{background:var(--sweet-bg);color:var(--sweet)} .tag.t2{background:var(--salty-bg);color:var(--salty)}
-  .fav{margin-left:auto;border:0;background:none;font-size:22px;cursor:pointer;flex-shrink:0;line-height:1}
-  .desc{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.5}
-  .more{display:block;margin-top:10px;font:700 11px Nunito;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
-  .recipe.open .more{display:none}
-  .rbody{display:none;padding:0 18px 20px}
-  .recipe.open .rbody{display:block;animation:open .35s ease}
-  @keyframes open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-
-
-  .rbody h3{display:flex;align-items:center;gap:10px;font:700 11px Nunito;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin:20px 0 10px}
-  .rbody h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold2),transparent)}
-  .ings{list-style:none;font-size:15px;line-height:1.5}
-  .ings li{padding:7px 0 7px 18px;border-bottom:1px dashed var(--line);position:relative}
-  .ings li:last-child{border-bottom:0}
-  .ings li::before{content:"";position:absolute;left:2px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
-  .steps{list-style:none;counter-reset:a;font-size:15px;line-height:1.6}
-  .steps li{counter-increment:a;position:relative;padding:0 0 14px 42px}
-  .steps li::before{content:counter(a);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
-    font:700 13px Fraunces,serif;color:var(--gold-deep);background:linear-gradient(180deg,#FFF9EC,#F3E2BB);box-shadow:0 0 0 1px var(--gold2)}
-  .miss{margin-top:10px;font-size:14px;color:var(--sweet);font-weight:700}
-
-  .share{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;border:0;border-radius:999px;padding:15px;
-    font:700 12px Nunito;letter-spacing:3px;text-transform:uppercase;color:var(--gold2);cursor:pointer;
-    background:linear-gradient(180deg,#2A1E14,#15100B);box-shadow:0 0 0 1px rgba(233,199,123,.45) inset,0 10px 22px -10px rgba(28,20,13,.7)}
-  .share svg{width:17px;height:17px}
-  .share:active{transform:scale(.98)}
-  .sharerow{display:flex;gap:8px;margin-top:10px}
-  .sharerow .share{margin-top:0;flex:1;padding:14px 8px;letter-spacing:1.5px;font-size:11px}
-  .share.story{background:linear-gradient(135deg,#C9973B,#F1D48E 50%,#C9973B);color:var(--espresso);box-shadow:0 10px 22px -10px rgba(184,134,47,.7)}
-  .rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px;padding:12px 14px;border:1px dashed var(--line);border-radius:16px}
-  .rate span{flex:1;min-width:120px;font:600 14px Nunito;color:var(--muted)}
-  .rate button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font:700 13px Nunito;color:var(--muted);cursor:pointer}
-  .rate button.on{border-color:var(--gold);color:var(--gold-deep);background:linear-gradient(180deg,#FFFBF1,#F7ECD4);box-shadow:0 0 0 1px var(--gold) inset}
-  [data-theme="dark"] .rate button.on{background:linear-gradient(180deg,#2E2216,#241A10);color:var(--gold2)}
-  .koken{display:flex;align-items:center;gap:6px;margin-top:4px;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:17px;color:var(--gold-deep)}
-  .koken .bayrak{font-style:normal;font-size:16px}
-  .emo{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-align:-.12em}
-  .remoji .emo{width:34px;height:34px}
-  .type .e .emo{width:32px;height:32px}
-  .mrow .me .emo{width:30px;height:30px}
-  .daily{padding:0;overflow:hidden;border-color:var(--gold2)}
-  .daily .dhead{display:flex;align-items:center;gap:10px;padding:16px 18px 0}
-  .daily .dhead b{font:700 11px Nunito;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold)}
-  .daily .dhead small{margin-left:auto;font-size:12px;color:var(--muted)}
-  .daily .recipe{margin:0;border:0;box-shadow:none;background:transparent}
-  .daily .status{padding:18px}
-
-  .empty{text-align:center;color:var(--muted);padding:48px 16px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:19px}
-  .empty .e{font-size:40px;color:var(--gold);font-style:normal;margin-bottom:8px}
-  .install{display:none;width:100%;margin-bottom:16px;border:1px solid var(--gold2);background:linear-gradient(180deg,#FFFBF1,#F7ECD4);color:var(--gold-deep);
-      border-radius:16px;padding:13px;font:700 14px Nunito;cursor:pointer;text-align:center}
-  .install.show{display:block}
-  .install small{display:block;font-weight:600;color:var(--muted);margin-top:4px}
-
-  /* --- Tercihler --- */
-  details.prefs{padding:0}
-  details.prefs summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;align-items:center;gap:10px}
-  details.prefs summary::-webkit-details-marker{display:none}
-  details.prefs summary .t{margin:0;flex:1;font-family:Fraunces,serif;font-weight:600;font-size:18px}
-  details.prefs summary .ozet{font-size:12px;color:var(--gold-deep);font-weight:700;text-align:right}
-  details.prefs summary::after{content:"›";color:var(--gold);font-size:22px;transition:transform .2s}
-  details.prefs[open] summary::after{transform:rotate(90deg)}
-  .pbody{padding:0 20px 20px}
-  .plabel{font:700 11px Nunito;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
-  .plabel:first-child{margin-top:0}
-  .opts{display:flex;flex-wrap:wrap;gap:8px}
-  .opt{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:700 13px Nunito;color:var(--muted);cursor:pointer}
-  .opt.on{border-color:var(--gold);color:var(--gold-deep);background:linear-gradient(180deg,#FFFBF1,#F7ECD4);box-shadow:0 0 0 1px var(--gold) inset}
-  .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff;overflow:hidden}
-  .stepper button{border:0;background:none;width:44px;height:40px;font:400 22px Nunito;color:var(--gold-deep);cursor:pointer}
-  .stepper span{min-width:70px;text-align:center;font:700 15px Nunito}
-
-  /* --- Alışveriş listesi --- */
-  .missrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
-  .missrow .miss{margin:0;flex:1;min-width:150px}
-  .tolist{border:1px solid var(--gold2);background:#FFFBF1;color:var(--gold-deep);border-radius:999px;padding:7px 12px;font:700 12px Nunito;cursor:pointer;white-space:nowrap}
-  .tolist:disabled{opacity:.7;cursor:default}
-  .shop li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px dashed var(--line);list-style:none}
-  .shop li:last-child{border-bottom:0}
-  .shop .box{flex-shrink:0;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--gold);background:#fff;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:14px}
-  .shop li.done .box{background:var(--gold)}
-  .shop .nm{flex:1;font-size:15px;cursor:pointer}
-  .shop .nm small{display:block;color:var(--muted);font-size:12px}
-  .shop li.done .nm{text-decoration:line-through;color:var(--muted)}
-  .shop .del{border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;padding:4px}
-  .shopbar{display:flex;gap:8px;margin-top:14px}
-  .ghost{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:11px;font:700 12px Nunito;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);cursor:pointer}
-
-  /* --- Pişirme modu --- */
-  .cookbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:6px;border:1px solid var(--gold);border-radius:999px;padding:14px;
-    font:700 12px Nunito;letter-spacing:3px;text-transform:uppercase;color:var(--gold-deep);cursor:pointer;background:linear-gradient(180deg,#FFFBF1,#F3E2BB)}
-  #cook{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;color:#F6EBD3;
-    padding:calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
-    background:radial-gradient(ellipse at 50% 20%,#3A2A18 0%,#1C140D 55%,#0D0906 100%)}
-  #cook[hidden]{display:none}
-  #cook .top{display:flex;align-items:center;gap:12px}
-  #cook .top b{flex:1;font:600 17px Fraunces,serif;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #cook .x{border:1px solid rgba(233,199,123,.4);background:none;color:var(--gold2);width:40px;height:40px;border-radius:50%;font-size:16px;cursor:pointer}
-  #cook .bar{height:3px;border-radius:3px;background:rgba(233,199,123,.18);margin-top:16px;overflow:hidden}
-  #cook .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .35s}
-  #cook .mid{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:20px 4px}
-  #cook .no{font:700 12px Nunito;letter-spacing:4px;text-transform:uppercase;color:var(--gold)}
-  #cook .txt{font:500 27px/1.4 Fraunces,serif;margin-top:16px}
-  #cook .timer{align-self:center;margin-top:26px;border:1px solid var(--gold2);background:rgba(233,199,123,.08);color:var(--gold2);border-radius:999px;padding:11px 20px;font:700 15px Nunito;cursor:pointer}
-  #cook .timer.run{background:var(--gold2);color:var(--espresso)}
-  #cook .nav{display:flex;gap:10px}
-  #cook .nav button{flex:1;border-radius:999px;padding:16px;font:700 12px Nunito;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer}
-  #cook .prev{border:1px solid rgba(233,199,123,.4);background:none;color:var(--gold2)}
-  #cook .next{border:0;color:var(--espresso);background:linear-gradient(135deg,#C9973B,#F1D48E 50%,#C9973B)}
-  #cook .prev:disabled{opacity:.3}
-  #cook .wake{text-align:center;font-size:11px;color:#8C7A64;margin-top:12px;letter-spacing:1px}
-
-  /* --- Yeni özellikler --- */
-  header{position:relative}
-  .themebtn{position:absolute;right:0;top:4px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--gold-deep);font-size:17px;cursor:pointer}
-  .mic{background:var(--card);color:var(--gold-deep);box-shadow:0 0 0 1px var(--line) inset;display:grid;place-items:center}
+  input[type=text]{flex:1;min-width:0;border:2px solid var(--line);background:var(--field);border-radius:12px;padding:12px 14px;font-size:17px;color:var(--ink);outline:none}
+  input[type=text]:focus{border-color:var(--ink)}
+  .add{flex-shrink:0;border:0;background:var(--ink);color:var(--door);border-radius:12px;width:50px;font:500 26px/1 var(--head);cursor:pointer}
+  .mic{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center}
   .mic svg{width:21px;height:21px}
-  .mic.live{background:#B3402A;color:#fff;box-shadow:none;animation:nabiz 1.2s ease-in-out infinite}
-  @keyframes nabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-  .clearall{border:0;background:none;color:var(--muted);font:700 12px Nunito;text-decoration:underline;cursor:pointer;padding:6px 4px}
-  .ghost.wide{width:100%;flex:none;margin:4px 0 14px;padding:14px;border-color:var(--gold2);color:var(--gold-deep)}
-  .besin{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
-  .besin div{border:1px solid var(--line);border-radius:14px;padding:9px 4px;text-align:center;background:var(--soft)}
-  .besin b{display:block;font:700 17px Fraunces,serif;color:var(--gold-deep)}
-  .besin b small{font-size:11px;margin-left:1px}
-  .besin span{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
-  .besinnot{font-size:11px;color:var(--muted);margin-top:6px;text-align:center}
-  .uyarla .opt{font-size:12px;padding:6px 11px}
+  .mic.live{background:var(--tomato);color:#fff;box-shadow:none;animation:nabiz 1.2s ease-in-out infinite}
+  @keyframes nabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .cam{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:12px;border-radius:12px;cursor:pointer;
+    border:2px dashed var(--line);background:none;color:var(--ink);font:600 16px var(--body)}
+  .cam svg{width:20px;height:20px}
+  .cam:disabled{opacity:.6;cursor:wait}
+  .camnote{font-size:14px;color:var(--muted);margin-top:8px}
+  .camnote:empty{display:none}
+  .camnote.ok{color:var(--basil);font-weight:600}
+  .camnote.err{color:var(--tomato)}
+
+  /* Malzemeler: buzdolabı mıknatısı gibi */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chips:empty{display:none}
+  .chip{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:10px;background:var(--lemon);color:#3D2E00;font-weight:600;font-size:15px;
+    box-shadow:0 2px 0 rgba(0,0,0,.15)}
+  .chip:nth-child(4n+2){background:#BFE3CF;color:#123D27} .chip:nth-child(4n+3){background:#FFD0C7;color:#5C1609} .chip:nth-child(4n+4){background:#CFE0FA;color:#0F2E63}
+  .chip button{border:0;background:rgba(0,0,0,.1);width:22px;height:22px;border-radius:7px;cursor:pointer;font-size:11px;color:inherit}
+  .clearall{border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;cursor:pointer;padding:6px 4px}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .quick button{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:5px 10px;font-size:14px;color:var(--muted);cursor:pointer}
+
+  /* Öğün seçimi */
+  .types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .type{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;font:600 14px var(--body);color:var(--ink);min-width:0}
+  .type .e{display:block;font-size:28px;line-height:1;margin-bottom:6px}
+  .type.on{border-color:var(--ink);background:var(--soft);box-shadow:inset 0 0 0 1px var(--ink)}
+
+  /* Ana düğme */
+  .go{width:100%;border:0;border-radius:14px;padding:16px;font:600 19px var(--head);color:var(--tomato-ink);background:var(--tomato);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+  .go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+  .go:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .ghost{flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:11px;font:600 15px var(--body);color:var(--ink);cursor:pointer}
+  .ghost.wide{width:100%;flex:none;margin:2px 0 14px;padding:13px}
+
+  .status{text-align:center;color:var(--muted);padding:26px 8px;font-size:16px}
+  .status small{font-size:14px}
+  .spin{width:34px;height:34px;margin:0 auto 12px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--tomato);animation:dn .9s linear infinite}
+  @keyframes dn{to{transform:rotate(360deg)}}
+  .err{background:#FDECE9;border:1px solid #F4C3BA;color:#8F2414;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:12px}
+  [data-theme="dark"] .err{background:#3A1E1A;border-color:#6B2E25;color:#FFC2B6}
+  .lead{font:600 18px var(--head);margin:6px 2px 10px}
+
+  /* Tarif kartı: sol şerit öğünü gösterir */
+  .recipe{padding:0;overflow:hidden;border-left:6px solid var(--seri,var(--line))}
+  .recipe[data-ogun="kahvalti"]{--seri:var(--kahvalti)} .recipe[data-ogun="ogle"]{--seri:var(--ogle)} .recipe[data-ogun="aksam"]{--seri:var(--aksam)}
+  .recipe[data-ogun="atistirmalik"]{--seri:var(--atistirmalik)} .recipe[data-ogun="tatli"]{--seri:var(--tatli)}
+  .rhead{padding:16px;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+  .remoji{flex-shrink:0;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:30px;background:var(--soft)}
+  .emo{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-align:-.12em}
+  .remoji .emo{width:38px;height:38px}
+  .type .e .emo{width:34px;height:34px}
+  .rtitle{font:600 20px/1.2 var(--head)}
+  .koken{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:15px;color:var(--muted)}
+  .koken .bayrak{font-size:15px}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .tag{font-size:13px;font-weight:600;padding:3px 8px;border-radius:7px;background:var(--soft);color:var(--muted)}
+  .tag.ogun{background:var(--seri);color:#fff}
+  .recipe[data-ogun="kahvalti"] .tag.ogun{color:#3D2E00}
+  .desc{font-size:15px;color:var(--muted);margin-top:8px}
+  .more{display:inline-block;margin-top:8px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  .recipe.open .more{display:none}
+  .fav{margin-left:auto;border:0;background:none;font-size:22px;cursor:pointer;flex-shrink:0;line-height:1;padding:2px}
+  .rbody{display:none;padding:0 16px 18px}
+  .recipe.open .rbody{display:block}
+  .rbody h3{font:600 17px var(--head);margin:20px 0 8px}
+  .ings{list-style:none;font-size:16px}
+  .ings li{padding:7px 0 7px 22px;border-bottom:1px solid var(--line);position:relative}
+  .ings li:last-child{border-bottom:0}
+  .ings li::before{content:"";position:absolute;left:3px;top:15px;width:9px;height:9px;border-radius:3px;background:var(--seri,var(--lemon))}
+  .steps{list-style:none;counter-reset:a;font-size:16px;line-height:1.55}
+  .steps li{counter-increment:a;position:relative;padding:0 0 14px 40px}
+  .steps li::before{content:counter(a);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:600 15px var(--head);color:var(--door);background:var(--ink)}
+  .missrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .miss{flex:1;min-width:150px;font-size:15px;color:var(--tomato);font-weight:600}
+  .tolist{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 11px;font:600 14px var(--body);cursor:pointer;white-space:nowrap}
+  .tolist:disabled{opacity:.7;cursor:default}
+  .besin{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+  .besin div{border-radius:12px;padding:8px 4px;text-align:center;background:var(--soft)}
+  .besin b{display:block;font:600 19px var(--head)}
+  .besin b small{font-size:12px;margin-left:1px;font-weight:500}
+  .besin span{font-size:13px;color:var(--muted)}
+  .besinnot{font-size:13px;color:var(--muted);margin-top:6px}
+
+  .cookbtn{display:block;width:100%;margin-top:6px;border:0;border-radius:12px;padding:14px;font:600 18px var(--head);color:var(--door);background:var(--ink);cursor:pointer}
+  .rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .rate span{flex-basis:100%;font-size:15px;color:var(--muted)}
+  .rate button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;font:600 15px var(--body);color:var(--ink);cursor:pointer}
+  .rate button.on{border-color:var(--basil);background:#E3F3EA;color:#14532D}
+  [data-theme="dark"] .rate button.on{background:#173D2A;color:#BFE3CF}
+  .uyarla .opt{font-size:14px}
   .uyarla .opt:disabled{opacity:.55}
   .chat{display:flex;flex-direction:column;gap:8px}
-  .msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap}
-  .msg.sef{align-self:flex-start;background:var(--soft);border:1px solid var(--line);border-bottom-left-radius:5px}
-  .msg.ben{align-self:flex-end;background:var(--espresso);color:#F6EBD3;border-bottom-right-radius:5px}
-  .msg.hata{color:#8A3A22}
-  .msg.yaziyor{color:var(--muted);font-style:italic}
+  .msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+  .msg.sef{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+  .msg.ben{align-self:flex-end;background:var(--ink);color:var(--door);border-bottom-right-radius:4px}
+  .msg.hata{color:var(--tomato)}
+  .msg.yaziyor{color:var(--muted)}
   .askrow{margin-top:10px}
-  .askrow input{font-size:15px;padding:11px 14px}
-  .askrow .add{font-size:24px}
-  .hist{display:block;width:100%;text-align:left;border:0;border-bottom:1px dashed var(--line);background:none;padding:12px 2px;cursor:pointer;color:var(--ink);font-family:Nunito}
+  .askrow input{font-size:16px;padding:10px 13px}
+  .sharerow{display:flex;gap:8px;margin-top:14px}
+  .share{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 8px;
+    font:600 15px var(--body);color:var(--ink);cursor:pointer}
+  .share svg{width:18px;height:18px}
+  .share.story{border-color:var(--tomato);background:var(--tomato);color:#fff}
+  .share:disabled{opacity:.6}
+
+  /* Bugünün tarifi */
+  .daily{padding:0;overflow:hidden;background:var(--lemon);border-color:var(--lemon)}
+  .daily .dhead{display:flex;align-items:baseline;gap:10px;padding:12px 16px 10px;color:#3D2E00}
+  .daily .dhead b{font:600 17px var(--head)}
+  .daily .dhead small{margin-left:auto;font-size:14px}
+  .daily .recipe{margin:0;border-radius:0;border:0;border-left:0}
+  .daily .status{padding:16px;background:var(--card)}
+
+  .empty{text-align:center;color:var(--muted);padding:44px 16px;font-size:16px}
+  .empty .e{display:none}
+  .install{display:none;width:100%;margin-bottom:14px;border:2px dashed var(--ink);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;font:600 16px var(--body);cursor:pointer;text-align:center}
+  .install.show{display:block}
+  .install small{display:block;font-weight:400;color:var(--muted);margin-top:4px;font-size:14px}
+
+  /* Tercihler, geçmiş */
+  details.prefs{padding:0}
+  details.prefs summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:10px}
+  details.prefs summary::-webkit-details-marker{display:none}
+  details.prefs summary .t{margin:0;flex:1}
+  details.prefs summary .ozet{font-size:14px;color:var(--muted);text-align:right}
+  details.prefs summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .2s;margin:0 4px}
+  details.prefs[open] summary::after{transform:rotate(45deg)}
+  .pbody{padding:0 18px 18px}
+  .plabel{font-weight:600;font-size:15px;margin:16px 0 8px}
+  .plabel:first-child{margin-top:0}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font:600 15px var(--body);color:var(--ink);cursor:pointer}
+  .opt.on{border-color:var(--ink);background:var(--ink);color:var(--door)}
+  .stepper{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+  .stepper button{border:0;background:none;width:44px;height:40px;font:500 22px var(--head);color:var(--ink);cursor:pointer}
+  .stepper span{min-width:70px;text-align:center;font-weight:600}
+  .hist{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 2px;cursor:pointer;color:var(--ink)}
   .hist:last-child{border-bottom:0}
-  .hist .hd{display:block;font:700 11px Nunito;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
-  .hist .hm{display:block;font-weight:700;font-size:14px;margin-top:3px}
-  .hist .hr{display:block;font-size:13px;color:var(--muted);margin-top:2px}
-  .day{padding:14px 16px}
-  .dname{font:600 18px Fraunces,serif;margin:2px 4px 6px}
-  .mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px dashed var(--line);background:none;padding:12px 4px;cursor:pointer;color:var(--ink);font-family:Nunito}
-  .mrow .me{font-size:26px;width:36px;text-align:center}
+  .hist .hd{display:block;font-size:13px;color:var(--muted)}
+  .hist .hm{display:block;font-weight:600;font-size:16px;margin-top:2px}
+  .hist .hr{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+
+  /* Haftalık menü */
+  .day{padding:12px 14px}
+  .dname{font:600 18px var(--head);margin:2px 4px 6px}
+  .mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 4px;cursor:pointer;color:var(--ink)}
+  .mrow .me{width:36px;text-align:center;font-size:26px}
+  .mrow .me .emo{width:32px;height:32px}
   .mrow .mt{flex:1;min-width:0}
-  .mrow small{display:block;font:700 10px Nunito;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
-  .mrow b{display:block;font-size:15px}
-  .mrow em{display:block;font-style:normal;font-size:13px;color:var(--muted)}
-  .mrow .mx{color:var(--gold);font-size:22px;transition:transform .2s}
-  .mrow.on .mx{transform:rotate(90deg)}
-  .mdet .recipe{margin:6px -6px 8px;box-shadow:none}
+  .mrow small{display:block;font-size:13px;color:var(--muted)}
+  .mrow b{display:block;font-size:16px;font-weight:600}
+  .mrow em{display:block;font-style:normal;font-size:14px;color:var(--muted)}
+  .mrow .mx{width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .2s;font-size:0}
+  .mrow.on .mx{transform:rotate(45deg)}
+  .mdet .recipe{margin:6px 0 8px}
   .mdet .status{padding:14px}
 
-  /* --- Gece modu --- */
-  :root{--soft:#FBF6EC;--field:#fff}
-  [data-theme="dark"]{--bg:#120D09;--card:#1C1510;--ink:#F3E8D3;--muted:#A8957A;--line:#3A2D20;--gold-deep:#E9C77B;
-    --sweet:#E8A2B8;--sweet-bg:#3A1F28;--salty:#E0B86A;--salty-bg:#33281A;--soft:#241B13;--field:#241B13}
-  [data-theme="dark"] body{background:radial-gradient(ellipse 120% 60% at 50% 0%,#24190F 0%,var(--bg) 60%) fixed,var(--bg)}
-  [data-theme="dark"] .card{box-shadow:0 12px 30px -14px rgba(0,0,0,.7)}
-  [data-theme="dark"] input[type=text],[data-theme="dark"] .type,[data-theme="dark"] .opt,[data-theme="dark"] .stepper,
-  [data-theme="dark"] .ghost,[data-theme="dark"] .shop .box{background:var(--field);color:var(--ink)}
-  [data-theme="dark"] .type,[data-theme="dark"] .opt{color:var(--muted)}
-  [data-theme="dark"] .chip,[data-theme="dark"] .type.on,[data-theme="dark"] .opt.on,[data-theme="dark"] .install,
-  [data-theme="dark"] .cam,[data-theme="dark"] .cookbtn,[data-theme="dark"] .tolist{background:linear-gradient(180deg,#2E2216,#241A10);color:var(--gold2)}
-  [data-theme="dark"] .chip{border-color:#5A4426}
-  [data-theme="dark"] .remoji,[data-theme="dark"] .steps li::before{background:radial-gradient(circle at 35% 30%,#3A2C1C,#241A10);color:var(--gold2)}
-  [data-theme="dark"] .tag{background:#2A2017}
-  [data-theme="dark"] .sub{color:#B8A58A}
-  [data-theme="dark"] .add{background:#2E2216;box-shadow:0 0 0 1px #5A4426 inset}
-  [data-theme="dark"] .msg.ben{background:#3A2C1C}
-  [data-theme="dark"] .err{background:#2E1810;border-color:#5A2E1E;color:#F0B7A0}
-  [data-theme="dark"] .shop li.done .box{background:var(--gold)}
-  [data-theme="dark"] .logo{box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 1px rgba(233,199,123,.35)}
+  /* Alışveriş listesi */
+  .shop li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);list-style:none}
+  .shop li:last-child{border-bottom:0}
+  .shop .box{flex-shrink:0;width:26px;height:26px;border-radius:8px;border:2px solid var(--ink);background:var(--card);cursor:pointer;display:grid;place-items:center;color:var(--door);font-size:14px}
+  .shop li.done .box{background:var(--basil);border-color:var(--basil)}
+  .shop .nm{flex:1;font-size:16px;cursor:pointer}
+  .shop .nm small{display:block;color:var(--muted);font-size:13px}
+  .shop li.done .nm{text-decoration:line-through;color:var(--muted)}
+  .shop .del{border:0;background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:6px}
+  .shopbar{display:flex;gap:8px;margin-top:14px}
 
-  /* --- Lüks giriş ekranı --- */
-  #intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:24px;text-align:center;cursor:pointer;
-    background:radial-gradient(ellipse at 50% 38%,#3A2A18 0%,#1C140D 45%,#0D0906 100%);
-    transition:opacity .8s ease,visibility .8s ease}
+  /* Pişirme modu */
+  #cook{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;color:#fff;background:#17324D;
+    padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+  #cook[hidden]{display:none}
+  #cook .top{display:flex;align-items:center;gap:12px}
+  #cook .top b{flex:1;font:600 18px var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cook .x{border:2px solid rgba(255,255,255,.3);background:none;color:#fff;width:42px;height:42px;border-radius:12px;font-size:16px;cursor:pointer}
+  #cook .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.15);margin-top:14px;overflow:hidden}
+  #cook .bar i{display:block;height:100%;background:var(--lemon);transition:width .3s}
+  #cook .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 2px}
+  #cook .no{font-size:16px;color:#B9CCDC}
+  #cook .txt{font:500 30px/1.35 var(--head);margin-top:10px}
+  #cook .timer{align-self:flex-start;margin-top:26px;border:0;background:var(--lemon);color:#3D2E00;border-radius:12px;padding:12px 18px;font:600 17px var(--body);cursor:pointer}
+  #cook .timer.run{background:#fff;color:#17324D}
+  #cook .nav{display:flex;gap:10px}
+  #cook .nav button{flex:1;border-radius:14px;padding:16px;font:600 18px var(--head);cursor:pointer}
+  #cook .prev{border:2px solid rgba(255,255,255,.3);background:none;color:#fff}
+  #cook .next{border:0;color:#fff;background:var(--tomato)}
+  #cook .prev:disabled{opacity:.3}
+  #cook .wake{font-size:14px;color:#B9CCDC;margin-top:12px;text-align:center}
+
+  /* Açılış: mıknatıslar kapağa yapışır */
+  #intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:pointer;
+    background:var(--door);transition:opacity .45s ease,visibility .45s ease}
+  #intro::after{content:"";position:absolute;right:22px;top:28%;width:10px;height:22%;border-radius:10px;background:var(--line)}
   #intro.gone{opacity:0;visibility:hidden}
-  #intro .halo{position:relative;width:168px;height:168px;display:grid;place-items:center}
-  #intro .halo::before{content:"";position:absolute;inset:-40px;border-radius:50%;
-    background:radial-gradient(circle,rgba(233,199,123,.35) 0%,rgba(233,199,123,0) 65%);animation:glow 3s ease-in-out infinite}
-  #intro .halo::after{content:"";position:absolute;inset:-14px;border-radius:44px;border:1px solid rgba(233,199,123,.45)}
-  #intro img{position:relative;width:168px;height:168px;border-radius:38px;box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 0 1px rgba(233,199,123,.5);
-    animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both}
-  #intro h2{font-family:Fraunces,serif;font-weight:800;font-size:38px;margin-top:40px;letter-spacing:-.5px;
-    background:linear-gradient(100deg,#B8862F 0%,#F6DFA4 30%,#FFF4D6 45%,#E9C77B 60%,#B8862F 100%);background-size:250% 100%;
-    -webkit-background-clip:text;background-clip:text;color:transparent;animation:fade 1s .35s both,shine 3.2s 1.1s ease-in-out infinite}
-  #intro .line{display:flex;align-items:center;gap:12px;margin-top:14px;color:#E9C77B;font-size:12px;animation:fade 1s .6s both}
-  #intro .line::before,#intro .line::after{content:"";width:64px;height:1px;background:linear-gradient(90deg,transparent,#E9C77B)}
-  #intro .line::after{background:linear-gradient(90deg,#E9C77B,transparent)}
-  #intro p{font-family:"Cormorant Garamond",serif;font-style:italic;color:#D9C6A3;font-size:21px;margin-top:12px;animation:fade 1s .8s both}
-  #intro button{margin-top:44px;border:1px solid #E9C77B;background:rgba(233,199,123,.08);color:#F6DFA4;
-    font:600 13px Nunito;letter-spacing:4px;text-transform:uppercase;padding:14px 34px;border-radius:999px;cursor:pointer;
-    animation:fade 1s 1.1s both}
-  @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
-  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  @keyframes glow{0%,100%{opacity:.6;transform:scale(.95)}50%{opacity:1;transform:scale(1.05)}}
-  @keyframes shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
-  @media (prefers-reduced-motion:reduce){#intro *,#intro *::before{animation:none!important}}
+  #intro .magnets .mg{font-size:54px;animation:yapis .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 60ms)}
+  #intro p{margin-top:28px;font-size:17px;color:var(--muted);animation:belir .4s ease both;animation-delay:1.1s}
+  #intro button{margin-top:22px;border:0;background:var(--ink);color:var(--door);font:600 18px var(--head);padding:13px 34px;border-radius:14px;cursor:pointer;animation:belir .4s ease both;animation-delay:1.2s}
+  @keyframes yapis{0%{opacity:0;transform:translateY(-40px) rotate(calc(var(--r) * 4)) scale(1.15)}70%{opacity:1}100%{opacity:1;transform:rotate(var(--r)) scale(1)}}
+  @keyframes belir{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){#intro *{animation:none!important}}
+  @media (max-width:380px){.mg{font-size:32px} #intro .magnets .mg{font-size:44px}}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <div id="intro" role="dialog" aria-label="Giriş">
-  <div class="halo"><img src="/icon-512.png" alt="" width="168" height="168"></div>
-  <h2>Dolapta Ne Var?</h2>
-  <div class="line">✦</div>
-  <p>Dolabındakiler, şefin elinde.</p>
-  <button type="button">Mutfağa Gir</button>
+  <div class="magnets" data-magnet="Dolapta Ne Var?" aria-hidden="true"></div>
+  <p>Elindeki malzemeleri yaz, ne pişireceğini bul.</p>
+  <button type="button">Başla</button>
 </div>
 <div class="wrap">
   <header>
     <button class="themebtn" id="themeBtn" type="button" aria-label="Gece modu">☾</button>
-    <img class="logo" src="/logo.png" alt="Dolapta Ne Var? logosu" width="96" height="96">
-    <h1>Dolapta Ne Var?</h1>
-    <div class="orn">✦</div>
-    <p class="sub">Dolabındakilerle ev usulü lezzetler.</p>
+    <h1><span class="magnets" data-magnet="Dolapta Ne Var?" aria-hidden="true"></span><span style="position:absolute;left:-9999px">Dolapta Ne Var?</span></h1>
+    <p class="sub">Elindeki malzemeleri yaz, ne pişireceğini bul.</p>
   </header>
 
   <button class="install" id="install">📲 Uygulamayı telefonuna yükle</button>
 
   <div class="tabs">
-    <button class="on" data-tab="find">Tarif Bul</button>
+    <button class="on" data-tab="find">Tarif bul</button>
     <button data-tab="menu">Menü</button>
     <button data-tab="favs">Favoriler <span id="favCount"></span></button>
     <button data-tab="shop">Alışveriş <span id="shopCount"></span></button>
@@ -327,7 +291,7 @@
 
   <section id="find">
     <div class="card daily" id="daily" hidden>
-      <div class="dhead"><b>✦ Günün Tarifi</b><small id="dailyDate"></small></div>
+      <div class="dhead"><b>Bugünün tarifi</b><small id="dailyDate"></small></div>
       <div id="dailyBody"></div>
     </div>
 
@@ -342,7 +306,7 @@
       </form>
       <button class="cam" id="cam" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>
-        <span>Dolabın fotoğrafını çek</span>
+        <span>Fotoğraftan ekle</span>
       </button>
       <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
       <p class="camnote" id="camNote"></p>
@@ -375,7 +339,7 @@
       </div>
     </details>
 
-    <button class="go" id="go" disabled>Tarifleri Göster ✦</button>
+    <button class="go" id="go" disabled>Tarif bul</button>
     <div id="results" style="margin-top:18px"></div>
 
     <details class="card prefs" id="histBox" hidden>
@@ -388,7 +352,7 @@
     <div class="card">
       <label class="t">Haftalık menü</label>
       <p class="hint" style="margin:0 0 14px">Dolabındaki malzemelere ve tercihlerine göre 7 günlük kahvaltı ve akşam yemeği planı. Bir yemeğe dokununca tarifi açılır.</p>
-      <button class="go" id="menuGo" type="button">Menü Oluştur ✦</button>
+      <button class="go" id="menuGo" type="button">Menüyü hazırla</button>
     </div>
     <div id="menuOut"></div>
   </section>
@@ -421,7 +385,7 @@
     <p class="txt" id="cookTxt"></p>
     <button class="timer" id="cookTimer" hidden></button>
   </div>
-  <div class="nav"><button class="prev" id="cookPrev">‹ Geri</button><button class="next" id="cookNext">İleri ›</button></div>
+  <div class="nav"><button class="prev" id="cookPrev">Önceki</button><button class="next" id="cookNext">Sonraki adım</button></div>
   <p class="wake" id="cookWake"></p>
 </div>
 
@@ -475,6 +439,17 @@ function kokenHTML(r){
 }
 function emojileriYerlestir(kok){
   (kok || document).querySelectorAll("[data-emo]").forEach(el => { const a = emojiAdresi(el.dataset.emo); if (a) el.innerHTML = emo(el.dataset.emo); });
+}
+
+// --- Mıknatıs harfler (başlık ve açılış) ---
+function miknatislar(){
+  document.querySelectorAll("[data-magnet]").forEach(kutu => {
+    let i = 0;
+    kutu.innerHTML = kutu.dataset.magnet.split(" ").map(kelime =>
+      `<span class="w">${Array.from(kelime).map(h => {
+        const r = ((i * 37) % 9) - 4; const c = (i * 3) % 5; const html = `<span class="mg c${c}" style="--r:${r}deg;--i:${i}">${esc(h)}</span>`; i++; return html;
+      }).join("")}</span>`).join("");
+  });
 }
 
 function esc(s){ return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -545,20 +520,21 @@ function recipeCard(r, idx, src, acik){
   const etiket = r.ogun || (kind==="s"?"Tatlı":"Tuzlu");
   const miss = (r.eksik_malzemeler||[]).filter(Boolean);
   const kal = r.besin && r.besin.kalori ? `<span class="tag">≈ ${esc(Math.round(+r.besin.kalori) || r.besin.kalori)} kcal</span>` : "";
-  return `<div class="card recipe ${acik?"open":""}" data-src="${src}" data-idx="${idx}">
+  const ogunKod = ({"kahvaltı":"kahvalti","öğle yemeği":"ogle","akşam yemeği":"aksam","atıştırmalık":"atistirmalik","tatlı":"tatli"})[String(r.ogun||"").toLocaleLowerCase("tr")] || (kind==="s"?"tatli":"");
+  return `<div class="card recipe ${acik?"open":""}" data-src="${src}" data-idx="${idx}" data-ogun="${ogunKod}">
     <div class="rhead">
       <div class="remoji">${emo(r.emoji||"🍽️")}</div>
       <div style="flex:1;min-width:0">
         <div class="rtitle">${esc(r.ad)}</div>
         ${kokenHTML(r)}
         <div class="meta">
-          <span class="tag ${kind}">${esc(etiket)}</span>
+          <span class="tag ogun">${esc(etiket)}</span>
           ${r.sure?`<span class="tag">${esc(r.sure)}</span>`:""}
           ${r.zorluk?`<span class="tag">${esc(r.zorluk)}</span>`:""}
           ${kal}
         </div>
         ${r.aciklama?`<div class="desc">${esc(r.aciklama)}</div>`:""}
-        <span class="more">Tarifi gör ›</span>
+        <span class="more">Tarifi aç</span>
       </div>
       <button class="fav" data-fav aria-label="Favori">${isFav(r)?"❤️":"🤍"}</button>
     </div>
@@ -569,7 +545,7 @@ function recipeCard(r, idx, src, acik){
       ${miss.length?`<div class="missrow"><p class="miss">Eksik olabilir: ${miss.map(esc).join(", ")}</p><button class="tolist" data-tolist>🛒 Listeye ekle</button></div>`:""}
       <h3>Yapılışı</h3>
       <ol class="steps">${(r.adimlar||[]).map(a=>`<li>${esc(a)}</li>`).join("")}</ol>
-      <button class="cookbtn" data-cook>Pişirmeye Başla ✦</button>
+      <button class="cookbtn" data-cook>Pişirmeye başla</button>
       <div class="rate" data-rate>
         <span>Bu tarifi nasıl buldun?</span>
         <button type="button" data-p="1" class="${puanAl(r)===1?"on":""}">👍 Beğendim</button>
@@ -585,8 +561,8 @@ function recipeCard(r, idx, src, acik){
         <button class="add" type="submit" aria-label="Gönder">›</button>
       </form>
       <div class="sharerow">
-        <button class="share story" data-story>${STORY_ICON}<span>Görsel Paylaş</span></button>
-        <button class="share" data-share>${SHARE_ICON}<span>Yazı Paylaş</span></button>
+        <button class="share story" data-story>${STORY_ICON}<span>Görseli paylaş</span></button>
+        <button class="share" data-share>${SHARE_ICON}<span>Metni paylaş</span></button>
       </div>
     </div>
   </div>`;
@@ -722,60 +698,96 @@ function resimYukle(src){ return new Promise(ok => { const i = new Image(); i.on
 async function kartCiz(r){
   const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
-  try { await Promise.all(["800 80px Fraunces","600 40px Fraunces","700 34px Nunito","600 38px Nunito","italic 500 44px 'Cormorant Garamond'"].map(f => document.fonts.load(f))); } catch(e) {}
-  // Zemin
-  const g = x.createRadialGradient(W/2, 560, 60, W/2, 900, 1300);
-  g.addColorStop(0, "#3A2A18"); g.addColorStop(.5, "#1C140D"); g.addColorStop(1, "#0D0906");
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  // Altın çerçeve
-  x.strokeStyle = "rgba(233,199,123,.55)"; x.lineWidth = 3;
-  x.beginPath(); x.roundRect(48, 48, W-96, H-96, 48); x.stroke();
-  const altin = (y1, y2) => { const a = x.createLinearGradient(140, y1, W-140, y2); a.addColorStop(0,"#B8862F"); a.addColorStop(.35,"#F6DFA4"); a.addColorStop(.5,"#FFF4D6"); a.addColorStop(.65,"#E9C77B"); a.addColorStop(1,"#B8862F"); return a; };
-  x.textAlign = "center"; x.textBaseline = "alphabetic";
-  // Logo ve marka
-  const logo = await resimYukle("/logo.png");
-  if (logo) { x.save(); x.beginPath(); x.roundRect(W/2-80, 120, 160, 160, 38); x.clip(); x.drawImage(logo, W/2-80, 120, 160, 160); x.restore(); }
-  x.fillStyle = "#E9C77B"; x.font = "700 30px Nunito"; x.letterSpacing = "10px";
-  x.fillText("DOLAPTA NE VAR?", W/2 + 5, 345); x.letterSpacing = "0px";
+  const BASLIK = "Fredoka, 'Trebuchet MS', sans-serif", METIN = "'Source Sans 3', Arial, sans-serif";
+  try { await Promise.all(["700 80px Fredoka","600 84px Fredoka","600 40px 'Source Sans 3'","400 40px 'Source Sans 3'"].map(f => document.fonts.load(f))); } catch(e) {}
+  const RENK = { kapak:"#EEF3F1", murekkep:"#17324D", gri:"#5F7385", cizgi:"#D6E0DD", domates:"#E2412E", limon:"#F6C445", feslegen:"#2E8B57", mavi:"#2F6FD6", turuncu:"#F28C28" };
+  const MG = [RENK.domates, RENK.limon, RENK.feslegen, RENK.mavi, RENK.turuncu];
+  x.fillStyle = RENK.kapak; x.fillRect(0, 0, W, H);
+  // Buzdolabı kolu
+  x.fillStyle = RENK.cizgi; x.beginPath(); x.roundRect(W - 46, 520, 16, 380, 8); x.fill();
+  // Mıknatıs harflerle uygulama adı
+  x.textAlign = "center"; x.textBaseline = "middle";
+  const kelimeler = ["Dolapta", "Ne", "Var?"], boy = 92, ara = 10;
+  x.font = `700 70px ${BASLIK}`;
+  const satir1 = kelimeler[0], satir2 = kelimeler.slice(1).join(" ");
+  let i = 0;
+  const miknatisSatir = (metin, y) => {
+    const harfler = Array.from(metin), gen = harfler.map(h => h === " " ? 34 : Math.max(boy * .78, x.measureText(h).width + 26));
+    let px = W / 2 - (gen.reduce((t, g) => t + g, 0) + ara * (harfler.length - 1)) / 2;
+    harfler.forEach((h, k) => {
+      if (h !== " ") {
+        const renk = MG[(i * 3) % 5], aci = (((i * 37) % 9) - 4) * Math.PI / 180;
+        x.save(); x.translate(px + gen[k] / 2, y); x.rotate(aci);
+        x.fillStyle = "rgba(0,0,0,.16)"; x.beginPath(); x.roundRect(-gen[k] / 2, -boy / 2 + 6, gen[k], boy, 16); x.fill();
+        x.fillStyle = renk; x.beginPath(); x.roundRect(-gen[k] / 2, -boy / 2, gen[k], boy, 16); x.fill();
+        x.fillStyle = renk === RENK.limon ? "#5A4300" : "#FFFFFF"; x.fillText(h, 0, 4);
+        x.restore(); i++;
+      }
+      px += gen[k] + ara;
+    });
+  };
+  miknatisSatir(satir1, 170); miknatisSatir(satir2, 285);
+  // Beyaz tarif kâğıdı
+  const kx = 90, ky = 400, kw = W - 180, kh = H - 400 - 250;
+  x.fillStyle = "rgba(23,50,77,.08)"; x.beginPath(); x.roundRect(kx, ky + 10, kw, kh, 36); x.fill();
+  x.fillStyle = "#FFFFFF"; x.beginPath(); x.roundRect(kx, ky, kw, kh, 36); x.fill();
+  // Öğün rengi şeridi
+  const ogunRenk = { "kahvaltı": RENK.limon, "öğle yemeği": RENK.feslegen, "akşam yemeği": RENK.domates, "atıştırmalık": RENK.turuncu, "tatlı": "#D9508A" }[String(r.ogun || "").toLocaleLowerCase("tr")] || RENK.mavi;
+  x.save(); x.beginPath(); x.roundRect(kx, ky, kw, kh, 36); x.clip(); x.fillStyle = ogunRenk; x.fillRect(kx, ky, 16, kh); x.restore();
   // Emoji
   const emoResim = emojiAdresi(r.emoji) ? await resimYukle(emojiAdresi(r.emoji)) : null;
-  if (emoResim) x.drawImage(emoResim, W/2 - 105, 400, 210, 210);
-  else { x.font = "170px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; x.fillText(r.emoji || "🍽️", W/2, 580); }
+  x.textAlign = "left"; x.textBaseline = "alphabetic";
+  const sol = kx + 70;
+  if (emoResim) x.drawImage(emoResim, sol, ky + 60, 170, 170);
+  else { x.font = "140px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; x.fillText(r.emoji || "🍽️", sol, ky + 200); }
   // Başlık
-  x.font = "800 86px Fraunces, Georgia, serif";
-  const baslik = satirlaraBol(x, r.ad || "Tarif", W - 220, 3);
-  let y = 720;
-  x.fillStyle = altin(y - 80, y + baslik.length * 100);
-  baslik.forEach(s => { x.fillText(s, W/2, y); y += 102; });
-  // Bilgi satırı
-  const bilgi = [r.ogun, r.sure, r.zorluk, r.besin && r.besin.kalori ? `≈ ${Math.round(+r.besin.kalori)} kcal` : ""].filter(Boolean).join("  ·  ").toLocaleUpperCase("tr");
-  x.fillStyle = "#D9C6A3"; x.font = "700 32px Nunito"; x.letterSpacing = "3px";
-  x.fillText(bilgi, W/2, y + 10); x.letterSpacing = "0px";
+  let y = ky + 330;
+  x.fillStyle = RENK.murekkep; x.font = `600 78px ${BASLIK}`;
+  satirlaraBol(x, r.ad || "Tarif", kw - 140, 3).forEach(s => { x.fillText(s, sol, y); y += 90; });
+  // Mutfak
   const kk = koken(r);
-  if (kk.metin) { x.font = "italic 600 46px 'Cormorant Garamond', Georgia, serif"; x.fillStyle = "#E9C77B"; x.fillText((kk.bayrak ? kk.bayrak + "  " : "") + kk.metin, W/2, y + 78); y += 60; }
-  // Süs çizgisi
-  y += 100;
-  const cz = x.createLinearGradient(W/2-260, 0, W/2+260, 0); cz.addColorStop(0,"rgba(233,199,123,0)"); cz.addColorStop(.5,"#E9C77B"); cz.addColorStop(1,"rgba(233,199,123,0)");
-  x.fillStyle = cz; x.fillRect(W/2-260, y, 520, 2);
-  x.fillStyle = "#E9C77B"; x.font = "30px Nunito"; x.fillText("✦", W/2, y + 11);
-  // Malzemeler
-  y += 90;
-  x.fillStyle = "#C9973B"; x.font = "700 30px Nunito"; x.letterSpacing = "8px"; x.fillText("MALZEMELER", W/2 + 4, y); x.letterSpacing = "0px";
-  y += 72; x.textAlign = "left";
-  const malz = (r.malzemeler || []).filter(Boolean), sigan = Math.max(3, Math.min(9, Math.floor((H - 330 - y) / 66)));
-  x.font = "600 40px Nunito";
-  malz.slice(0, sigan).forEach(m => {
-    x.fillStyle = "#C9973B"; x.beginPath(); x.arc(200, y - 13, 8, 0, Math.PI*2); x.fill();
-    x.fillStyle = "#F3E8D3"; x.fillText(satirlaraBol(x, m, W - 420, 1)[0], 232, y); y += 66;
+  if (kk.metin) { x.fillStyle = RENK.gri; x.font = `400 40px ${METIN}`; x.fillText((kk.bayrak ? kk.bayrak + "  " : "") + kk.metin, sol, y + 4); y += 66; }
+  // Bilgi etiketleri (ayrı ayrı kutular)
+  const etiketler = [r.ogun, r.sure, r.zorluk, r.besin && r.besin.kalori ? `${Math.round(+r.besin.kalori)} kcal` : ""].filter(Boolean);
+  x.font = `600 34px ${METIN}`;
+  let ex = sol, ey = y + 10;
+  etiketler.forEach((e, k) => {
+    const g = x.measureText(e).width + 40;
+    if (ex + g > kx + kw - 60) { ex = sol; ey += 72; }
+    x.fillStyle = k === 0 ? ogunRenk : "#F5F8F7"; x.beginPath(); x.roundRect(ex, ey, g, 58, 14); x.fill();
+    x.fillStyle = k === 0 && ogunRenk !== RENK.limon ? "#FFFFFF" : (k === 0 ? "#3D2E00" : RENK.gri); x.fillText(e, ex + 20, ey + 41);
+    ex += g + 14;
   });
-  if (malz.length > sigan) { x.fillStyle = "#A8957A"; x.font = "italic 500 40px 'Cormorant Garamond', Georgia, serif"; x.fillText(`+ ${malz.length - sigan} malzeme daha`, 232, y); }
-  // Alt bant
+  y = ey + 140;
+  // Malzemeler
+  x.fillStyle = RENK.murekkep; x.font = `600 46px ${BASLIK}`; x.fillText("Malzemeler", sol, y); y += 72;
+  const malz = (r.malzemeler || []).filter(Boolean), sigan = Math.max(3, Math.min(9, Math.floor((ky + kh - 90 - y) / 64)));
+  x.font = `400 40px ${METIN}`;
+  malz.slice(0, sigan).forEach(m => {
+    x.fillStyle = ogunRenk; x.beginPath(); x.roundRect(sol, y - 26, 18, 18, 5); x.fill();
+    x.fillStyle = RENK.murekkep; x.fillText(satirlaraBol(x, m, kw - 190, 1)[0], sol + 40, y); y += 64;
+  });
+  if (malz.length > sigan) { x.fillStyle = RENK.gri; x.fillText(`ve ${malz.length - sigan} malzeme daha`, sol + 40, y); y += 64; }
+  // Kalan boşluğa sığdığı kadar yapılış adımı
+  const adimlar = (r.adimlar || []).filter(Boolean), alt = ky + kh - 70;
+  if (adimlar.length && y + 150 < alt) {
+    y += 50; x.fillStyle = RENK.murekkep; x.font = `600 46px ${BASLIK}`; x.fillText("Yapılışı", sol, y); y += 72;
+    x.font = `400 38px ${METIN}`;
+    for (let k = 0; k < adimlar.length; k++) {
+      const satirlar = satirlaraBol(x, adimlar[k], kw - 200, 2);
+      if (y + (satirlar.length - 1) * 50 > alt) { break; }
+      x.fillStyle = RENK.murekkep; x.beginPath(); x.roundRect(sol, y - 34, 46, 46, 12); x.fill();
+      x.fillStyle = "#FFFFFF"; x.font = `600 30px ${BASLIK}`; x.textAlign = "center"; x.fillText(String(k + 1), sol + 23, y - 1); x.textAlign = "left";
+      x.fillStyle = RENK.murekkep; x.font = `400 38px ${METIN}`;
+      satirlar.forEach(sat => { x.fillText(sat, sol + 70, y); y += 50; });
+      y += 22;
+    }
+  }
+  // Alt bant: uygulamanın adresi
   x.textAlign = "center";
-  x.fillStyle = "#D9C6A3"; x.font = "italic 500 46px 'Cormorant Garamond', Georgia, serif";
-  x.fillText("Tarifin tamamı ve adım adım yapılışı", W/2, H - 250);
-  x.fillStyle = "rgba(233,199,123,.12)"; x.strokeStyle = "#E9C77B"; x.lineWidth = 2;
-  x.beginPath(); x.roundRect(W/2 - 330, H - 210, 660, 96, 48); x.fill(); x.stroke();
-  x.fillStyle = "#F6DFA4"; x.font = "700 36px Nunito"; x.fillText(location.host, W/2, H - 149);
+  x.fillStyle = RENK.gri; x.font = `400 38px ${METIN}`; x.fillText("Tarifin tamamı ve yapılışı", W / 2, H - 175);
+  x.fillStyle = RENK.murekkep; x.beginPath(); x.roundRect(W / 2 - 330, H - 140, 660, 92, 22); x.fill();
+  x.fillStyle = "#FFFFFF"; x.font = `600 38px ${METIN}`; x.fillText(location.host, W / 2, H - 81);
   return new Promise(ok => c.toBlob(ok, "image/png"));
 }
 async function gorselPaylas(r, btn){
@@ -795,7 +807,7 @@ async function gorselPaylas(r, btn){
     }
     window.va && window.va("event", { name: "gorsel_paylas" });
   } catch(e) {
-    alert("Görsel hazırlanamadı. Yazı Paylaş'ı deneyebilirsin.");
+    alert("Görsel hazırlanamadı. Metni paylaş düğmesiyle tarifi yazı olarak gönderebilirsin.");
   }
   yazi.textContent = eski; btn.disabled = false;
 }
@@ -809,7 +821,7 @@ async function gununTarifi(){
   try { kayit = JSON.parse(localStorage.getItem("gunun") || "null"); } catch(e) {}
   const goster = t => { const liste = [t]; kutu.hidden = false; govde.innerHTML = recipeCard(t, 0, "gunun"); bindCards(govde, liste); };
   if (kayit && kayit.tarih === tarih && kayit.tarif) return goster(kayit.tarif);
-  kutu.hidden = false; govde.innerHTML = `<div class="status"><div class="spin"></div><p>Günün tarifi geliyor…</p></div>`;
+  kutu.hidden = false; govde.innerHTML = `<div class="status"><div class="spin"></div><p>Bugünün tarifi yükleniyor</p></div>`;
   try {
     let r = await fetch(`/api/sef?islem=gunun&tarih=${tarih}`);
     let d = await r.json();
@@ -824,7 +836,7 @@ async function gununTarifi(){
 function updateFavCount(){ $("#favCount").textContent = favs.length?`(${favs.length})`:""; }
 function renderFavs(){
   const box = $("#favList");
-  if(!favs.length){ box.innerHTML = `<div class="empty"><div class="e">✦</div><p>Henüz favorin yok.<br>Beğendiğin tariflerde kalbe dokun.</p></div>`; return; }
+  if(!favs.length){ box.innerHTML = `<div class="empty"><p>Favori tarifin yok. Bir tarifteki kalbe dokunursan burada saklanır.</p></div>`; return; }
   box.innerHTML = favs.map((r,i)=>recipeCard(r,i,"favs")).join("");
   bindCards(box, favs);
 }
@@ -858,7 +870,7 @@ $("#histList").addEventListener("click", e => {
 
 function sonuclariGoster(){
   const res = $("#results");
-  res.innerHTML = `<p class="lead">Şefin ev usulü önerileri</p>` + lastRecipes.map((r,i)=>recipeCard(r,i,"find")).join("") +
+  res.innerHTML = `<p class="lead">${lastRecipes.length} tarif buldum</p>` + lastRecipes.map((r,i)=>recipeCard(r,i,"find")).join("") +
     `<button class="ghost wide" id="more" type="button">↻ Başka tarifler öner</button>`;
   bindCards(res, lastRecipes);
   $("#more").addEventListener("click", () => tarifAra(lastRecipes.map(x=>x.ad)));
@@ -866,7 +878,7 @@ function sonuclariGoster(){
 async function tarifAra(haric){
   const res = $("#results"), btn = $("#go");
   btn.disabled = true;
-  const yukleme = `<div class="status"><div class="spin"></div><p>Şef sizin için düşünüyor…<br><small style="font-size:14px">10-30 saniye sürebilir, sayfadan çıkma</small></p></div>`;
+  const yukleme = `<div class="status"><div class="spin"></div><p>Tarifler hazırlanıyor<br><small>10-30 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
   if (haric && haric.length) { $("#more").outerHTML = yukleme; } else { res.innerHTML = yukleme; }
   try {
     const data = await api("/api/tarif", { malzemeler: ingredients, tur: type, tercih: prefs, haric: haric || [], ...zevk() });
@@ -971,7 +983,7 @@ function cookGoster(){
   $("#cookTxt").textContent = adim[i] || "";
   $("#cookBar").style.width = ((i+1) / adim.length * 100) + "%";
   $("#cookPrev").disabled = i === 0;
-  $("#cookNext").textContent = i === adim.length - 1 ? "Afiyet olsun ✦" : "İleri ›";
+  $("#cookNext").textContent = i === adim.length - 1 ? "Bitirdim" : "Sonraki adım";
   zamanlayiciDurdur();
   const dk = dakikaBul(adim[i]); const t = $("#cookTimer");
   t.hidden = !dk || dk > 240; t.classList.remove("run");
@@ -1076,7 +1088,7 @@ $("#menuOut").addEventListener("click", async e => {
   b.classList.add("on");
   const goster = () => { const liste = [o.tarif]; kutu.innerHTML = recipeCard(o.tarif, 0, "menu", true); bindCards(kutu, liste); };
   if (o.tarif) return goster();
-  kutu.innerHTML = `<div class="status"><div class="spin"></div><p>Tarif hazırlanıyor…</p></div>`;
+  kutu.innerHTML = `<div class="status"><div class="spin"></div><p>Tarif hazırlanıyor</p></div>`;
   try {
     const d = await api("/api/sef", { islem:"detay", ad: o.ad, malzemeler: ingredients, tercih: prefs });
     if (!d.tarif || !d.tarif.ad) throw new Error("Tarif hazırlanamadı, tekrar dene.");
@@ -1086,12 +1098,12 @@ $("#menuOut").addEventListener("click", async e => {
 $("#menuGo").addEventListener("click", async () => {
   const btn = $("#menuGo"), out = $("#menuOut");
   btn.disabled = true;
-  out.innerHTML = `<div class="status"><div class="spin"></div><p>Şef haftanı planlıyor…<br><small style="font-size:14px">20-40 saniye sürebilir, sayfadan çıkma</small></p></div>`;
+  out.innerHTML = `<div class="status"><div class="spin"></div><p>Haftalık menü hazırlanıyor<br><small>20-40 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
   try {
     const d = await api("/api/sef", { islem:"menu", malzemeler: ingredients, tercih: prefs });
     if (!d.menu || !Array.isArray(d.menu.gunler) || !d.menu.gunler.length) throw new Error("Menü hazırlanamadı, tekrar dene.");
     menu = d.menu; saveMenu(); renderMenu();
-    btn.textContent = "Yeni Menü Oluştur ✦";
+    btn.textContent = "Yeni menü hazırla";
   } catch(err) { out.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
   btn.disabled = false;
 });
@@ -1106,7 +1118,7 @@ $("#menuGo").addEventListener("click", async () => {
     kok.dataset.theme = koyu ? "dark" : "light";
     btn.textContent = koyu ? "☀︎" : "☾";
     btn.setAttribute("aria-label", koyu ? "Gündüz modu" : "Gece modu");
-    if (!$("#intro")) document.querySelector('meta[name="theme-color"]').content = koyu ? "#120D09" : "#FFF8F0";
+    if (!$("#intro")) document.querySelector('meta[name="theme-color"]').content = koyu ? "#10202E" : "#EEF3F1";
   };
   btn.addEventListener("click", () => {
     secim = kok.dataset.theme === "dark" ? "light" : "dark";
@@ -1120,8 +1132,9 @@ $("#menuGo").addEventListener("click", async () => {
 
 emojileriYerlestir();
 gununTarifi();
-renderGecmis(); if (menu) { renderMenu(); $("#menuGo").textContent = "Yeni Menü Oluştur ✦"; }
+renderGecmis(); if (menu) { renderMenu(); $("#menuGo").textContent = "Yeni menü hazırla"; }
 renderPrefs(); updateShopCount();
+miknatislar();
 renderChips(); updateFavCount();
 
 // --- Fotoğraftan malzeme tanıma ---
@@ -1165,20 +1178,20 @@ $("#camFile").addEventListener("change", async e => {
   } catch (err) {
     note.className = "camnote err"; note.textContent = err.message || "Bağlantı hatası, tekrar dene.";
   }
-  btn.disabled = false; yazi.textContent = "Dolabın fotoğrafını çek";
+  btn.disabled = false; yazi.textContent = "Fotoğraftan ekle";
 });
 
-// --- Giriş ekranı: dokununca ya da 3,5 sn sonra kaybolur ---
+// --- Giriş ekranı: dokununca ya da 2,6 sn sonra kaybolur ---
 (function(){
   const intro = $("#intro");
   let done = false;
   const kapat = () => {
     if (done) return; done = true;
     intro.classList.add("gone");
-    setTimeout(() => { intro.remove(); window.temaUygula && window.temaUygula(); }, 900);
+    setTimeout(() => { intro.remove(); window.temaUygula && window.temaUygula(); }, 500);
   };
   intro.addEventListener("click", kapat);
-  setTimeout(kapat, 3500);
+  setTimeout(kapat, 2600);
 })();
 
 // --- Telefona yükleme (PWA) ---
