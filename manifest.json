@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFF8F0",
-  "theme_color": "#E0892B",
+  "background_color": "#FCF7E7",
+  "theme_color": "#EEF3F1",
   "lang": "tr",
   "categories": [
     "food",
