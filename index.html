@@ -316,7 +316,7 @@
   .rozet b{display:block;font-size:14px;margin-top:6px;line-height:1.2}
   .rozet small{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.3}
   .rozet.var small{color:var(--basil);font-weight:600}
-  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,160px);background:var(--ink);color:var(--door);padding:12px 16px;border-radius:14px;font-size:15px;z-index:99;transition:transform .3s ease;max-width:90%;display:flex;gap:8px;align-items:center}
+  .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-180px);background:var(--ink);color:var(--door);padding:12px 16px;border-radius:14px;font-size:15px;z-index:99;transition:transform .3s ease;max-width:90%;display:flex;gap:8px;align-items:center}
   .toast.on{transform:translate(-50%,0)}
   .toast .emo{width:26px;height:26px}
   .tanitim{align-items:center}
@@ -395,6 +395,47 @@
   .rfoto figcaption a{color:#fff}
   .tabs button.on{background:var(--ink);color:var(--door)}
   :root:not([data-theme="dark"]) .chip{background:#DCE8C6;color:#26401C}
+  /* --- Asistan, ne yesem, miktar, parti --- */
+  .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 16px;
+    background:var(--primary);color:var(--primary-ink);font:600 16px var(--head);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  .fab svg{width:22px;height:22px}
+  .wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .asistanin{display:flex;flex-direction:column;height:86vh}
+  .asistanin .sheethead .linkbtn{margin-left:auto;font-size:14px}
+  .asistanin .sheethead .x{margin-left:4px}
+  .achat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px 0 8px}
+  .achat .msg{max-width:90%}
+  .achat .recipe{margin:4px 0}
+  .aoneri{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
+  .aoneri .opt{flex-shrink:0;font-size:14px;white-space:nowrap}
+  .aoneri[hidden]{display:none}
+  .akart{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px;cursor:pointer;color:var(--ink)}
+  .akart .ak{width:48px;height:48px;border-radius:10px;overflow:hidden;flex-shrink:0;display:grid;place-items:center;background:var(--soft);font-size:26px}
+  .akart .ak img{width:100%;height:100%;object-fit:cover}
+  .akart b{display:block;font-size:15px}
+  .akart small{display:block;font-size:13px;color:var(--muted)}
+  .akartlar{display:flex;flex-direction:column;gap:6px;align-self:stretch}
+  .neyesem{padding:14px 16px}
+  .nyust{display:flex;align-items:center;gap:12px}
+  .nyust > div{flex:1}
+  .nyust b{display:block;font:600 20px/1.2 var(--head)}
+  .nyust small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+  .nybtn{border:0;border-radius:12px;padding:12px 18px;background:var(--primary);color:var(--primary-ink);font:600 17px var(--head);cursor:pointer;flex-shrink:0}
+  .nybtn:disabled{opacity:.6}
+  #nyOut .recipe{margin:12px 0 0}
+  #nyOut .ghost.wide{margin:10px 0 0}
+  #nyOut .status{padding:14px 0 4px}
+  .mikrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+  .mikrow label{font-weight:600;font-size:15px}
+  .mikrow input,.mikrow select{font:inherit;font-size:16px;padding:7px 9px;border:2px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+  .mikrow input{width:84px}
+  .chip .mik{font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.08)}
+  .dgrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+  .dgrow:last-child{border-bottom:0}
+  .dgrow b{flex:1;min-width:110px;font-size:16px}
+  .dgrow b small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+  .dgrow input[type=number]{width:80px;font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+  .dgrow label{font-size:14px;display:flex;align-items:center;gap:4px}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -428,6 +469,14 @@
   </div>
 
   <section id="find">
+    <div class="card neyesem" id="neYesem">
+      <div class="nyust">
+        <div><b>Bugün ne yesem?</b><small id="nyAlt">Dolabına ve saate göre tek bir öneri.</small></div>
+        <button type="button" class="nybtn" id="nyGo">Öner</button>
+      </div>
+      <div id="nyOut"></div>
+    </div>
+
     <div class="card daily" id="daily" hidden>
       <div class="dhead"><b>Bugünün tarifi</b><small id="dailyDate"></small></div>
       <div id="dailyBody"></div>
@@ -458,6 +507,15 @@
       <div class="acil" id="acilKutu" hidden></div>
       <div class="chips" id="chips"></div>
       <div class="sktpanel" id="sktPanel" hidden>
+        <p class="sktsoru" id="mikSoru"></p>
+        <div class="mikrow">
+          <label for="mikSayi">Miktar</label>
+          <input type="number" id="mikSayi" min="0" step="0.5" inputmode="decimal" placeholder="örn. 2">
+          <select id="mikBirim" aria-label="Birim">
+            <option>adet</option><option>gram</option><option>kg</option><option>ml</option><option>litre</option><option>paket</option><option>su bardağı</option><option>yemek kaşığı</option>
+          </select>
+          <button type="button" class="tolist" id="mikKaydet">Kaydet</button>
+        </div>
         <p class="sktsoru" id="sktSoru"></p>
         <div class="opts" id="sktHizli">
           <button type="button" class="opt" data-gun="0">Bugün</button>
@@ -472,7 +530,7 @@
         </div>
       </div>
       <div class="quick" id="quick"></div>
-      <p class="hint">Virgülle birden fazla yazabilirsin. Bir malzemeye dokunursan son kullanma tarihini ekleyebilirsin.</p>
+      <p class="hint">Virgülle birden fazla yazabilirsin. Bir malzemeye dokunursan miktarını ve son kullanma tarihini ekleyebilirsin.</p>
     </div>
 
     <div class="card">
@@ -499,6 +557,22 @@
 
     <button class="go" id="go" disabled>Tarif bul</button>
     <div id="results" style="margin-top:18px"></div>
+
+    <div class="card" id="parti" style="display:none">
+      <label class="t">Partiye hazırlık</label>
+      <p class="hint" style="margin:0 0 14px">Kalabalık için büyük sürahide alkolsüz içecekler, buz miktarı ve alışveriş listesi.</p>
+      <p class="plabel">Kaç kişi?</p>
+      <div class="stepper"><button type="button" id="pAz" aria-label="Azalt">−</button><span id="pSay"></span><button type="button" id="pCok" aria-label="Artır">+</button></div>
+      <p class="plabel">Ne partisi?</p>
+      <div class="opts" id="pTema">
+        <button type="button" class="opt" data-tema="doğum günü">Doğum günü</button>
+        <button type="button" class="opt" data-tema="film gecesi">Film gecesi</button>
+        <button type="button" class="opt on" data-tema="yaz partisi">Yaz partisi</button>
+        <button type="button" class="opt" data-tema="kış akşamı">Kış akşamı</button>
+      </div>
+      <button class="go" id="partiGo" type="button" style="margin-top:16px">İçecekleri hazırla</button>
+    </div>
+    <div id="partiOut" style="display:none"></div>
 
     <details class="card prefs" id="histBox" hidden>
       <summary><span class="t">Son aramalarım</span></summary>
@@ -579,6 +653,36 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<button type="button" class="fab" id="asistanBtn" aria-label="Mutfak asistanı">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01"/></svg>
+  <span>Asistan</span>
+</button>
+<div id="asistan" class="sheet" hidden role="dialog" aria-label="Mutfak asistanı">
+  <div class="sheetin asistanin">
+    <div class="sheethead"><b>Mutfak asistanı</b><button type="button" class="linkbtn" id="aTemizle">Temizle</button><button class="x" type="button" id="aX" aria-label="Kapat">✕</button></div>
+    <div class="achat" id="aChat"></div>
+    <div class="aoneri" id="aHizli">
+      <button type="button" class="opt">Evimdeki malzemelerle ne yapabilirim?</button>
+      <button type="button" class="opt">15 dakikada ne hazırlayabilirim?</button>
+      <button type="button" class="opt">En ekonomik yemek hangisi?</button>
+      <button type="button" class="opt">Misafirlerim için ne önerirsin?</button>
+      <button type="button" class="opt">Yumurta yerine ne kullanabilirim?</button>
+    </div>
+    <form class="inrow askrow" id="aForm">
+      <input type="text" id="aIn" placeholder="Bir şey sor…" maxlength="400" autocomplete="off">
+      <button class="add" type="submit" aria-label="Gönder">›</button>
+    </form>
+  </div>
+</div>
+<div id="dolapGun" class="sheet" hidden role="dialog" aria-label="Dolabını güncelle">
+  <div class="sheetin">
+    <div class="sheethead"><b>Dolabını güncelle</b><button class="x" type="button" id="dgX" aria-label="Kapat">✕</button></div>
+    <p class="hint" style="margin:0 0 10px">Bu tarifte kullandığın malzemeler. Kalan miktarı düzelt ya da biteni işaretle.</p>
+    <div id="dgListe"></div>
+    <div class="tbar" style="margin-top:14px"><button type="button" class="linkbtn" id="dgSonra">Şimdi değil</button><button type="button" class="go" id="dgKaydet">Dolabı güncelle</button></div>
+  </div>
+</div>
 
 <div id="tanitim" class="sheet tanitim" hidden role="dialog" aria-label="Uygulamayı tanı">
   <div class="sheetin">
@@ -675,9 +779,29 @@ function renderAcil(){
   $("#acilGo").addEventListener("click", () => { tarifAra([], acilListe()); $("#results").scrollIntoView({ behavior:"smooth", block:"start" }); });
 }
 let sktSecili = null;
+// --- Miktar takibi (bu telefonda) ---
+let miktar = {};
+try { miktar = JSON.parse(localStorage.getItem("miktar") || "{}"); } catch(e) {}
+const saveMiktar = () => { try { localStorage.setItem("miktar", JSON.stringify(miktar)); } catch(e) {} };
+const sayiYaz = n => String(Math.round(n * 100) / 100).replace(".", ",");
+function miktarMetni(m){ const x = miktar[m]; return x && x.sayi > 0 ? `${sayiYaz(x.sayi)} ${x.birim}` : ""; }
+// Yapay zekâya giden malzeme listesi: "süt (2 litre)"
+function malzemeListesi(){ return ingredients.map(m => miktarMetni(m) ? `${m} (${miktarMetni(m)})` : m); }
+// Asistan ve öneriler için ayrıntılı dolap: "süt (2 litre, son kullanma: yarın)"
+function dolapMetni(){ return ingredients.map(m => { const e = [miktarMetni(m), kalanGun(m) !== null ? `son kullanma: ${kalanMetin(kalanGun(m))}` : ""].filter(Boolean); return e.length ? `${m} (${e.join(", ")})` : m; }); }
+$("#mikKaydet").addEventListener("click", () => {
+  if (!sktSecili) return;
+  const n = parseFloat(String($("#mikSayi").value).replace(",", "."));
+  if (n > 0) miktar[sktSecili] = { sayi: n, birim: $("#mikBirim").value }; else delete miktar[sktSecili];
+  saveMiktar(); $("#sktPanel").hidden = true; sktSecili = null; renderChips();
+});
+
 function sktAc(m){
   sktSecili = m; const p = $("#sktPanel"); p.hidden = false;
-  $("#sktSoru").textContent = skt[m] ? `${buyukHarf(m)}: son kullanma ${new Date(skt[m]+"T00:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}` : `${buyukHarf(m)} ne zaman bozulur?`;
+  $("#mikSoru").textContent = buyukHarf(m);
+  $("#mikSayi").value = miktar[m] ? miktar[m].sayi : "";
+  $("#mikBirim").value = miktar[m] ? miktar[m].birim : "adet";
+  $("#sktSoru").textContent = skt[m] ? `Son kullanma: ${new Date(skt[m]+"T00:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}` : "Ne zaman bozulur?";
   $("#sktTarih").value = skt[m] || "";
   $("#sktSil").hidden = !skt[m];
 }
@@ -694,7 +818,8 @@ $("#sktKapat").addEventListener("click", () => { $("#sktPanel").hidden = true; s
 function renderChips(){
   $("#chips").innerHTML = ingredients.map((x,i)=>{
     const g = kalanGun(x), rozet = g === null ? "" : `<small class="skt ${g <= 1 ? "kirmizi" : g <= 3 ? "sari" : ""}">${kalanMetin(g)}</small>`;
-    return `<span class="chip"><button class="cname" data-edit="${i}" aria-label="${esc(x)} için son kullanma tarihi">${esc(x)}${rozet}</button><button data-i="${i}" aria-label="Sil">✕</button></span>`;
+    const mk = miktarMetni(x) ? `<small class="mik">${esc(miktarMetni(x))}</small>` : "";
+    return `<span class="chip"><button class="cname" data-edit="${i}" aria-label="${esc(x)}: miktar ve son kullanma tarihi">${esc(x)}${mk}${rozet}</button><button data-i="${i}" aria-label="Sil">✕</button></span>`;
   }).join("");
   renderAcil();
   $("#quick").innerHTML = QUICK.filter(q=>!ingredients.includes(q))
@@ -710,9 +835,9 @@ function addIng(text){
 }
 $("#addForm").addEventListener("submit", e=>{ e.preventDefault(); addIng($("#ing").value); $("#ing").value=""; $("#ing").focus(); });
 $("#chips").addEventListener("click", e=>{
-  if (e.target.dataset.clear !== undefined) { ingredients.forEach(m => delete skt[m]); saveSkt(); ingredients = []; renderChips(); return; }
+  if (e.target.dataset.clear !== undefined) { ingredients.forEach(m => { delete skt[m]; delete miktar[m]; }); saveSkt(); saveMiktar(); ingredients = []; renderChips(); return; }
   const ed = e.target.closest("[data-edit]"); if (ed) { sktAc(ingredients[+ed.dataset.edit]); return; }
-  const i=e.target.dataset.i; if(i!==undefined){ delete skt[ingredients[+i]]; saveSkt(); ingredients.splice(+i,1); renderChips(); }
+  const i=e.target.dataset.i; if(i!==undefined){ delete skt[ingredients[+i]]; delete miktar[ingredients[+i]]; saveSkt(); saveMiktar(); ingredients.splice(+i,1); renderChips(); }
 });
 $("#quick").addEventListener("click", e=>{ if(e.target.dataset.q) addIng(e.target.dataset.q); });
 
@@ -741,6 +866,9 @@ function modDegistir(yeni){
   $("#ing").placeholder = mod === "icecek" ? "örn. donmuş muz" : "örn. yumurta";
   $("#go").textContent = mod === "icecek" ? "İçecek bul" : "Tarif bul";
   const d = $("#daily"); if (d) d.style.display = mod === "icecek" ? "none" : "";
+  $("#neYesem").style.display = mod === "icecek" ? "none" : "";
+  $("#parti").style.display = mod === "icecek" ? "" : "none";
+  $("#partiOut").style.display = mod === "icecek" ? "" : "none";
   renderTurler(); renderChips();
   lastRecipes = sonuclar[mod] || [];
   if (lastRecipes.length) sonuclariGoster(); else $("#results").innerHTML = "";
@@ -1213,7 +1341,7 @@ async function tarifAra(haric, oncelikli){
   const yukleme = `<div class="status"><div class="spin"></div><p>Tarifler hazırlanıyor<br><small>10-30 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
   if (haric && haric.length) { $("#more").outerHTML = yukleme; } else { res.innerHTML = yukleme; }
   try {
-    const data = await api("/api/tarif", { malzemeler: ingredients, tur: type, tercih: prefs, haric: haric || [], oncelikli: oncelikli || [], ...zevk() });
+    const data = await api("/api/tarif", { malzemeler: malzemeListesi(), tur: type, tercih: prefs, haric: haric || [], oncelikli: oncelikli || [], ...zevk() });
     if(!Array.isArray(data.tarifler) || !data.tarifler.length) throw new Error("Tarif bulunamadı, başka malzemelerle dene.");
     lastRecipes = data.tarifler;
     gecmis.unshift({ t: Date.now(), malzemeler: [...ingredients], tur: type, tarifler: lastRecipes });
@@ -1373,7 +1501,7 @@ function cookKapat(){
 $("#cookX").addEventListener("click", cookKapat);
 $("#cookPrev").addEventListener("click", () => cookGeri());
 $("#cookNext").addEventListener("click", () => cookIleri());
-function cookIleri(){ if (!cook) return; if (cook.i < cook.r.adimlar.length - 1) { cook.i++; cookGoster(); } else { olay("pisirme"); cookKapat(); } }
+function cookIleri(){ if (!cook) return; if (cook.i < cook.r.adimlar.length - 1) { cook.i++; cookGoster(); } else { const r = cook.r; olay("pisirme"); cookKapat(); dolapGuncelleAc(r); } }
 function cookGeri(){ if (cook && cook.i > 0) { cook.i--; cookGoster(); } }
 
 // --- Sesle malzeme ekleme ---
@@ -1459,7 +1587,7 @@ $("#menuOut").addEventListener("click", async e => {
   if (o.tarif) return goster();
   kutu.innerHTML = `<div class="status"><div class="spin"></div><p>Tarif hazırlanıyor</p></div>`;
   try {
-    const d = await api("/api/sef", { islem:"detay", ad: o.ad, malzemeler: ingredients, tercih: prefs });
+    const d = await api("/api/sef", { islem:"detay", ad: o.ad, malzemeler: malzemeListesi(), tercih: prefs });
     if (!d.tarif || !d.tarif.ad) throw new Error("Tarif hazırlanamadı, tekrar dene.");
     if (!d.tarif.gorsel && o.gorsel) d.tarif.gorsel = o.gorsel;
     o.tarif = d.tarif; saveMenu(); goster();
@@ -1470,7 +1598,7 @@ $("#menuGo").addEventListener("click", async () => {
   btn.disabled = true;
   out.innerHTML = `<div class="status"><div class="spin"></div><p>Haftalık menü hazırlanıyor<br><small>20-40 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
   try {
-    const d = await api("/api/sef", { islem:"menu", malzemeler: ingredients, tercih: prefs, ramazan: !!prefs.ramazan });
+    const d = await api("/api/sef", { islem:"menu", malzemeler: malzemeListesi(), tercih: prefs, ramazan: !!prefs.ramazan });
     if (!d.menu || !Array.isArray(d.menu.gunler) || !d.menu.gunler.length) throw new Error("Menü hazırlanamadı, tekrar dene.");
     menu = d.menu; saveMenu(); renderMenu(); olay("menu");
     btn.textContent = "Yeni menü hazırla";
@@ -1614,7 +1742,7 @@ $("#sofraGo").addEventListener("click", async () => {
   btn.disabled = true;
   out.innerHTML = `<div class="status"><div class="spin"></div><p>Sofra hazırlanıyor<br><small>30-50 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
   try {
-    const d = await api("/api/sef", { islem:"sofra", kisi: mKisi, saat: mSaat, malzemeler: ingredients, tercih: prefs });
+    const d = await api("/api/sef", { islem:"sofra", kisi: mKisi, saat: mSaat, malzemeler: malzemeListesi(), tercih: prefs });
     if (!d.sofra || !Array.isArray(d.sofra.tarifler) || !d.sofra.tarifler.length) throw new Error("Sofra hazırlanamadı, tekrar dene.");
     sofra = { ...d.sofra, kisi: mKisi }; saveSofra(); renderSofra(); olay("sofra");
     out.scrollIntoView({ behavior:"smooth", block:"start" });
@@ -1689,6 +1817,164 @@ $("#tIleri").addEventListener("click", () => { if (tSira < TANITIM.length - 1) {
 $("#tAtla").addEventListener("click", tanitimKapat);
 function tanitimGerekirse(){ let g = true; try { g = !localStorage.getItem("tanitim"); } catch(e) {} if (g) { tSira = 0; tanitimGoster(); $("#tanitim").hidden = false; } }
 if (sofra) renderSofra();
+
+// --- Pişirdikten sonra dolabı güncelle ---
+const SAYI_KELIME = { "çeyrek": .25, "yarım": .5, "bir": 1, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi": 7, "sekiz": 8, "dokuz": 9, "on": 10 };
+const BIRIMLER = [["kg",/\b(kg|kilo|kilogram)\b/],["gram",/\b(gr|gram|g)\b/],["litre",/\b(litre|lt|l)\b/],["ml",/\b(ml|mililitre)\b/],["su bardağı",/su bardağı|bardak/],["yemek kaşığı",/yemek kaşığı/],["paket",/paket/],["adet",/\b(adet|tane)\b/]];
+function kullanilan(metin){
+  const t = " " + String(metin).toLocaleLowerCase("tr") + " ";
+  let sayi = null;
+  const m = t.match(/(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/);
+  if (m) sayi = m[2] ? (+m[1].replace(",", ".")) / (+m[2]) : +m[1].replace(",", ".");
+  else { for (const [k, v] of Object.entries(SAYI_KELIME)) if (new RegExp(`(^|\\s)${k}(\\s|$)`).test(t)) { sayi = v; break; } }
+  const b = BIRIMLER.find(([, r]) => r.test(t));
+  return { sayi, birim: b ? b[0] : "adet" };
+}
+function cevir(sayi, from, to){
+  if (from === to) return sayi;
+  if (from === "kg" && to === "gram") return sayi * 1000; if (from === "gram" && to === "kg") return sayi / 1000;
+  if (from === "litre" && to === "ml") return sayi * 1000; if (from === "ml" && to === "litre") return sayi / 1000;
+  return null;
+}
+let dgSatirlar = [];
+function dolapGuncelleAc(r){
+  const malz = (r.malzemeler || []).map(String);
+  dgSatirlar = ingredients.map(ad => {
+    const kok = ad.split(" ")[0];
+    const satir = malz.find(x => { const t = x.toLocaleLowerCase("tr"); return t.includes(ad) || (kok.length >= 4 && t.includes(kok)); });
+    if (!satir) return null;
+    const var_ = miktar[ad], k = kullanilan(satir);
+    let yeni = null;
+    if (var_ && k.sayi) { const c = cevir(k.sayi, k.birim, var_.birim); if (c !== null) yeni = Math.max(0, Math.round((var_.sayi - c) * 100) / 100); }
+    return { ad, satir, var_, yeni };
+  }).filter(Boolean);
+  if (!dgSatirlar.length) return;
+  $("#dgListe").innerHTML = dgSatirlar.map((x, i) => `<div class="dgrow" data-i="${i}">
+      <b>${esc(buyukHarf(x.ad))}<small>Tarifte: ${esc(x.satir)}</small></b>
+      ${x.var_ ? `<input type="number" min="0" step="0.5" inputmode="decimal" value="${x.yeni !== null ? x.yeni : x.var_.sayi}" aria-label="${esc(x.ad)} kalan miktar"><span>${esc(x.var_.birim)}</span>` : ""}
+      <label><input type="checkbox" ${x.yeni === 0 ? "checked" : ""}> Bitti</label>
+    </div>`).join("");
+  $("#dolapGun").hidden = false;
+}
+$("#dgKaydet").addEventListener("click", () => {
+  document.querySelectorAll("#dgListe .dgrow").forEach(row => {
+    const x = dgSatirlar[+row.dataset.i], bitti = row.querySelector("input[type=checkbox]").checked, inp = row.querySelector("input[type=number]");
+    if (bitti) { ingredients = ingredients.filter(m => m !== x.ad); delete miktar[x.ad]; delete skt[x.ad]; }
+    else if (inp && x.var_) { const n = parseFloat(String(inp.value).replace(",", ".")); if (n > 0) miktar[x.ad] = { sayi: n, birim: x.var_.birim }; else delete miktar[x.ad]; }
+  });
+  saveMiktar(); saveSkt(); saveDolap(); renderChips(); $("#dolapGun").hidden = true; toast("Dolabın güncellendi");
+});
+$("#dgSonra").addEventListener("click", () => { $("#dolapGun").hidden = true; });
+$("#dgX").addEventListener("click", () => { $("#dolapGun").hidden = true; });
+
+// --- Bugün ne yesem? ---
+let nyGecmis = [], nyTarif = null;
+function nyAltYazi(){
+  const h = new Date().getHours();
+  $("#nyAlt").textContent = h < 11 ? "Sabah: dolabına göre bir kahvaltı önerelim." : h < 16 ? "Öğlen: dolabına göre bir öğle yemeği önerelim." : h < 21 ? "Akşam: dolabına göre bir akşam yemeği önerelim." : "Gece: hafif bir atıştırmalık ya da tatlı önerelim.";
+}
+async function neYesem(){
+  const out = $("#nyOut"), btn = $("#nyGo");
+  btn.disabled = true;
+  out.innerHTML = `<div class="status"><div class="spin"></div><p>Senin için düşünülüyor</p></div>`;
+  try {
+    const d = await api("/api/sef", { islem:"neyesem", saat: new Date().getHours(), dolap: dolapMetni(), oncelikli: acilListe(), haric: nyGecmis, tercih: prefs, ...zevk() });
+    if (!d.tarif || !d.tarif.ad) throw new Error("Öneri hazırlanamadı, tekrar dene.");
+    nyTarif = d.tarif; nyGecmis = [...nyGecmis, d.tarif.ad].slice(-8);
+    const liste = [nyTarif];
+    out.innerHTML = recipeCard(nyTarif, 0, "neyesem") + `<button class="ghost wide" id="nyBaska" type="button">Başka bir şey öner</button>`;
+    bindCards(out, liste);
+    $("#nyBaska").addEventListener("click", neYesem);
+    btn.textContent = "Yeniden";
+  } catch(e) { out.innerHTML = `<div class="err" style="margin:12px 0 0">${esc(e.message)}</div>`; }
+  btn.disabled = false;
+}
+$("#nyGo").addEventListener("click", neYesem);
+nyAltYazi();
+
+// --- Partiye hazırlık (İçecek bölümü) ---
+let parti = null, pKisi = 10, pTema = "yaz partisi";
+try { parti = JSON.parse(localStorage.getItem("parti") || "null"); } catch(e) {}
+$("#pSay").textContent = pKisi + " kişi";
+$("#pAz").addEventListener("click", () => { pKisi = Math.max(4, pKisi - 2); $("#pSay").textContent = pKisi + " kişi"; });
+$("#pCok").addEventListener("click", () => { pKisi = Math.min(40, pKisi + 2); $("#pSay").textContent = pKisi + " kişi"; });
+$("#pTema").addEventListener("click", e => { const v = e.target.dataset.tema; if (!v) return; pTema = v; document.querySelectorAll("#pTema .opt").forEach(b => b.classList.toggle("on", b.dataset.tema === v)); });
+function renderParti(){
+  const out = $("#partiOut");
+  if (!parti || !Array.isArray(parti.tarifler) || !parti.tarifler.length) { out.innerHTML = ""; return; }
+  out.innerHTML = `<div class="card"><label class="t">${esc(parti.kisi)} kişilik ${esc(parti.tema || "parti")}</label>
+      ${(parti.ipuclari || []).length ? `<p class="plabel">Hazırlık ipuçları</p><ul class="ings">${parti.ipuclari.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${(parti.alisveris || []).length ? `<div class="missrow"><p class="miss">Alınacaklar: ${parti.alisveris.map(esc).join(", ")}</p><button class="tolist" id="partiShop" type="button">🛒 Listeye ekle</button></div>` : ""}
+    </div>` + parti.tarifler.map((t, i) => recipeCard(t, i, "parti")).join("");
+  bindCards(out, parti.tarifler);
+  const sb = $("#partiShop");
+  if (sb) sb.addEventListener("click", () => { const n = listeyeEkle(parti.alisveris, "Parti"); sb.textContent = n ? `✓ ${n} ürün eklendi` : "✓ Zaten listede"; sb.disabled = true; });
+}
+$("#partiGo").addEventListener("click", async () => {
+  const btn = $("#partiGo"), out = $("#partiOut");
+  btn.disabled = true;
+  out.innerHTML = `<div class="status"><div class="spin"></div><p>Parti içecekleri hazırlanıyor<br><small>30-50 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
+  try {
+    const d = await api("/api/sef", { islem:"parti", kisi: pKisi, tema: pTema, dolap: malzemeListesi(), tercih: prefs });
+    if (!d.parti || !Array.isArray(d.parti.tarifler) || !d.parti.tarifler.length) throw new Error("İçecekler hazırlanamadı, tekrar dene.");
+    parti = d.parti; try { localStorage.setItem("parti", JSON.stringify(parti)); } catch(e) {}
+    renderParti(); out.scrollIntoView({ behavior:"smooth", block:"start" });
+  } catch(err) { out.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+  btn.disabled = false;
+});
+
+// --- Mutfak asistanı ---
+let aSohbet = [];
+try { aSohbet = JSON.parse(localStorage.getItem("asistanSohbet") || "[]"); } catch(e) {}
+const aKaydet = () => { try { localStorage.setItem("asistanSohbet", JSON.stringify(aSohbet.slice(-30))); } catch(e) {} };
+function aKartlar(oneriler, mi){
+  return `<div class="akartlar">${oneriler.map((o, k) => `<button type="button" class="akart" data-m="${mi}" data-k="${k}"><span class="ak">${emo(o.emoji || "🍽️")}</span><span><b>${esc(o.ad)}</b>${o.kisa ? `<small>${esc(o.kisa)}</small>` : ""}</span></button><div class="adet" data-det="${mi}-${k}"></div>`).join("")}</div>`;
+}
+function aCiz(){
+  const c = $("#aChat");
+  c.innerHTML = aSohbet.length ? aSohbet.map((m, i) => `<div class="msg ${m.kim === "ben" ? "ben" : "sef"}">${esc(m.metin)}</div>` + (m.oneriler && m.oneriler.length ? aKartlar(m.oneriler, i) : "")).join("")
+    : `<div class="msg sef">Merhaba! Dolabındaki ${ingredients.length ? ingredients.length + " malzemeyi" : "malzemeleri"} biliyorum. Ne pişireceğini, bir malzemenin yerine ne kullanacağını ya da alışverişte ne alacağını sorabilirsin.</div>`;
+  $("#aHizli").hidden = aSohbet.length > 0;
+  c.querySelectorAll(".akart").forEach(async b => {
+    const o = aSohbet[+b.dataset.m].oneriler[+b.dataset.k];
+    const f = await fotoAl(o.gorsel || o.ad);
+    if (f && f.kucuk && b.isConnected) b.querySelector(".ak").innerHTML = `<img src="${esc(f.kucuk)}" alt="" loading="lazy">`;
+  });
+  c.scrollTop = c.scrollHeight;
+}
+async function aGonder(metin){
+  metin = String(metin || "").trim(); if (!metin) return;
+  const gecmis = aSohbet.slice(-8).map(m => ({ kim: m.kim, metin: m.metin }));
+  aSohbet.push({ kim: "ben", metin }); aCiz();
+  $("#aChat").insertAdjacentHTML("beforeend", `<div class="msg sef yaziyor" id="aYaz">Asistan yazıyor…</div>`); $("#aChat").scrollTop = 1e6;
+  $("#aIn").disabled = true;
+  try {
+    const d = await api("/api/sef", { islem:"asistan", mesaj: metin, gecmis, dolap: dolapMetni(), tercih: prefs });
+    aSohbet.push({ kim: "sef", metin: d.cevap, oneriler: d.oneriler || [] });
+  } catch(e) { aSohbet.push({ kim: "sef", metin: e.message }); }
+  aKaydet(); aCiz(); $("#aIn").disabled = false;
+}
+$("#aChat").addEventListener("click", async e => {
+  const b = e.target.closest(".akart"); if (!b) return;
+  const o = aSohbet[+b.dataset.m].oneriler[+b.dataset.k], kutu = $(`[data-det="${b.dataset.m}-${b.dataset.k}"]`);
+  if (kutu.innerHTML) { kutu.innerHTML = ""; return; }
+  const goster = () => { kutu.innerHTML = recipeCard(o.tarif, 0, "asistan", true); bindCards(kutu, [o.tarif]); };
+  if (o.tarif) return goster();
+  kutu.innerHTML = `<div class="status"><div class="spin"></div><p>Tarif hazırlanıyor</p></div>`;
+  try {
+    const d = await api("/api/sef", { islem:"detay", ad: o.ad, malzemeler: malzemeListesi(), tercih: prefs });
+    if (!d.tarif || !d.tarif.ad) throw new Error("Tarif hazırlanamadı, tekrar dene.");
+    if (!d.tarif.gorsel && o.gorsel) d.tarif.gorsel = o.gorsel;
+    o.tarif = d.tarif; aKaydet(); goster();
+  } catch(err) { kutu.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+});
+$("#aForm").addEventListener("submit", e => { e.preventDefault(); const v = $("#aIn").value; $("#aIn").value = ""; aGonder(v); });
+$("#aHizli").addEventListener("click", e => { const b = e.target.closest(".opt"); if (b) aGonder(b.textContent); });
+$("#asistanBtn").addEventListener("click", () => { aCiz(); $("#asistan").hidden = false; setTimeout(() => $("#aChat").scrollTop = 1e6, 50); });
+$("#aX").addEventListener("click", () => { $("#asistan").hidden = true; });
+$("#asistan").addEventListener("click", e => { if (e.target.id === "asistan") $("#asistan").hidden = true; });
+$("#aTemizle").addEventListener("click", () => { aSohbet = []; aKaydet(); aCiz(); });
+if (parti) renderParti();
 
 miknatislar();
 renderTurler();
