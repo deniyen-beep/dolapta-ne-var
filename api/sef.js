@@ -1,6 +1,7 @@
 // Şef servisi: tarif hakkında soru, tarifi değiştirme, haftalık menü, menüden tam tarif
 // POST { islem: "sor" | "degistir" | "menu" | "detay", ... }
 // GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
+// GET  ?islem=foto&q=rice+pudding  → Pexels'ten gerçek yemek fotoğrafı (PEXELS_API_KEY gerekir)
 import { sinirKontrol } from "./_limit.js";
 import { gemini, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI } from "./_gemini.js";
 
@@ -65,7 +66,34 @@ Hepsi Türkçe olsun.`;
   }
 }
 
+// Pexels: ücretsiz ve izinli gerçek fotoğraflar (https://www.pexels.com/api/)
+async function yemekFotosu(req, res) {
+  const q = String(req.query?.q || "").replace(/[^\p{L}\p{N} '-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  const key = process.env.PEXELS_API_KEY;
+  if (!q || !key) {
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=600");
+    return res.status(200).json({ url: null, anahtar: !!key });
+  }
+  const sinir = sinirKontrol(req, "foto-ara", 150, 30);
+  if (sinir) return res.status(429).json({ url: null });
+  try {
+    const r = await fetch(`https://api.pexels.com/v1/search?per_page=3&orientation=landscape&query=${encodeURIComponent(q + " food")}`, {
+      headers: { Authorization: key }, signal: AbortSignal.timeout(8000)
+    });
+    if (!r.ok) { console.error("Pexels hatası:", r.status); res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null }); }
+    const p = (await r.json())?.photos?.[0];
+    // Aynı yemek için bir hafta tekrar sorma (Pexels kotası dostu)
+    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800");
+    if (!p) return res.status(200).json({ url: null });
+    return res.status(200).json({ url: p.src.large, kucuk: p.src.medium, kredi: p.photographer, link: p.url, renk: p.avg_color });
+  } catch (e) {
+    console.error(e); res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ url: null });
+  }
+}
+
 export default async function handler(req, res) {
+  if (req.method === "GET" && req.query?.islem === "foto") return yemekFotosu(req, res);
   if (req.method === "GET" && req.query?.islem === "gunun") {
     if (!process.env.GEMINI_API_KEY) return res.status(500).json({ hata: "Sunucuda GEMINI_API_KEY ayarlanmamış." });
     return gununTarifi(req, res);
