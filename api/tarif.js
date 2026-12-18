@@ -1,5 +1,5 @@
 import { sinirKontrol } from "./_limit.js";
-import { gemini, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, zevkNotu } from "./_gemini.js";
+import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, zevkNotu } from "./_gemini.js";
 
 const OGUNLER = {
   "kahvaltı": "kahvaltılık tarifler (ör. menemen, omlet, pankek, gözleme, kahvaltılık börek, yumurtalı ekmek)",
@@ -43,7 +43,7 @@ ${TARIF_SEMASI}
 Hepsi Türkçe olsun.`;
 
   try {
-    const tarifler = await gemini({ parts: [{ text: prompt }], temperature: onceki.length ? 1.0 : 0.9 });
+    const tarifler = await geminiGuvenli({ parts: [{ text: prompt }], temperature: onceki.length ? 1.0 : 0.9 }, { dogrula: s => Array.isArray(s) && s.length > 0 && s.every(t => t && t.ad && Array.isArray(t.adimlar) && t.adimlar.length) });
     return res.status(200).json({ tarifler: Array.isArray(tarifler) ? tarifler : [] });
   } catch (e) {
     return hataCevabi(res, e);

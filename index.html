@@ -739,7 +739,12 @@ async function api(yol, govde){
     try { r = await istek(); }
     catch(_) { throw new Error("Bağlantı koptu. İnternetini kontrol et; işlem sürerken uygulamadan çıkma ve tekrar dene."); }
   }
-  const d = await r.json().catch(()=>({}));
+  let d = await r.json().catch(()=>({}));
+  // Yapay zekâ geçici olarak yoğunsa kullanıcıya göstermeden bir kez daha dene
+  if ([502, 503, 504].includes(r.status)) {
+    await new Promise(ok => setTimeout(ok, 1500));
+    try { r = await istek(); d = await r.json().catch(()=>({})); } catch(_) {}
+  }
   if (!r.ok) throw new Error(d.hata || `Sunucu hatası (${r.status}). Biraz sonra tekrar dene.`);
   return d;
 }

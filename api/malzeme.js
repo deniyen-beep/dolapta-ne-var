@@ -2,7 +2,7 @@
 // POST { resim: "data:image/jpeg;base64,..." }  →  { malzemeler: ["yumurta", "domates", ...] }
 // POST { tur: "barkod", barkod: "869..." } ya da { tur: "barkod", resim }  →  { malzeme: "süt", urun: "Marka Yarım Yağlı Süt 1 L", barkod }
 import { sinirKontrol } from "./_limit.js";
-import { gemini, hataCevabi } from "./_gemini.js";
+import { geminiGuvenli as gemini, hataCevabi } from "./_gemini.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ hata: "Sadece POST isteği kabul edilir." });

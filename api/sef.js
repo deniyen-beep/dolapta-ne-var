@@ -3,7 +3,7 @@
 // GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
 // GET  ?islem=foto&q=rice+pudding  → Pexels'ten gerçek yemek fotoğrafı (PEXELS_API_KEY gerekir)
 import { sinirKontrol } from "./_limit.js";
-import { gemini, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI } from "./_gemini.js";
+import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI } from "./_gemini.js";
 
 const DEGISIKLIK = {
   "kolay": "daha kolay ve daha az adımlı yap",
@@ -55,7 +55,7 @@ SADECE tek bir JSON nesnesi döndür:
 ${TARIF_SEMASI}
 Hepsi Türkçe olsun.`;
   try {
-    const tarif = await gemini({ parts: [{ text: prompt }], temperature: 1.0, maxTokens: 2048 });
+    const tarif = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 1.0, maxTokens: 2048 }, { dogrula: t => { const x = Array.isArray(t) ? t[0] : t; return !!(x && x.ad && Array.isArray(x.adimlar) && x.adimlar.length); } });
     const t = Array.isArray(tarif) ? tarif[0] : tarif;
     if (!t || !t.ad) throw new Error("boş tarif");
     res.setHeader("Cache-Control", `public, max-age=0, s-maxage=${Math.max(60, b.kalan)}, stale-while-revalidate=600`);
@@ -115,7 +115,7 @@ ${tarifMetni(b.tarif)}
 ${gecmis ? "Önceki konuşma:\n" + gecmis : ""}
 Kullanıcının sorusu: ${soru}
 Kısa, net ve uygulanabilir Türkçe cevap ver (en fazla 4-5 cümle). Yemekle ilgisiz sorularda nazikçe tarife dön. Sadece düz metin yaz, başlık ya da madde işareti kullanma.`;
-      const cevap = await gemini({ parts: [{ text: prompt }], json: false, temperature: 0.6, maxTokens: 600, timeout: 30000 });
+      const cevap = await geminiGuvenli({ parts: [{ text: prompt }], json: false, temperature: 0.6, maxTokens: 600, timeout: 30000 }, { sure: 45000 });
       return res.status(200).json({ cevap });
     }
 
@@ -131,7 +131,7 @@ Yemeğin ruhunu koru. Gerekirse adını da uygun şekilde değiştir.
 SADECE tek bir JSON nesnesi döndür:
 ${TARIF_SEMASI}
 Hepsi Türkçe olsun.`;
-      const tarif = await gemini({ parts: [{ text: prompt }], temperature: 0.7, maxTokens: 2048 });
+      const tarif = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.7, maxTokens: 2048 }, { dogrula: t => { const x = Array.isArray(t) ? t[0] : t; return !!(x && x.ad && Array.isArray(x.adimlar) && x.adimlar.length); } });
       return res.status(200).json({ tarif: Array.isArray(tarif) ? tarif[0] : tarif });
     }
 
@@ -149,7 +149,7 @@ SADECE şu JSON nesnesini döndür:
 {"gunler": [{"gun": "Pazartesi", "kahvalti": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım (en fazla 8 kelime)}, "aksam": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım}}], "alisveris": string listesi}
 ${ramazan ? '"kahvalti" alanına sahur yemeğini, "aksam" alanına iftar yemeğini yaz.' : ""}
 Hepsi Türkçe olsun.`;
-      const menu = await gemini({ parts: [{ text: prompt }], temperature: 0.9, maxTokens: 3000 });
+      const menu = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.9, maxTokens: 3000 }, { dogrula: m => !!(m && Array.isArray(m.gunler) && m.gunler.length >= 5) });
       if (menu && typeof menu === "object") menu.ramazan = ramazan;
       return res.status(200).json({ menu });
     }
@@ -169,7 +169,7 @@ Ayrıca ev sahibi için kısa bir hazırlık sırası öner (en fazla 5 madde: �
 SADECE şu JSON nesnesini döndür:
 {"plan": string listesi, "tarifler": [4 tarif, her biri ${TARIF_SEMASI}]}
 Hepsi Türkçe olsun.`;
-      const sofra = await gemini({ parts: [{ text: prompt }], temperature: 0.8, maxTokens: 6000, timeout: 55000 });
+      const sofra = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.8, maxTokens: 6000, timeout: 50000 }, { sure: 55000, dogrula: x => !!(x && Array.isArray(x.tarifler) && x.tarifler.length >= 3) });
       return res.status(200).json({ sofra });
     }
 
@@ -185,7 +185,7 @@ ${tercihKurallari(b.tercih)}
 SADECE tek bir JSON nesnesi döndür:
 ${TARIF_SEMASI}
 Hepsi Türkçe olsun.`;
-      const tarif = await gemini({ parts: [{ text: prompt }], temperature: 0.6, maxTokens: 2048 });
+      const tarif = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.6, maxTokens: 2048 }, { dogrula: t => { const x = Array.isArray(t) ? t[0] : t; return !!(x && x.ad && Array.isArray(x.adimlar) && x.adimlar.length); } });
       return res.status(200).json({ tarif: Array.isArray(tarif) ? tarif[0] : tarif });
     }
 
