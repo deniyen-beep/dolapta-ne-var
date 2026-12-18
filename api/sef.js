@@ -87,7 +87,11 @@ async function yemekFotosu(req, res) {
     const sinir = sinirKontrol(req, "foto-ara", 150, 30);
     if (sinir) return res.status(429).json({ url: null });
     try {
-      const f = await unsplashFotosu(q, uKey);
+      // Bulunamazsa aramayı sadeleştir: "turkish rice pudding sutlac" → "rice pudding sutlac" → "rice pudding"
+      const sade = q.replace(/\b(turkish|traditional|homemade|classic|style|authentic)\b/gi, " ").replace(/\s+/g, " ").trim();
+      const denemeler = [...new Set([q, sade, sade.split(" ").slice(0, 2).join(" "), sade.split(" ").slice(-2).join(" ")])].filter(x => x.length > 2);
+      let f = null;
+      for (const d of denemeler.slice(0, 3)) { f = await unsplashFotosu(d, uKey); if (f) break; }
       if (f && f.hata) { res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null }); }
       // Aynı yemek için bir hafta tekrar sorma (Unsplash'in saatlik sınırını korur)
       res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800");
