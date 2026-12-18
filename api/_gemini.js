@@ -119,6 +119,32 @@ export async function gemini({ parts, json = true, temperature = 0.9, maxTokens 
   catch { console.error("Gemini bozuk JSON:", model, data?.candidates?.[0]?.finishReason, text.slice(0, 200)); const h = new Hata(502, "Yapay zekânın cevabı yarım kaldı, tekrar dene."); h.ust = "json"; throw h; }
 }
 
+// Dolapta Ne Var? için dayanıklı çağrı: model yoğunsa yedek modellere geçer,
+// yarım ya da boş cevapta tekrar dener. Diğer uygulamalar gemini()'yi olduğu gibi kullanır.
+const GECICI = new Set([429, 500, 502, 503, 504, 404, "json", "bos"]);
+export async function geminiGuvenli(ayar, { dogrula, sure = 52000 } = {}) {
+  const ana = ayar.model || process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+  const modeller = [...new Set([ana, "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.5-flash"])];
+  const bitis = Date.now() + sure;
+  let sonHata = null, maxTokens = ayar.maxTokens || 4096;
+  for (let i = 0; i < modeller.length; i++) {
+    const kalan = bitis - Date.now();
+    if (i > 0 && kalan < 9000) break;
+    try {
+      const sonuc = await gemini({ ...ayar, model: modeller[i], maxTokens, timeout: Math.min(ayar.timeout || 50000, kalan) });
+      if (sonuc === "" || (dogrula && !dogrula(sonuc))) { const h = new Hata(502, "Yapay zekânın cevabı eksik geldi, tekrar dene."); h.ust = "bos"; throw h; }
+      if (i > 0) console.error("Yedek model kullanıldı:", modeller[i]);
+      return sonuc;
+    } catch (e) {
+      sonHata = e;
+      if (!(e instanceof Hata) || !GECICI.has(e.ust)) throw e;
+      if (e.ust === "json") maxTokens = Math.min(8192, Math.round(maxTokens * 1.6));
+      console.error("Gemini denemesi başarısız:", modeller[i], e.ust);
+    }
+  }
+  throw sonHata || new Hata(502, "Yapay zekâ şu an cevap veremedi. Birazdan tekrar dene.");
+}
+
 // Ortak hata cevabı
 export function hataCevabi(res, e) {
   if (e instanceof Hata) return res.status(e.status).json({ hata: e.message });
