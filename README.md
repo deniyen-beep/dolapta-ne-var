@@ -7,6 +7,9 @@ Dolabındaki malzemeleri yaz, yapay zekâ sana **tatlı ve tuzlu tarifler** öne
 - Fotoğraftan malzeme tanıma: `api/malzeme.js` (dolabın fotoğrafındaki malzemeleri Gemini bulur)
 - Şef servisi: `api/sef.js` (tarif hakkında soru, tarifi uyarlama, haftalık menü, menüden tarif)
 - Ortak yapay zekâ kodu: `api/_gemini.js`
+- Barkod: `api/malzeme.js` (`tur: "barkod"`), ürün adı Open Food Facts'ten
+- Gizlilik politikası: `gizlilik.html`
+- Tasarım becerisi: `.claude/skills/frontend-design/` (Anthropic, Apache 2.0)
 - Kullanım sınırı: `api/_limit.js` (kişi başına günde 30 tarif, 15 fotoğraf; dakikada en fazla 6 tarif, 4 fotoğraf)
 - `sw.js` + `manifest.json` + ikonlar: uygulamanın telefona "yüklenebilmesi" için
 
