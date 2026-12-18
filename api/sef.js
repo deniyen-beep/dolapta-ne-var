@@ -1,9 +1,9 @@
 // Şef servisi: tarif hakkında soru, tarifi değiştirme, haftalık menü, menüden tam tarif
-// POST { islem: "sor" | "degistir" | "menu" | "detay", ... }
+// POST { islem: "sor" | "degistir" | "menu" | "detay" | "sofra" | "asistan" | "neyesem" | "parti", ... }
 // GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
 // GET  ?islem=foto&q=rice+pudding  → gerçek yemek fotoğrafı: Unsplash (UNSPLASH_ACCESS_KEY) ya da Pexels (PEXELS_API_KEY)
 import { sinirKontrol } from "./_limit.js";
-import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE } from "./_gemini.js";
+import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE, zevkNotu } from "./_gemini.js";
 
 const DEGISIKLIK = {
   "kolay": "daha kolay ve daha az adımlı yap",
@@ -217,6 +217,77 @@ ${TARIF_SEMASI}
 Hepsi Türkçe olsun.`;
       const tarif = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.6, maxTokens: 2048 }, { dogrula: t => { const x = Array.isArray(t) ? t[0] : t; return !!(x && x.ad && Array.isArray(x.adimlar) && x.adimlar.length); } });
       return res.status(200).json({ tarif: Array.isArray(tarif) ? tarif[0] : tarif });
+    }
+
+    if (b.islem === "asistan") {
+      const sinir = sinirKontrol(req, "sef", 40, 8);
+      if (sinir) return res.status(429).json({ hata: sinir });
+      const mesaj = String(b.mesaj || "").trim().slice(0, 400);
+      if (!mesaj) return res.status(400).json({ hata: "Bir şey yaz." });
+      const dolap = temizListe(b.dolap, 40, 60);
+      const gecmis = (Array.isArray(b.gecmis) ? b.gecmis : []).slice(-8)
+        .map(m => `${m.kim === "sef" ? "Asistan" : "Kullanıcı"}: ${String(m.metin || "").slice(0, 500)}`).join("\n");
+      const prompt = `Sen "Dolapta Ne Var?" uygulamasının sıcakkanlı ve pratik mutfak asistanısın. Türkçe konuşursun.
+Kullanıcının dolabındakiler (miktar ve son kullanma bilgisiyle): ${dolap.length ? dolap.join("; ") : "henüz bir şey eklenmemiş"}.
+${tercihKurallari(b.tercih)}
+${gecmis ? "Önceki konuşma:\n" + gecmis : ""}
+Kullanıcının mesajı: ${mesaj}
+Kurallar:
+- Dolaptaki GERÇEK malzemeleri dikkate al; dolapta olmayan bir şeyi varmış gibi söyleme. Eksik olanı açıkça "almanız gerekir" diye belirt.
+- Son kullanma tarihi yaklaşanları öne çıkar.
+- Kısa, net ve uygulanabilir cevap ver (en fazla 5-6 cümle). Başlık ya da madde işareti kullanma, düz metin yaz.
+- Yemek önerirken sadece gerçek, bilinen tarifler öner; tuhaf karışımlar uydurma.
+- Yemekle, mutfakla ya da alışverişle ilgisiz sorularda nazikçe konuya dön. Alkollü içecek önerme.
+- Cevabında somut yemek ya da içecek önerdiysen (en fazla 3), bunları "oneriler" listesine de koy; önermediysen boş liste.
+SADECE şu JSON nesnesini döndür:
+{"cevap": string, "oneriler": [{"ad": string, "emoji": tek emoji, "kisa": en fazla 8 kelimelik tanım, "gorsel": fotoğraf aramak için İngilizce kısa ifade}]}`;
+      const sonuc = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.6, maxTokens: 1200, timeout: 30000 }, { sure: 45000, dogrula: x => !!(x && typeof x.cevap === "string" && x.cevap.trim()) });
+      return res.status(200).json({ cevap: sonuc.cevap.trim(), oneriler: (Array.isArray(sonuc.oneriler) ? sonuc.oneriler : []).filter(o => o && o.ad).slice(0, 3) });
+    }
+
+    if (b.islem === "neyesem") {
+      const sinir = sinirKontrol(req, "tarif", 30, 6);
+      if (sinir) return res.status(429).json({ hata: sinir });
+      const saat = Math.min(23, Math.max(0, parseInt(b.saat) || 12));
+      const ogun = saat < 11 ? "kahvaltı" : saat < 16 ? "öğle yemeği" : saat < 21 ? "akşam yemeği" : "hafif bir gece atıştırmalığı ya da tatlı";
+      const dolap = temizListe(b.dolap, 40, 60);
+      const acil = temizListe(b.oncelikli, 10);
+      const haric = temizListe(b.haric, 15, 60);
+      const prompt = `Sen deneyimli ve pratik bir Türk ev aşçısısın. Kullanıcı "Bugün ne yesem?" diye soruyor; saat ${saat}:00, yani ${ogun} zamanı.
+Dolabındakiler: ${dolap.length ? dolap.join("; ") : "bilinmiyor (evde bulunan temel malzemelerle yapılabilecek bir şey öner)"}.
+${acil.length ? `Son kullanma tarihi yaklaşanlar: ${acil.join(", ")}. Uygunsa bunları kullan.` : ""}
+${haric.length ? `Bunları önerdin, FARKLI bir şey öner: ${haric.join(", ")}.` : ""}
+${tercihKurallari(b.tercih)}
+${zevkNotu(b.begen, b.begenme)}
+${TURK_MUTFAGI}
+${KALITE}
+Tek bir tarif öner: ${ogun} için uygun, dolaptakilerle yapılabilen ya da en az eksikle yapılabilen, herkesin sevdiği bir yemek. "aciklama" alanında neden bunu önerdiğini tek cümleyle söyle (ör. "Dolabında yumurta ve domates var, 15 dakikada hazır.").
+SADECE tek bir JSON nesnesi döndür:
+${TARIF_SEMASI}
+Hepsi Türkçe olsun.`;
+      const tarif = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.9, maxTokens: 2048 }, { dogrula: t => { const x = Array.isArray(t) ? t[0] : t; return !!(x && x.ad && Array.isArray(x.adimlar) && x.adimlar.length); } });
+      return res.status(200).json({ tarif: Array.isArray(tarif) ? tarif[0] : tarif });
+    }
+
+    if (b.islem === "parti") {
+      const sinir = sinirKontrol(req, "menu", 6, 2);
+      if (sinir) return res.status(429).json({ hata: sinir });
+      const kisi = Math.min(40, Math.max(4, parseInt(b.kisi) || 10));
+      const TEMALAR = { "doğum günü": "doğum günü partisi (renkli, eğlenceli, çocuklar da içebilir)", "film gecesi": "film gecesi (sıcak ya da soğuk, atıştırmalıkla giden)", "yaz partisi": "yaz partisi (buz gibi, ferahlatıcı, meyveli)", "kış akşamı": "kış akşamı (sıcak, baharatlı, içi ısıtan)" };
+      const tema = TEMALAR[b.tema] ? b.tema : "yaz partisi";
+      const dolap = temizListe(b.dolap, 40, 60);
+      const prompt = `Sen kalabalıklar için içecek hazırlayan deneyimli bir barista ve parti hazırlık uzmanısın. ${kisi} kişilik bir ${TEMALAR[tema]} için ALKOLSÜZ içecekler hazırla.
+${dolap.length ? `Evdekiler: ${dolap.join("; ")}. Uygun olanları kullan.` : ""}
+${tercihKurallari({ ...(b.tercih || {}), kisi })}
+3 farklı içecek öner (biri mutlaka çok kolay olsun). Her biri büyük sürahi, kase ya da termosta toplu hazırlanacak şekilde olsun; malzeme miktarlarını ${kisi} kişiye göre hesapla ve "malzemeler" listesinde toplam miktarı ver (litre, kg, adet).
+Adımlarda kaç saat önceden hazırlanabileceğini, nasıl saklanacağını ve servis edileceğini anlat. Sadece bilinen, sevilen içecekler öner; tuhaf karışımlar uydurma. Alkol, enerji içeceği ya da kafeinli içecekleri çocukların da olabileceğini düşünerek önerme.
+Ayrıca toplam buz miktarını, bardak sayısını ve hazırlık sırasını içeren kısa ipuçları ver (en fazla 5 madde) ve gerekli alışveriş listesini çıkar.
+Her içecekte "ogun" alanı "İçecek" olsun.
+SADECE şu JSON nesnesini döndür:
+{"ipuclari": string listesi, "alisveris": string listesi, "tarifler": [3 tarif, her biri ${TARIF_SEMASI}]}
+Hepsi Türkçe olsun.`;
+      const parti = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.8, maxTokens: 5000, timeout: 50000 }, { sure: 55000, dogrula: x => !!(x && Array.isArray(x.tarifler) && x.tarifler.length >= 2) });
+      return res.status(200).json({ parti: { ...parti, kisi, tema } });
     }
 
     return res.status(400).json({ hata: "Geçersiz işlem." });
