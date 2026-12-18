@@ -1,7 +1,7 @@
 // Dolapta Ne Var? — service worker
 // Uygulama kabuğunu önbelleğe alır; böylece telefona "yüklenebilir" ve internet yokken de açılır.
 // Kural: her zaman önce internetteki EN YENİ sürüm; internet yoksa son kaydedilen sürüm.
-const CACHE = "dnv-v14";
+const CACHE = "dnv-v15";
 const SHELL = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/logo.png"];
 
 self.addEventListener("install", e => {
@@ -24,7 +24,8 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   // API, istatistik, MediTime (kendi service worker'ı var) ve başka sitelere giden isteklere karışma
   if (req.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/_vercel/") || url.pathname.startsWith("/ilac")) return;
-  const sayfa = req.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith(".html");
+  // Uygulamanın kendisi ("/") ayrı saklanır; gizlilik sayfası gibi diğer sayfalar kendi adresiyle
+  const sayfa = url.pathname === "/" || url.pathname === "/index.html";
   e.respondWith(
     // Sayfanın kendisi tarayıcı önbelleğini de atlayarak her seferinde taze indirilir
     fetch(sayfa ? new Request(req, { cache: "no-store" }) : req).then(res => {

@@ -1,5 +1,6 @@
 // Fotoğraftaki yiyecek malzemelerini tanır.
 // POST { resim: "data:image/jpeg;base64,..." }  →  { malzemeler: ["yumurta", "domates", ...] }
+// POST { tur: "barkod", barkod: "869..." } ya da { tur: "barkod", resim }  →  { malzeme: "süt", urun: "Marka Yarım Yağlı Süt 1 L", barkod }
 import { sinirKontrol } from "./_limit.js";
 import { gemini, hataCevabi } from "./_gemini.js";
 
@@ -10,6 +11,7 @@ export default async function handler(req, res) {
 
   const sinir = sinirKontrol(req, "foto", 15, 4);
   if (sinir) return res.status(429).json({ hata: sinir });
+  if (req.body?.tur === "barkod") return barkodIsle(req, res);
 
   const m = String(req.body?.resim || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m) return res.status(400).json({ hata: "Fotoğraf okunamadı, tekrar dene." });
@@ -27,6 +29,53 @@ Yiyecek yoksa boş dizi döndür. SADECE JSON dizisi döndür, örn: ["yumurta",
     const malzemeler = [...new Set((Array.isArray(liste) ? liste : [])
       .map(x => String(x).trim().toLocaleLowerCase("tr").slice(0, 40)).filter(Boolean))].slice(0, 20);
     return res.status(200).json({ malzemeler });
+  } catch (e) {
+    return hataCevabi(res, e);
+  }
+}
+
+// Open Food Facts: ücretsiz, açık ürün veritabanı (https://world.openfoodfacts.org)
+async function urunBul(barkod) {
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${barkod}.json?fields=product_name,product_name_tr,generic_name_tr,generic_name,brands,quantity`, {
+      headers: { "User-Agent": "DolaptaNeVar/1.0 (recipe app)" }, signal: AbortSignal.timeout(8000)
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    if (d.status !== 1 || !d.product) return null;
+    const p = d.product;
+    const ad = p.product_name_tr || p.product_name || p.generic_name_tr || p.generic_name || "";
+    return ad ? [p.brands && !ad.toLowerCase().includes(String(p.brands).split(",")[0].toLowerCase()) ? String(p.brands).split(",")[0] : "", ad, p.quantity || ""].filter(Boolean).join(" ").slice(0, 120) : null;
+  } catch { return null; }
+}
+
+async function barkodIsle(req, res) {
+  try {
+    let barkod = String(req.body?.barkod || "").replace(/\D/g, "");
+    let tahmin = "";
+    if (!barkod) {
+      const m = String(req.body?.resim || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!m) return res.status(400).json({ hata: "Fotoğraf okunamadı, tekrar dene." });
+      if (m[2].length > 3_500_000) return res.status(413).json({ hata: "Fotoğraf çok büyük." });
+      const oku = await gemini({
+        parts: [{ inline_data: { mime_type: m[1], data: m[2] } }, { text: `Bu fotoğrafta bir gıda ürünü ve barkodu var.
+1) Barkodun altındaki rakamları oku (8, 12 ya da 13 hane). Okuyamıyorsan "".
+2) Ürünün ne olduğunu tahmin et: yemek tarifinde kullanılacak genel Türkçe adı, küçük harfle, marka olmadan (örn. "süt", "yoğurt", "makarna", "domates salçası"). Bilmiyorsan "".
+SADECE JSON döndür: {"barkod": string, "malzeme": string}` }],
+        temperature: 0.1, maxTokens: 200, timeout: 30000
+      });
+      barkod = String(oku?.barkod || "").replace(/\D/g, "");
+      tahmin = String(oku?.malzeme || "").trim().toLocaleLowerCase("tr").slice(0, 40);
+    }
+    if (barkod && !/^\d{8}$|^\d{12,13}$/.test(barkod)) barkod = "";
+    const urun = barkod ? await urunBul(barkod) : null;
+    if (!urun) return res.status(200).json({ malzeme: tahmin, urun: "", barkod });
+    const genel = await gemini({
+      parts: [{ text: `Bir market ürününün adı: "${urun}". Bu ürünün yemek tarifinde kullanılacak genel Türkçe malzeme adı nedir? Küçük harfle, marka ve gramaj olmadan, 1-3 kelime (örn. "süt", "kaşar peyniri", "spagetti makarna", "domates salçası"). SADECE JSON: {"malzeme": string}` }],
+      temperature: 0.1, maxTokens: 100, timeout: 20000
+    });
+    const malzeme = String(genel?.malzeme || tahmin || "").trim().toLocaleLowerCase("tr").slice(0, 40);
+    return res.status(200).json({ malzeme, urun, barkod });
   } catch (e) {
     return hataCevabi(res, e);
   }

@@ -111,16 +111,38 @@ Hepsi Türkçe olsun.`;
       const sinir = sinirKontrol(req, "menu", 6, 2);
       if (sinir) return res.status(429).json({ hata: sinir });
       const malz = temizListe(b.malzemeler);
-      const prompt = `Sen pratik bir Türk ev aşçısısın. Pazartesiden pazara 7 günlük ev menüsü hazırla: her gün 1 kahvaltı ve 1 akşam yemeği.
+      const ramazan = !!b.ramazan;
+      const prompt = `Sen pratik bir Türk ev aşçısısın. Pazartesiden pazara 7 günlük ev menüsü hazırla: her gün ${ramazan ? "1 sahur ve 1 iftar (Ramazan menüsü: sahurda tok tutan ve susatmayan yemekler, iftarda çorba ağırlıklı geleneksel sofra)" : "1 kahvaltı ve 1 akşam yemeği"}.
 ${malz.length ? `Evdeki malzemeler: ${malz.join(", ")}. Bunları öncelikle kullan.` : ""}
 ${tercihKurallari(b.tercih)}
 Yemekler birbirini tekrar etmesin, Türk mutfağı ağırlıklı ama çeşitli olsun, hafta içi pratik, hafta sonu biraz daha özel.
 Ayrıca evde olmayan ve menü için alınması gereken temel malzemelerin listesini çıkar (en fazla 20).
 SADECE şu JSON nesnesini döndür:
 {"gunler": [{"gun": "Pazartesi", "kahvalti": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım (en fazla 8 kelime)}, "aksam": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım}}], "alisveris": string listesi}
+${ramazan ? '"kahvalti" alanına sahur yemeğini, "aksam" alanına iftar yemeğini yaz.' : ""}
 Hepsi Türkçe olsun.`;
       const menu = await gemini({ parts: [{ text: prompt }], temperature: 0.9, maxTokens: 3000 });
+      if (menu && typeof menu === "object") menu.ramazan = ramazan;
       return res.status(200).json({ menu });
+    }
+
+    if (b.islem === "sofra") {
+      const sinir = sinirKontrol(req, "menu", 6, 2);
+      if (sinir) return res.status(429).json({ hata: sinir });
+      const kisi = Math.min(20, Math.max(2, parseInt(b.kisi) || 6));
+      const saat = [1, 2, 3].includes(+b.saat) ? +b.saat : 2;
+      const malz = temizListe(b.malzemeler);
+      const prompt = `Sen misafir sofraları kurmayı çok iyi bilen bir Türk ev şefisin. ${kisi} kişilik bir misafir sofrası hazırla. Hazırlık için toplam ${saat === 3 ? "3 saat ya da daha fazla" : saat + " saat"} zaman var; tarifler bu sürede birlikte yetişebilsin.
+Sofra 4 parçadan oluşsun, bu sırayla: 1 çorba ya da başlangıç, 1 ana yemek, 1 yan yemek (pilav, salata ya da zeytinyağlı), 1 tatlı. Birbirine yakışsınlar.
+${malz.length ? `Evdeki malzemeler: ${malz.join(", ")}. Bunları öncelikle kullan; gerekli diğer malzemeleri "eksik_malzemeler" listesine yaz.` : ""}
+${tercihKurallari({ ...(b.tercih || {}), kisi })}
+${TURK_MUTFAGI}
+Ayrıca ev sahibi için kısa bir hazırlık sırası öner (en fazla 5 madde: önce ne yapılmalı).
+SADECE şu JSON nesnesini döndür:
+{"plan": string listesi, "tarifler": [4 tarif, her biri ${TARIF_SEMASI}]}
+Hepsi Türkçe olsun.`;
+      const sofra = await gemini({ parts: [{ text: prompt }], temperature: 0.8, maxTokens: 6000, timeout: 55000 });
+      return res.status(200).json({ sofra });
     }
 
     if (b.islem === "detay") {
