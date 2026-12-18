@@ -1,7 +1,7 @@
 // Şef servisi: tarif hakkında soru, tarifi değiştirme, haftalık menü, menüden tam tarif
 // POST { islem: "sor" | "degistir" | "menu" | "detay", ... }
 // GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
-// GET  ?islem=foto&q=rice+pudding  → Pexels'ten gerçek yemek fotoğrafı (PEXELS_API_KEY gerekir)
+// GET  ?islem=foto&q=rice+pudding  → gerçek yemek fotoğrafı: Unsplash (UNSPLASH_ACCESS_KEY) ya da Pexels (PEXELS_API_KEY)
 import { sinirKontrol } from "./_limit.js";
 import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI } from "./_gemini.js";
 
@@ -66,10 +66,34 @@ Hepsi Türkçe olsun.`;
   }
 }
 
-// Pexels: ücretsiz ve izinli gerçek fotoğraflar (https://www.pexels.com/api/)
+// Unsplash: ücretsiz ve izinli gerçek fotoğraflar (https://unsplash.com/developers)
+// Kurallar: fotoğraf Unsplash adresinden gösterilir, fotoğrafçı ve Unsplash bağlantılı olarak belirtilir.
+const UTM = "utm_source=dolapta_ne_var&utm_medium=referral";
+async function unsplashFotosu(q, key) {
+  const r = await fetch(`https://api.unsplash.com/search/photos?per_page=1&orientation=landscape&content_filter=high&query=${encodeURIComponent(q + " food")}`, {
+    headers: { Authorization: `Client-ID ${key}`, "Accept-Version": "v1" }, signal: AbortSignal.timeout(8000)
+  });
+  if (!r.ok) { console.error("Unsplash hatası:", r.status); return { hata: true }; }
+  const p = (await r.json())?.results?.[0];
+  if (!p) return null;
+  return { url: p.urls.regular, kucuk: p.urls.small, kredi: p.user?.name || "Unsplash", link: `${p.user?.links?.html || "https://unsplash.com"}?${UTM}`, kaynak: "Unsplash", kaynakLink: `https://unsplash.com/?${UTM}`, renk: p.color };
+}
+
 async function yemekFotosu(req, res) {
   const q = String(req.query?.q || "").replace(/[^\p{L}\p{N} '-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  const uKey = process.env.UNSPLASH_ACCESS_KEY;
   const key = process.env.PEXELS_API_KEY;
+  if (q && uKey) {
+    const sinir = sinirKontrol(req, "foto-ara", 150, 30);
+    if (sinir) return res.status(429).json({ url: null });
+    try {
+      const f = await unsplashFotosu(q, uKey);
+      if (f && f.hata) { res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null }); }
+      // Aynı yemek için bir hafta tekrar sorma (Unsplash'in saatlik sınırını korur)
+      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800");
+      return res.status(200).json(f || { url: null });
+    } catch (e) { console.error(e); res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null }); }
+  }
   if (!q || !key) {
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=600");
     return res.status(200).json({ url: null, anahtar: !!key });
@@ -85,7 +109,7 @@ async function yemekFotosu(req, res) {
     // Aynı yemek için bir hafta tekrar sorma (Pexels kotası dostu)
     res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800");
     if (!p) return res.status(200).json({ url: null });
-    return res.status(200).json({ url: p.src.large, kucuk: p.src.medium, kredi: p.photographer, link: p.url, renk: p.avg_color });
+    return res.status(200).json({ url: p.src.large, kucuk: p.src.medium, kredi: p.photographer, link: p.url, kaynak: "Pexels", kaynakLink: "https://www.pexels.com", renk: p.avg_color });
   } catch (e) {
     console.error(e); res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({ url: null });

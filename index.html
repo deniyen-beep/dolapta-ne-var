@@ -892,7 +892,8 @@ const fotoOnbellek = {};
 try { Object.assign(fotoOnbellek, JSON.parse(localStorage.getItem("fotolar") || "{}")); } catch(e) {}
 function fotoHTML(r){
   const f = r.foto;
-  return `<img src="${esc(f.url)}" alt="${esc(r.ad)}" loading="lazy" style="background:${esc(f.renk || "var(--soft)")}"><figcaption>Temsili fotoğraf: <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.kredi)} / Pexels</a></figcaption>`;
+  const kaynak = f.kaynak || "Pexels", kaynakLink = f.kaynakLink || "https://www.pexels.com";
+  return `<img src="${esc(f.url)}" alt="${esc(r.ad)}" loading="lazy" style="background:${esc(f.renk || "var(--soft)")}"><figcaption>Temsili fotoğraf: <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.kredi)}</a>, <a href="${esc(kaynakLink)}" target="_blank" rel="noopener">${esc(kaynak)}</a></figcaption>`;
 }
 async function fotoYukle(el, list){
   if (fotoKapali) return;
@@ -905,7 +906,7 @@ async function fotoYukle(el, list){
     try {
       const d = await (await fetch("/api/sef?islem=foto&q=" + encodeURIComponent(q))).json();
       if (d && d.anahtar === false) { fotoKapali = true; return; }
-      f = d && d.url ? { url: d.url, kucuk: d.kucuk, kredi: d.kredi, link: d.link, renk: d.renk } : null;
+      f = d && d.url ? { url: d.url, kucuk: d.kucuk, kredi: d.kredi, link: d.link, kaynak: d.kaynak, kaynakLink: d.kaynakLink, renk: d.renk } : null;
       fotoOnbellek[q] = f;
       const anahtarlar = Object.keys(fotoOnbellek); if (anahtarlar.length > 150) delete fotoOnbellek[anahtarlar[0]];
       try { localStorage.setItem("fotolar", JSON.stringify(fotoOnbellek)); } catch(e) {}
