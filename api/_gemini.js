@@ -3,7 +3,7 @@ export class Hata extends Error {
   constructor(status, mesaj) { super(mesaj); this.status = status; }
 }
 
-export const TARIF_SEMASI = `{"ad": string, "emoji": tek bir yemek emojisi, "gorsel": yemeğin fotoğrafını bulmak için İngilizce kısa arama ifadesi, yemeğin görünüşünü anlatsın (örn. "turkish menemen eggs tomato", "rice pudding bowl", "red lentil soup", "spaghetti bolognese"), "tur": "tatlı" ya da "tuzlu", "ogun": "Kahvaltı"|"Öğle Yemeği"|"Akşam Yemeği"|"Atıştırmalık"|"Tatlı", "sure": "20 dk" gibi, "zorluk": "Kolay"|"Orta"|"Zor", "aciklama": tek cümlelik iştah açıcı tanım, "mutfak": yemeğin ait olduğu ülke mutfağı (örn. "Türk mutfağı", "İtalyan mutfağı", "Fransız mutfağı", "Japon mutfağı", "Meksika mutfağı", "Hint mutfağı", "Yunan mutfağı", "Amerikan mutfağı"), "bayrak": o ülkenin bayrak emojisi (örn. "🇹🇷", "🇮🇹"), "yore": Türk yemeğiyse bilinen yöresi (örn. "Ege", "Karadeniz", "Gaziantep", "Adana", "Konya"), bilinmiyorsa ya da Türk yemeği değilse "", "besin": {"kalori": porsiyon başı yaklaşık kcal (sayı), "protein": gram (sayı), "karbonhidrat": gram (sayı), "yag": gram (sayı)}, "malzemeler": miktarlı string listesi, "eksik_malzemeler": string listesi, "adimlar": kısa ve net adım listesi (4-7 adım)}`;
+export const TARIF_SEMASI = `{"ad": string, "emoji": tek bir yemek emojisi, "gorsel": yemeğin fotoğrafını bulmak için İngilizce kısa arama ifadesi, yemeğin görünüşünü anlatsın (örn. "turkish menemen eggs tomato", "rice pudding bowl", "red lentil soup", "spaghetti bolognese"), "tur": "tatlı" ya da "tuzlu", "ogun": "Kahvaltı"|"Öğle Yemeği"|"Akşam Yemeği"|"Atıştırmalık"|"Tatlı"|"İçecek", "sure": "20 dk" gibi, "zorluk": "Kolay"|"Orta"|"Zor", "aciklama": tek cümlelik iştah açıcı tanım, "mutfak": yemeğin ait olduğu ülke mutfağı (örn. "Türk mutfağı", "İtalyan mutfağı", "Fransız mutfağı", "Japon mutfağı", "Meksika mutfağı", "Hint mutfağı", "Yunan mutfağı", "Amerikan mutfağı"), "bayrak": o ülkenin bayrak emojisi (örn. "🇹🇷", "🇮🇹"), "yore": Türk yemeğiyse bilinen yöresi (örn. "Ege", "Karadeniz", "Gaziantep", "Adana", "Konya"), bilinmiyorsa ya da Türk yemeği değilse "", "besin": {"kalori": porsiyon başı yaklaşık kcal (sayı), "protein": gram (sayı), "karbonhidrat": gram (sayı), "yag": gram (sayı)}, "malzemeler": miktarlı string listesi, "eksik_malzemeler": string listesi, "adimlar": kısa ve net adım listesi (4-7 adım)}`;
 
 const DIYETLER = {
   "vejetaryen": "vejetaryen (et, tavuk, balık yok)",
@@ -36,6 +36,14 @@ export function tercihKurallari(tercih) {
 
 // Dolapta Ne Var? için Türk ev mutfağı vurgusu
 export const TURK_MUTFAGI = `Türk ev mutfağı ağırlıklı öner: annelerin, ninelerin ev usulü sıcaklığında tarifler; uygun olduğunda yöresel lezzetlere (Ege, Karadeniz, Güneydoğu, İç Anadolu…) yer ver. Ölçüleri Türk mutfağındaki gibi ver (su bardağı, yemek kaşığı, çay kaşığı, tutam). Arada bir dünya mutfağından da öneri olabilir.`;
+
+// Saçma tarif uydurmasın diye kalite kuralı (Dolapta Ne Var?)
+export const KALITE = `KALİTE KURALLARI (çok önemli):
+- Sadece gerçekten var olan, insanların bilip sevdiği, denenmiş tarifler öner. Adı ve yapılışı gerçek hayattaki tarifle aynı olsun.
+- Malzemeleri zorla birleştirip tuhaf yemekler UYDURMA (ör. "sütlü mercimek çorbası", "yoğurtlu makarna tatlısı", tatlı ile tuzluyu karıştıran garip şeyler).
+- Kullanıcının bütün malzemelerini kullanmak zorunda değilsin; tarife uyanları kullan, uymayanları dışarıda bırak.
+- Elindeki malzemeler bir kategoriye uymuyorsa, o kategoride bilinen bir tarif seç ve gereken temel malzemeleri "eksik_malzemeler" listesine yaz (en fazla 3).
+- Ölçüler, süre ve adımlar birbiriyle tutarlı olsun; tarif adımları gerçekten o yemeği ortaya çıkarsın.`;
 
 // Kullanıcının beğendiği / beğenmediği tariflerden zevk notu çıkarır
 export function zevkNotu(begen, begenme) {

@@ -106,7 +106,10 @@
   /* Tarif kartı: sol şerit öğünü gösterir */
   .recipe{padding:0;overflow:hidden;border-left:6px solid var(--seri,var(--line))}
   .recipe[data-ogun="kahvalti"]{--seri:var(--kahvalti)} .recipe[data-ogun="ogle"]{--seri:var(--ogle)} .recipe[data-ogun="aksam"]{--seri:var(--aksam)}
-  .recipe[data-ogun="atistirmalik"]{--seri:var(--atistirmalik)} .recipe[data-ogun="tatli"]{--seri:var(--tatli)}
+  .recipe[data-ogun="atistirmalik"]{--seri:var(--atistirmalik)} .recipe[data-ogun="tatli"]{--seri:var(--tatli)} .recipe[data-ogun="icecek"]{--seri:var(--icecek,#3BA7C4)}
+  .type.genis{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px}
+  .type.genis .e{margin:0}
+  .mrow .me .mfoto{width:46px;height:46px;border-radius:12px;object-fit:cover;display:block}
   .rhead{padding:16px;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
   .remoji{flex-shrink:0;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:30px;background:var(--soft)}
   .emo{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-align:-.12em}
@@ -417,7 +420,8 @@
   <button class="install" id="install">📲 Uygulamayı telefonuna yükle</button>
 
   <div class="tabs">
-    <button class="on" data-tab="find">Tarif bul</button>
+    <button class="on" data-tab="find">Yemek</button>
+    <button data-tab="drink">İçecek</button>
     <button data-tab="menu">Menü</button>
     <button data-tab="favs">Favoriler <span id="favCount"></span></button>
     <button data-tab="shop">Alışveriş <span id="shopCount"></span></button>
@@ -430,7 +434,7 @@
     </div>
 
     <div class="card">
-      <label class="t" for="ing">Elinde hangi malzemeler var?</label>
+      <label class="t" for="ing" id="ingBaslik">Elinde hangi malzemeler var?</label>
       <form class="inrow" id="addForm">
         <input type="text" id="ing" placeholder="örn. yumurta" autocomplete="off">
         <button class="add mic" type="button" id="mic" aria-label="Sesle ekle" hidden>
@@ -472,15 +476,8 @@
     </div>
 
     <div class="card">
-      <label class="t">Canın ne çekiyor?</label>
-      <div class="types">
-        <button class="type" data-type="kahvaltı" data-ramazan="sahur"><span class="e" data-emo="🍳">🍳</span><span class="ad">Kahvaltı</span></button>
-        <button class="type" data-type="öğle yemeği"><span class="e" data-emo="🥗">🥗</span>Öğle</button>
-        <button class="type" data-type="akşam yemeği" data-ramazan="iftar"><span class="e" data-emo="🍲">🍲</span><span class="ad">Akşam</span></button>
-        <button class="type" data-type="atıştırmalık"><span class="e" data-emo="🥨">🥨</span>Atıştırmalık</button>
-        <button class="type" data-type="tatlı"><span class="e" data-emo="🍰">🍰</span>Tatlı</button>
-        <button class="type on" data-type="fark etmez"><span class="e" data-emo="✨">✨</span>Fark Etmez</button>
-      </div>
+      <label class="t" id="turBaslik">Canın ne çekiyor?</label>
+      <div class="types" id="turler"></div>
     </div>
 
     <details class="card prefs" id="prefs">
@@ -597,12 +594,18 @@ let ingredients = [];
 try { ingredients = JSON.parse(localStorage.getItem("dolabim") || "[]"); } catch(e) {}
 const saveDolap = () => { try { localStorage.setItem("dolabim", JSON.stringify(ingredients)); } catch(e) {} };
 let type = "fark etmez";
+let mod = "yemek";
+const YEMEK_TUR = [["kahvaltı","🍳","Kahvaltı","sahur"],["öğle yemeği","🥗","Öğle"],["akşam yemeği","🍲","Akşam","iftar"],["atıştırmalık","🥨","Atıştırmalık"],["tatlı","🍰","Tatlı"],["fark etmez","✨","Fark Etmez"]];
+const ICECEK_TUR = [["milkshake","🥤","Milkshake"],["smoothie","🍓","Smoothie"],["frozen","🧊","Frozen"],["soğuk kahve","☕","Soğuk kahve"],["ferahlatıcı","🍋","Ferahlatıcı"],["sıcak içecek","🍵","Sıcak içecek"],["içecek","✨","Fark etmez"]];
+const ICECEK_TURLERI = new Set(ICECEK_TUR.map(x => x[0]));
 let lastRecipes = [];
 let favs = [];
 try { favs = JSON.parse(localStorage.getItem("tarif-favs") || "[]"); } catch(e) {}
 const saveFavs = () => { try { localStorage.setItem("tarif-favs", JSON.stringify(favs)); } catch(e) {} };
 
-const QUICK = ["yumurta","un","süt","şeker","domates","peynir","patates","tavuk","makarna","soğan"];
+const QUICK_YEMEK = ["yumurta","un","süt","şeker","domates","peynir","patates","tavuk","makarna","soğan"];
+const QUICK_ICECEK = ["donmuş muz","süt","buz","dondurma","çilek","yoğurt","bal","kakao","muz","nane","limon","kahve","yulaf","fıstık ezmesi","donmuş meyve","soda"];
+let QUICK = QUICK_YEMEK;
 
 // --- 3 boyutlu yemek emojileri (Microsoft Fluent Emoji, MIT lisansı; /emoji klasöründe) ---
 const EMOJI_VAR = new Set("1f31f 1f32d 1f32e 1f32f 1f330 1f331 1f336-fe0f 1f33d 1f33e 1f33f 1f340 1f341 1f342 1f343 1f344 1f345 1f346 1f347 1f348 1f349 1f34a 1f34b 1f34c 1f34d 1f34e 1f34f 1f350 1f351 1f352 1f353 1f354 1f355 1f356 1f357 1f358 1f359 1f35a 1f35b 1f35c 1f35d 1f35e 1f35f 1f360 1f361 1f362 1f363 1f364 1f365 1f366 1f367 1f368 1f369 1f36a 1f36b 1f36c 1f36d 1f36e 1f36f 1f370 1f371 1f372 1f373 1f374 1f375 1f376 1f377 1f378 1f379 1f37a 1f37b 1f37c 1f37d-fe0f 1f37e 1f37f 1f382 1f383 1f3fa 1f41f 1f420 1f4c5 1f525 1f52a 1f6d2 1f90d 1f942 1f943 1f944 1f950 1f951 1f952 1f953 1f954 1f955 1f956 1f957 1f958 1f959 1f95a 1f95b 1f95c 1f95d 1f95e 1f95f 1f960 1f961 1f962 1f963 1f964 1f965 1f966 1f967 1f968 1f969 1f96a 1f96b 1f96c 1f96d 1f96e 1f96f 1f980 1f983 1f990 1f991 1f99e 1f9aa 1f9c0 1f9c1 1f9c2 1f9c3 1f9c4 1f9c5 1f9c6 1f9c7 1f9c8 1f9c9 1f9ca 1f9cb 1fad0 1fad1 1fad2 1fad3 1fad4 1fad5 1fad6 1fad7 1fad8 1fad9 1fada 1fadb 2615 2728 2764-fe0f 2b50".split(" "));
@@ -695,7 +698,7 @@ function renderChips(){
   }).join("");
   renderAcil();
   $("#quick").innerHTML = QUICK.filter(q=>!ingredients.includes(q))
-    .slice(0,6).map(q=>`<button data-q="${q}">+ ${q}</button>`).join("");
+    .slice(0, mod === "icecek" ? 10 : 6).map(q=>`<button data-q="${q}">+ ${q}</button>`).join("");
   if (ingredients.length > 1) $("#chips").insertAdjacentHTML("beforeend", `<button class="clearall" data-clear>Tümünü temizle</button>`);
   $("#go").disabled = ingredients.length === 0;
   saveDolap();
@@ -713,15 +716,42 @@ $("#chips").addEventListener("click", e=>{
 });
 $("#quick").addEventListener("click", e=>{ if(e.target.dataset.q) addIng(e.target.dataset.q); });
 
-document.querySelectorAll(".type").forEach(b=>b.addEventListener("click",()=>{
-  document.querySelectorAll(".type").forEach(x=>x.classList.remove("on"));
+function renderTurler(){
+  const liste = mod === "icecek" ? ICECEK_TUR : YEMEK_TUR;
+  $("#turler").innerHTML = liste.map(([k, e, ad, ram], i) =>
+    `<button class="type ${k === type || (ram && ram === type) ? "on" : ""} ${mod === "icecek" && i === liste.length - 1 ? "genis" : ""}" data-type="${k}" ${ram ? `data-ramazan="${ram}"` : ""}><span class="e" data-emo="${e}">${e}</span><span class="ad">${ad}</span></button>`).join("");
+  emojileriYerlestir($("#turler"));
+  if (mod === "yemek" && typeof ramazanUygula === "function") ramazanUygula();
+}
+$("#turler").addEventListener("click", e => {
+  const b = e.target.closest(".type"); if (!b) return;
+  document.querySelectorAll("#turler .type").forEach(x => x.classList.remove("on"));
   b.classList.add("on"); type = b.dataset.type;
-}));
+});
+// Yemek / İçecek bölümü
+const sonuclar = { yemek: null, icecek: null };
+function modDegistir(yeni){
+  if (yeni === mod) return;
+  sonuclar[mod] = lastRecipes && lastRecipes.length ? lastRecipes : sonuclar[mod];
+  mod = yeni;
+  type = mod === "icecek" ? "içecek" : "fark etmez";
+  QUICK = mod === "icecek" ? QUICK_ICECEK : QUICK_YEMEK;
+  $("#ingBaslik").textContent = mod === "icecek" ? "Hangi malzemelerle içecek yapalım?" : "Elinde hangi malzemeler var?";
+  $("#turBaslik").textContent = mod === "icecek" ? "Ne içmek istersin?" : "Canın ne çekiyor?";
+  $("#ing").placeholder = mod === "icecek" ? "örn. donmuş muz" : "örn. yumurta";
+  $("#go").textContent = mod === "icecek" ? "İçecek bul" : "Tarif bul";
+  const d = $("#daily"); if (d) d.style.display = mod === "icecek" ? "none" : "";
+  renderTurler(); renderChips();
+  lastRecipes = sonuclar[mod] || [];
+  if (lastRecipes.length) sonuclariGoster(); else $("#results").innerHTML = "";
+}
 
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");
-  ["find","menu","favs","shop"].forEach(id => $("#"+id).hidden = b.dataset.tab!==id);
+  const hedef = b.dataset.tab === "drink" ? "find" : b.dataset.tab;
+  ["find","menu","favs","shop"].forEach(id => $("#"+id).hidden = hedef!==id);
+  if (b.dataset.tab === "drink") modDegistir("icecek"); else if (b.dataset.tab === "find") modDegistir("yemek");
   if(b.dataset.tab==="favs") renderFavs();
   if(b.dataset.tab==="shop") renderShop();
 }));
@@ -763,7 +793,7 @@ function recipeCard(r, idx, src, acik){
   const etiket = r.ogun || (kind==="s"?"Tatlı":"Tuzlu");
   const miss = (r.eksik_malzemeler||[]).filter(Boolean);
   const kal = r.besin && r.besin.kalori ? `<span class="tag">≈ ${esc(Math.round(+r.besin.kalori) || r.besin.kalori)} kcal</span>` : "";
-  const ogunKod = ({"kahvaltı":"kahvalti","öğle yemeği":"ogle","akşam yemeği":"aksam","atıştırmalık":"atistirmalik","tatlı":"tatli"})[String(r.ogun||"").toLocaleLowerCase("tr")] || (kind==="s"?"tatli":"");
+  const ogunKod = ({"kahvaltı":"kahvalti","öğle yemeği":"ogle","akşam yemeği":"aksam","atıştırmalık":"atistirmalik","tatlı":"tatli","içecek":"icecek"})[String(r.ogun||"").toLocaleLowerCase("tr")] || (kind==="s"?"tatli":"");
   return `<div class="card recipe ${acik?"open":""}" data-src="${src}" data-idx="${idx}" data-ogun="${ogunKod}">
     <div class="rhead">
       <div class="remoji">${r.foto && r.foto.kucuk ? `<img class="rkucuk" src="${esc(r.foto.kucuk)}" alt="" loading="lazy">` : emo(r.emoji||"🍽️")}</div>
@@ -895,23 +925,33 @@ function fotoHTML(r){
   const kaynak = f.kaynak || "Pexels", kaynakLink = f.kaynakLink || "https://www.pexels.com";
   return `<img src="${esc(f.url)}" alt="${esc(r.ad)}" loading="lazy" style="background:${esc(f.renk || "var(--soft)")}"><figcaption>Temsili fotoğraf: <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.kredi)}</a>, <a href="${esc(kaynakLink)}" target="_blank" rel="noopener">${esc(kaynak)}</a></figcaption>`;
 }
+// Bir arama ifadesi için fotoğraf getirir; sonuç telefonda saklanır (geçici hatalar saklanmaz)
+const fotoBekleyen = {};
+async function fotoAl(arama){
+  if (fotoKapali) return null;
+  const q = String(arama || "").trim().toLocaleLowerCase("tr");
+  if (!q) return null;
+  if (fotoOnbellek[q] !== undefined) return fotoOnbellek[q];
+  if (fotoBekleyen[q]) return fotoBekleyen[q];
+  fotoBekleyen[q] = (async () => {
+    try {
+      const d = await (await fetch("/api/sef?islem=foto&q=" + encodeURIComponent(q))).json();
+      if (d && d.anahtar === false) { fotoKapali = true; return null; }
+      if (d && d.gecici) return null;
+      const f = d && d.url ? { url: d.url, kucuk: d.kucuk, kredi: d.kredi, link: d.link, kaynak: d.kaynak, kaynakLink: d.kaynakLink, renk: d.renk } : null;
+      fotoOnbellek[q] = f;
+      const anahtarlar = Object.keys(fotoOnbellek); if (anahtarlar.length > 200) delete fotoOnbellek[anahtarlar[0]];
+      try { localStorage.setItem("fotolar", JSON.stringify(fotoOnbellek)); } catch(e) {}
+      return f;
+    } catch(e) { return null; } finally { delete fotoBekleyen[q]; }
+  })();
+  return fotoBekleyen[q];
+}
 async function fotoYukle(el, list){
   if (fotoKapali) return;
   const idx = +el.dataset.idx, r = list[idx];
   if (!r || r.foto !== undefined && r.foto !== null && r.foto.url) return;
-  const q = String(r.gorsel || "").trim().toLocaleLowerCase("tr");
-  if (!q) return;
-  let f = fotoOnbellek[q];
-  if (f === undefined) {
-    try {
-      const d = await (await fetch("/api/sef?islem=foto&q=" + encodeURIComponent(q))).json();
-      if (d && d.anahtar === false) { fotoKapali = true; return; }
-      f = d && d.url ? { url: d.url, kucuk: d.kucuk, kredi: d.kredi, link: d.link, kaynak: d.kaynak, kaynakLink: d.kaynakLink, renk: d.renk } : null;
-      fotoOnbellek[q] = f;
-      const anahtarlar = Object.keys(fotoOnbellek); if (anahtarlar.length > 150) delete fotoOnbellek[anahtarlar[0]];
-      try { localStorage.setItem("fotolar", JSON.stringify(fotoOnbellek)); } catch(e) {}
-    } catch(e) { return; }
-  }
+  const f = await fotoAl(r.gorsel || r.ad);
   if (!f) return;
   r.foto = f;
   const fv = favs.find(x => x.ad === r.ad); if (fv && !fv.foto) { fv.foto = f; saveFavs(); }
@@ -1136,7 +1176,7 @@ let gecmis = [];
 try { gecmis = JSON.parse(localStorage.getItem("gecmis") || "[]"); } catch(e) {}
 let aktifGecmis = -1;
 const saveGecmis = () => { try { localStorage.setItem("gecmis", JSON.stringify(gecmis)); } catch(e) {} };
-const TUR_AD = { "sahur":"Sahur", "iftar":"İftar", "kahvaltı":"Kahvaltı", "öğle yemeği":"Öğle", "akşam yemeği":"Akşam", "atıştırmalık":"Atıştırmalık", "tatlı":"Tatlı", "fark etmez":"Karışık" };
+const TUR_AD = { "milkshake":"Milkshake", "smoothie":"Smoothie", "frozen":"Frozen", "soğuk kahve":"Soğuk kahve", "ferahlatıcı":"Ferahlatıcı", "sıcak içecek":"Sıcak içecek", "içecek":"İçecek", "sahur":"Sahur", "iftar":"İftar", "kahvaltı":"Kahvaltı", "öğle yemeği":"Öğle", "akşam yemeği":"Akşam", "atıştırmalık":"Atıştırmalık", "tatlı":"Tatlı", "fark etmez":"Karışık" };
 function gecmisGuncelle(){ if (aktifGecmis === 0 && gecmis[0]) { gecmis[0].tarifler = lastRecipes; saveGecmis(); } }
 function renderGecmis(){
   $("#histBox").hidden = !gecmis.length;
@@ -1151,7 +1191,9 @@ $("#histList").addEventListener("click", e => {
   const b = e.target.closest("[data-h]"); if (!b) return;
   const g = gecmis[+b.dataset.h];
   ingredients = [...g.malzemeler]; saveDolap(); renderChips();
-  type = g.tur; document.querySelectorAll(".type").forEach(x => x.classList.toggle("on", x.dataset.type === type));
+  const hedefMod = ICECEK_TURLERI.has(g.tur) ? "icecek" : "yemek";
+  if (hedefMod !== mod) { document.querySelector(`.tabs [data-tab="${hedefMod === "icecek" ? "drink" : "find"}"]`).click(); }
+  type = g.tur; document.querySelectorAll("#turler .type").forEach(x => x.classList.toggle("on", x.dataset.type === type));
   lastRecipes = g.tarifler; aktifGecmis = +b.dataset.h;
   sonuclariGoster();
   $("#histBox").open = false;
@@ -1399,6 +1441,11 @@ function renderMenu(){
   out.innerHTML = menu.gunler.map((d,g) => `<div class="card day"><p class="dname">${esc(d.gun || "")}</p>${ogunSatiri(d.kahvalti,g,"kahvalti")}${ogunSatiri(d.aksam,g,"aksam")}</div>`).join("") +
     ((menu.alisveris||[]).length ? `<div class="card"><label class="t">Menü için alınacaklar</label><p class="miss" style="color:var(--muted);font-weight:600">${esc(menu.alisveris.join(", "))}</p>
       <button class="cookbtn" id="menuShop" type="button" style="margin-top:14px">🛒 Alışveriş listesine ekle</button></div>` : "");
+  out.querySelectorAll(".mrow").forEach(async row => {
+    const o = menu.gunler[+row.dataset.g][row.dataset.o];
+    const f = (o.tarif && o.tarif.foto) || await fotoAl(o.gorsel || o.ad);
+    if (f && f.kucuk && row.isConnected) row.querySelector(".me").innerHTML = `<img class="mfoto" src="${esc(f.kucuk)}" alt="" loading="lazy">`;
+  });
   const ms = $("#menuShop");
   if (ms) ms.addEventListener("click", () => { const n = listeyeEkle(menu.alisveris, "Haftalık menü"); ms.textContent = n ? `✓ ${n} ürün eklendi` : "✓ Zaten listede"; ms.disabled = true; });
 }
@@ -1414,6 +1461,7 @@ $("#menuOut").addEventListener("click", async e => {
   try {
     const d = await api("/api/sef", { islem:"detay", ad: o.ad, malzemeler: ingredients, tercih: prefs });
     if (!d.tarif || !d.tarif.ad) throw new Error("Tarif hazırlanamadı, tekrar dene.");
+    if (!d.tarif.gorsel && o.gorsel) d.tarif.gorsel = o.gorsel;
     o.tarif = d.tarif; saveMenu(); goster();
   } catch(err) { kutu.innerHTML = `<div class="err">${esc(err.message)}</div>`; b.classList.remove("on"); }
 });
@@ -1643,6 +1691,7 @@ function tanitimGerekirse(){ let g = true; try { g = !localStorage.getItem("tani
 if (sofra) renderSofra();
 
 miknatislar();
+renderTurler();
 renderChips(); updateFavCount();
 
 // --- Fotoğraftan malzeme tanıma ---

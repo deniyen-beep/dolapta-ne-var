@@ -3,7 +3,7 @@
 // GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
 // GET  ?islem=foto&q=rice+pudding  → gerçek yemek fotoğrafı: Unsplash (UNSPLASH_ACCESS_KEY) ya da Pexels (PEXELS_API_KEY)
 import { sinirKontrol } from "./_limit.js";
-import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI } from "./_gemini.js";
+import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE } from "./_gemini.js";
 
 const DEGISIKLIK = {
   "kolay": "daha kolay ve daha az adımlı yap",
@@ -85,18 +85,18 @@ async function yemekFotosu(req, res) {
   const key = process.env.PEXELS_API_KEY;
   if (q && uKey) {
     const sinir = sinirKontrol(req, "foto-ara", 150, 30);
-    if (sinir) return res.status(429).json({ url: null });
+    if (sinir) return res.status(429).json({ url: null, gecici: true });
     try {
       // Bulunamazsa aramayı sadeleştir: "turkish rice pudding sutlac" → "rice pudding sutlac" → "rice pudding"
       const sade = q.replace(/\b(turkish|traditional|homemade|classic|style|authentic)\b/gi, " ").replace(/\s+/g, " ").trim();
       const denemeler = [...new Set([q, sade, sade.split(" ").slice(0, 2).join(" "), sade.split(" ").slice(-2).join(" ")])].filter(x => x.length > 2);
       let f = null;
       for (const d of denemeler.slice(0, 3)) { f = await unsplashFotosu(d, uKey); if (f) break; }
-      if (f && f.hata) { res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null }); }
+      if (f && f.hata) { res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null, gecici: true }); }
       // Aynı yemek için bir hafta tekrar sorma (Unsplash'in saatlik sınırını korur)
       res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800");
       return res.status(200).json(f || { url: null });
-    } catch (e) { console.error(e); res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null }); }
+    } catch (e) { console.error(e); res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null, gecici: true }); }
   }
   if (!q || !key) {
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=600");
@@ -174,7 +174,8 @@ ${tercihKurallari(b.tercih)}
 Yemekler birbirini tekrar etmesin, Türk mutfağı ağırlıklı ama çeşitli olsun, hafta içi pratik, hafta sonu biraz daha özel.
 Ayrıca evde olmayan ve menü için alınması gereken temel malzemelerin listesini çıkar (en fazla 20).
 SADECE şu JSON nesnesini döndür:
-{"gunler": [{"gun": "Pazartesi", "kahvalti": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım (en fazla 8 kelime)}, "aksam": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım}}], "alisveris": string listesi}
+{"gunler": [{"gun": "Pazartesi", "kahvalti": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım (en fazla 8 kelime), "gorsel": fotoğraf aramak için İngilizce kısa ifade (örn. "turkish menemen eggs")}, "aksam": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım, "gorsel": İngilizce kısa ifade}}], "alisveris": string listesi}
+Yemekler gerçek, bilinen yemekler olsun; tuhaf karışımlar uydurma.
 ${ramazan ? '"kahvalti" alanına sahur yemeğini, "aksam" alanına iftar yemeğini yaz.' : ""}
 Hepsi Türkçe olsun.`;
       const menu = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.9, maxTokens: 3000 }, { dogrula: m => !!(m && Array.isArray(m.gunler) && m.gunler.length >= 5) });
@@ -193,6 +194,7 @@ Sofra 4 parçadan oluşsun, bu sırayla: 1 çorba ya da başlangıç, 1 ana yeme
 ${malz.length ? `Evdeki malzemeler: ${malz.join(", ")}. Bunları öncelikle kullan; gerekli diğer malzemeleri "eksik_malzemeler" listesine yaz.` : ""}
 ${tercihKurallari({ ...(b.tercih || {}), kisi })}
 ${TURK_MUTFAGI}
+${KALITE}
 Ayrıca ev sahibi için kısa bir hazırlık sırası öner (en fazla 5 madde: önce ne yapılmalı).
 SADECE şu JSON nesnesini döndür:
 {"plan": string listesi, "tarifler": [4 tarif, her biri ${TARIF_SEMASI}]}
