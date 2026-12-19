@@ -1,9 +1,14 @@
 // Ortak Gemini yardımcıları (tarif, şef, malzeme servisleri kullanır)
+import { AsyncLocalStorage } from "node:async_hooks";
+// İsteğin dili: uygulama İngilizceyse ("dil": "en") yapay zekâ bütün yazıları İngilizce yazar
+const dilBaglam = new AsyncLocalStorage();
+export const dilIle = (handler) => (req, res) => dilBaglam.run((req.body && req.body.dil) === "en" || (req.query && req.query.dil) === "en" ? "en" : "tr", () => handler(req, res));
+const EN_NOTU = `LANGUAGE OVERRIDE: The user uses the app in ENGLISH. Write every human-readable text value (recipe names, descriptions, ingredient lines with quantities, steps, tips, answers, menu and shopping items, ingredient names) in natural, friendly English. This overrides any earlier instruction to write in Turkish. Keep all JSON keys exactly as specified. Keep these fixed values in Turkish exactly as listed in the schema because the app reads them: "tur" ("tatlı"/"tuzlu"), "ogun" ("Kahvaltı"|"Öğle Yemeği"|"Akşam Yemeği"|"Atıştırmalık"|"Tatlı"|"İçecek"), "zorluk" ("Kolay"|"Orta"|"Zor"). Write "mutfak" in English (e.g. "Turkish cuisine", "Italian cuisine") and "yore" in English or "". Use metric units with common kitchen measures (cups, tablespoons).`;
 export class Hata extends Error {
   constructor(status, mesaj) { super(mesaj); this.status = status; }
 }
 
-export const TARIF_SEMASI = `{"ad": string, "emoji": tek bir yemek emojisi, "gorsel": yemeğin fotoğrafını bulmak için İngilizce kısa arama ifadesi, yemeğin görünüşünü anlatsın (örn. "turkish menemen eggs tomato", "rice pudding bowl", "red lentil soup", "spaghetti bolognese"), "tur": "tatlı" ya da "tuzlu", "ogun": "Kahvaltı"|"Öğle Yemeği"|"Akşam Yemeği"|"Atıştırmalık"|"Tatlı"|"İçecek", "sure": "20 dk" gibi, "zorluk": "Kolay"|"Orta"|"Zor", "aciklama": tek cümlelik iştah açıcı tanım, "mutfak": yemeğin ait olduğu ülke mutfağı (örn. "Türk mutfağı", "İtalyan mutfağı", "Fransız mutfağı", "Japon mutfağı", "Meksika mutfağı", "Hint mutfağı", "Yunan mutfağı", "Amerikan mutfağı"), "bayrak": o ülkenin bayrak emojisi (örn. "🇹🇷", "🇮🇹"), "yore": Türk yemeğiyse bilinen yöresi (örn. "Ege", "Karadeniz", "Gaziantep", "Adana", "Konya"), bilinmiyorsa ya da Türk yemeği değilse "", "besin": {"kalori": porsiyon başı yaklaşık kcal (sayı), "protein": gram (sayı), "karbonhidrat": gram (sayı), "yag": gram (sayı)}, "malzemeler": miktarlı string listesi, "eksik_malzemeler": string listesi, "adimlar": kısa ve net adım listesi (4-7 adım)}`;
+export const TARIF_SEMASI = `{"ad": string, "emoji": tek bir yemek emojisi, "gorsel": yemeğin fotoğrafını bulmak için İngilizce kısa arama ifadesi, yemeğin görünüşünü anlatsın (örn. "turkish menemen eggs tomato", "rice pudding bowl", "red lentil soup", "spaghetti bolognese"), "tur": "tatlı" ya da "tuzlu", "ogun": "Kahvaltı"|"Öğle Yemeği"|"Akşam Yemeği"|"Atıştırmalık"|"Tatlı"|"İçecek", "sure": "20 dk" gibi, "zorluk": "Kolay"|"Orta"|"Zor", "aciklama": tek cümlelik iştah açıcı tanım, "mutfak": yemeğin ait olduğu ülke mutfağı (örn. "Türk mutfağı", "İtalyan mutfağı", "Fransız mutfağı", "Japon mutfağı", "Meksika mutfağı", "Hint mutfağı", "Yunan mutfağı", "Amerikan mutfağı"), "bayrak": o ülkenin bayrak emojisi (örn. "🇹🇷", "🇮🇹"), "yore": Türk yemeğiyse bilinen yöresi (örn. "Ege", "Karadeniz", "Gaziantep", "Adana", "Konya"), bilinmiyorsa ya da Türk yemeği değilse "", "besin": {"kalori": porsiyon başı yaklaşık kcal (sayı), "protein": gram (sayı), "karbonhidrat": gram (sayı), "yag": gram (sayı)}, "maliyet": {"toplam": tarifteki tüm malzemeler marketten alınsa yaklaşık kaç TL tutar (sayı; sadece kullanılan miktar kadar, 2026 Türkiye market fiyatlarıyla; ölçü için: 1 L süt ~55 TL, 1 yumurta ~10 TL, 1 kg beyaz peynir ~450 TL, 1 kg kaşar ~550 TL, 1 kg tereyağı ~750 TL, 1 kg kıyma ~1000 TL, 1 kg tavuk göğsü ~320 TL, 1 kg domates ~60 TL, 1 kg patates ~35 TL, 1 kg soğan ~30 TL, 1 kg un ~40 TL, 1 kg pirinç ~95 TL, 500 g makarna ~35 TL, 1 L ayçiçek yağı ~110 TL, 1 L zeytinyağı ~450 TL, 1 kg şeker ~55 TL, 1 ekmek ~17 TL), "kisiBasi": kişi başı TL (sayı)}, "malzemeler": miktarlı string listesi, "eksik_malzemeler": string listesi, "adimlar": kısa ve net adım listesi (4-7 adım)}`;
 
 const DIYETLER = {
   "vejetaryen": "vejetaryen (et, tavuk, balık yok)",
@@ -78,6 +83,7 @@ export function cors(req, res) {
 
 // Gemini'ye sorar; json=true ise ayrıştırılmış JSON döndürür, değilse düz metin
 export async function gemini({ parts, json = true, temperature = 0.9, maxTokens = 4096, timeout = 50000, model: istenenModel }) {
+  if (dilBaglam.getStore() === "en") parts = [...parts, { text: EN_NOTU }];
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Hata(500, "Sunucuda GEMINI_API_KEY ayarlanmamış.");
   const model = istenenModel || process.env.GEMINI_MODEL || "gemini-flash-lite-latest";

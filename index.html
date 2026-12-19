@@ -13,6 +13,13 @@
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="manifest" href="/manifest.json">
 <title>Dolapta Ne Var?</title>
+<meta name="description" content="Dolabındakini yaz, ne pişireceğini bul. Ücretsiz tarif önerileri, haftalık menü, alışveriş listesi ve bozulmadan önce hatırlatma.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dolapta Ne Var?">
+<meta property="og:description" content="Dolabındakini yaz, ne pişireceğini bul.">
+<meta property="og:image" content="https://dolapta-ne-var-three.vercel.app/og.png">
+<meta property="og:url" content="https://dolapta-ne-var-three.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   /* Dolapta Ne Var? — "buzdolabı kapağı" tasarımı. Notlar: .claude/skills/frontend-design/KAYNAK.md */
@@ -146,6 +153,8 @@
   .besin b small{font-size:12px;margin-left:1px;font-weight:500}
   .besin span{font-size:13px;color:var(--muted)}
   .besinnot{font-size:13px;color:var(--muted);margin-top:6px}
+  .maliyet{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--soft);font-size:15px}
+  .maliyet b{font-weight:700}
 
   .cookbtn{display:block;width:100%;margin-top:6px;border:0;border-radius:12px;padding:14px;font:600 18px var(--head);color:var(--door);background:var(--ink);cursor:pointer}
   .rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
@@ -243,7 +252,7 @@
   #cook .x{border:2px solid rgba(255,255,255,.3);background:none;color:#fff;width:42px;height:42px;border-radius:12px;font-size:16px;cursor:pointer}
   #cook .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.15);margin-top:14px;overflow:hidden}
   #cook .bar i{display:block;height:100%;background:var(--lemon);transition:width .3s}
-  #cook .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 2px}
+  #cook .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 2px;overflow-y:auto;min-height:0}
   #cook .no{font-size:16px;color:#B9CCDC}
   #cook .txt{font:500 30px/1.35 var(--head);margin-top:10px}
   #cook .timer{align-self:flex-start;margin-top:26px;border:0;background:var(--lemon);color:#3D2E00;border-radius:12px;padding:12px 18px;font:600 17px var(--body);cursor:pointer}
@@ -254,6 +263,25 @@
   #cook .next{border:0;color:#fff;background:var(--tomato)}
   #cook .prev:disabled{opacity:.3}
   #cook .wake{font-size:14px;color:#B9CCDC;margin-top:12px;text-align:center}
+  /* Pişirirken büyük sayaç; üstteki küçük sayaç sadece pişirme ekranı dışında görünür */
+  body.pisiriyor .saatler{display:none}
+  .buyuksaat:empty{display:none}
+  .buyuksaat{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+  .bsaat{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);border-radius:22px;padding:16px 18px}
+  .bsure{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .bsure b{font:700 64px/1 var(--head);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .bsure span{font-size:16px;opacity:.8}
+  .bcizgi{height:10px;border-radius:10px;background:rgba(255,255,255,.18);margin:14px 0 12px;overflow:hidden}
+  .bcizgi i{display:block;height:100%;border-radius:10px;background:#fff;transition:width 1s linear}
+  .bbtn{display:flex;gap:10px}
+  .bbtn button{flex:1;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:12px;padding:11px;font:600 16px var(--body);cursor:pointer}
+  .bsaat.doldu{background:#fff;color:#1F3320;border-color:#fff;animation:nabiz2 1s ease-in-out infinite}
+  @keyframes nabiz2{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+  .bsaat.doldu .bcizgi{background:rgba(0,0,0,.1)}.bsaat.doldu .bcizgi i{background:#C8452F}
+  .bsaat.doldu .bbtn button{border-color:#1F3320;color:#1F3320;background:none}
+  .ksaat{display:flex;align-items:center;gap:10px;border:0;border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.12);color:#fff;font-family:var(--body);cursor:pointer;text-align:left}
+  .ksaat b{font:700 18px var(--head);font-variant-numeric:tabular-nums}.ksaat span{flex:1;font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ksaat i{font-style:normal;opacity:.6}
+  .ksaat.doldu{background:#C8452F}
 
   /* Açılış: mıknatıslar kapağa yapışır */
   #intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:pointer;
@@ -298,6 +326,9 @@
   .sesrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .sesbtn{border:2px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:12px;padding:9px 12px;font:600 15px var(--body);cursor:pointer}
   .sesbtn[aria-pressed="true"]{background:#fff;color:#17324D;border-color:#fff}
+  .sesbtn.dinliyor{position:relative;padding-left:30px}
+  .sesbtn.dinliyor::before{content:"";position:absolute;left:12px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#D94A36;animation:dinle 1.2s ease-out infinite}
+  @keyframes dinle{0%{box-shadow:0 0 0 0 rgba(217,74,54,.6)}100%{box-shadow:0 0 0 10px rgba(217,74,54,0)}}
 
   /* --- Alttan açılan pencereler: rozetler, tanıtım --- */
   .sheet{position:fixed;inset:0;z-index:95;background:rgba(10,20,30,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -463,6 +494,128 @@
   .ditem .dskt{position:absolute;top:-2px;right:4px;font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px;background:var(--tomato);color:#fff}
   .ditem .dskt.yakin{background:#F0A23A}
   .dbos{font-size:14px;color:var(--muted);padding:16px 6px;text-align:center}
+  /* --- Gerçekçi buzdolabı --- */
+  .dolap{margin-top:14px;background:none;border:0;padding:0 0 8px;border-radius:0}
+  [data-theme="dark"] .dolap{background:none}
+  .dolap::after{display:none}
+  .bdk{--celik1:#C9CED2;--celik2:#F3F5F6;--celik3:#DADFE2;position:relative;display:block;width:min(100%,300px);margin:0 auto;height:400px;border:0;padding:0;cursor:pointer;border-radius:26px;
+    background:linear-gradient(90deg,var(--celik1),var(--celik2) 28%,var(--celik3) 62%,#C2C8CC);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 18px 30px -18px rgba(0,0,0,.45);font-family:var(--body);color:#1E2A22;text-align:left;overflow:hidden}
+  .bdk::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.0) 0 2px,rgba(255,255,255,.18) 2px 3px,rgba(0,0,0,.025) 3px 5px);pointer-events:none}
+  [data-theme="dark"] .bdk{--celik1:#3A4147;--celik2:#5B646B;--celik3:#454D54;color:#EEF2EC}
+  .bdk-ust,.bdk-alt{position:absolute;left:0;right:0;display:block}
+  .bdk-ust{top:0;height:31%;border-bottom:3px solid rgba(0,0,0,.18);box-shadow:0 1px 0 rgba(255,255,255,.5)}
+  .bdk-alt{top:31%;bottom:0}
+  .bdk-kol{position:absolute;left:18px;width:10px;border-radius:6px;background:linear-gradient(90deg,#9AA1A6,#F7F8F9 45%,#B4BABE);box-shadow:2px 3px 6px rgba(0,0,0,.25)}
+  .bdk-ust .bdk-kol{bottom:16px;height:62px}
+  .bdk-alt .bdk-kol{top:16px;height:120px}
+  .bdk-ekran{position:absolute;right:18px;top:22px;display:flex;gap:10px;align-items:baseline;padding:8px 12px;border-radius:10px;background:linear-gradient(#141A1E,#232B31);box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.4)}
+  .bdk-ekran b{font:600 22px var(--head);color:#7FE3FF;text-shadow:0 0 8px rgba(127,227,255,.7)}
+  .bdk-ekran i{font-style:normal;font-size:13px;color:#7FE3FF;opacity:.7}
+  .bdk-not{position:absolute;right:26px;top:30px;width:132px;padding:14px 12px 16px;background:#FFF3A8;color:#3A3000;transform:rotate(3deg);box-shadow:0 8px 14px -8px rgba(0,0,0,.4);border-radius:2px 2px 14px 2px;font-family:var(--head)}
+  .bdk-not::before{content:"";position:absolute;left:50%;top:-8px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FF8A73,#C8452F);box-shadow:0 2px 3px rgba(0,0,0,.3)}
+  .bdk-not b{display:block;font-size:20px;font-weight:600}
+  .bdk-not em{display:block;font-style:normal;font-size:14px;margin-top:4px;line-height:1.25}
+  .bdk-mg{position:absolute;display:grid;place-items:center;width:34px;height:40px;border-radius:8px;font:700 24px var(--head);color:#fff;box-shadow:0 4px 6px -2px rgba(0,0,0,.35),inset 0 -3px 0 rgba(0,0,0,.15)}
+  .bdk-mg.m1{left:46px;top:150px;background:#3F6B2E;transform:rotate(-8deg)}
+  .bdk-mg.m2{left:86px;top:158px;background:#E2A23B;transform:rotate(5deg)}
+  .bdk-mg.m3{left:66px;top:198px;background:#C8452F;transform:rotate(-3deg)}
+  .bdk-ipucu{position:absolute;left:0;right:0;bottom:18px;text-align:center;font:600 14px var(--body);opacity:.75}
+  .bdk-ipucu::before{content:"👆 ";display:inline-block;animation:ipucu 1.6s ease-in-out infinite}
+  @keyframes ipucu{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .bdk:active{filter:brightness(.97)}
+  .bdk-golge{display:block;width:min(86%,260px);height:16px;margin:-6px auto 0;border-radius:50%;background:radial-gradient(rgba(0,0,0,.28),transparent 70%)}
+
+  #buzdolabi{position:fixed;inset:0;z-index:96;overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
+    background:radial-gradient(120% 70% at 50% 0%,#F7F3EC,#E5DED2 70%);color:#1E2A22}
+  [data-theme="dark"] #buzdolabi{background:radial-gradient(120% 70% at 50% 0%,#2A2F2B,#151917 70%);color:#EEF2EC}
+  #buzdolabi[hidden]{display:none}
+  .bd-ust{display:flex;align-items:center;justify-content:space-between;max-width:460px;margin:0 auto 12px}
+  .bd-ust b{font:600 24px var(--head)}
+  .bd-ust small{margin-left:10px;font-size:15px;opacity:.7}
+  .bd-x{width:44px;height:44px;border-radius:14px;border:2px solid currentColor;background:none;color:inherit;font-size:18px;cursor:pointer;opacity:.8}
+  .bd-sahne{max-width:460px;margin:0 auto;perspective:1400px}
+  .bd-dolap{position:relative;display:grid;grid-template-columns:1fr 31%;gap:0;border-radius:22px;padding:10px 0 10px 10px;
+    background:linear-gradient(90deg,#BFC5C9,#E9ECEE 30%,#D5DADD);box-shadow:0 24px 40px -24px rgba(0,0,0,.6)}
+  [data-theme="dark"] .bd-dolap{background:linear-gradient(90deg,#3A4147,#59626A 30%,#454D54)}
+  .bd-kasa{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .bd-dondurucu,.bd-ic,.bd-kiler{isolation:isolate}
+  .bd-dondurucu,.bd-ic{position:relative;border-radius:14px;padding:10px 8px 8px;
+    box-shadow:inset 12px 0 16px -12px rgba(0,0,0,.25),inset -12px 0 16px -12px rgba(0,0,0,.25),inset 0 -10px 16px -12px rgba(0,0,0,.2)}
+  .bd-dondurucu{background:linear-gradient(180deg,#F3FAFE,#DCEBF3);min-height:104px;padding-top:24px}
+  .bd-kirag{position:absolute;inset:0;border-radius:14px;pointer-events:none;
+    background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 78% 12%,rgba(255,255,255,.85) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 88%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 90% 70%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px),linear-gradient(180deg,rgba(255,255,255,.55),transparent 22%,transparent 80%,rgba(255,255,255,.5));
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
+  .bd-ic{background:linear-gradient(180deg,#FFFFFF 0%,#F2F5F6 45%,#E6EBED 100%);padding-top:18px}
+  .bd-led{position:absolute;left:14%;right:14%;top:4px;height:6px;border-radius:6px;background:#fff;box-shadow:0 0 12px 4px rgba(255,255,255,.95),0 0 40px 18px rgba(214,240,255,.55)}
+  .bd-etiket{position:absolute;left:10px;top:6px;font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#5A7383;opacity:.85}
+  .bd-raf{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-around;gap:6px 2px;min-height:88px;padding:0 2px}
+  .bd-cam{position:relative;height:9px;margin:0 -8px 10px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(196,226,226,.7) 60%,rgba(140,185,182,.8));
+    box-shadow:0 1px 0 rgba(120,160,158,.6),0 7px 10px -4px rgba(0,0,0,.18)}
+  .bd-oge{position:relative;top:0;width:31%;min-width:0;border:0;background:none;padding:2px 0 4px;cursor:pointer;color:#1E2A22;font-family:var(--body);transition:top .12s ease}
+  .bd-oge:active{top:-3px}
+  .bd-oge.kucuk{width:31%}
+  .bd-res{position:relative;display:grid;place-items:center;width:64px;height:64px;margin:0 auto}
+  .bd-oge.kucuk .bd-res{width:54px;height:54px}
+  .bd-res .emo{width:80%;height:80%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18))}
+  .bd-res::after{content:"";position:absolute;left:14%;right:14%;bottom:-3px;height:8px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.22),transparent 70%);z-index:-1}
+  .bd-foto{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.07) contrast(1.08) saturate(1.08);
+    -webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);animation:belir .4s ease both}
+  .buzraf .bd-foto{filter:brightness(1.07) contrast(1.02) saturate(.75)}
+  .bd-harf{display:grid;place-items:center;width:44px;height:52px;border-radius:9px;font:700 26px var(--head);color:#fff;background:#5E8C3A;box-shadow:0 4px 6px -2px rgba(0,0,0,.3)}
+  .bd-ad{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;margin:5px auto 0;padding:2px 6px;width:max-content;border-radius:6px;background:rgba(255,255,255,.92);box-shadow:0 1px 2px rgba(0,0,0,.12);
+    font-size:12px;font-weight:700;line-height:1.2;overflow:hidden;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+  .bd-skt{position:absolute;right:4px;top:-2px;z-index:2;padding:2px 6px;border-radius:7px;background:#C8452F;color:#fff;font-size:11px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+  .bd-skt.sari{background:#E2A23B;color:#2A1D00}
+  .bd-sebzelik{position:relative;margin:0 -2px;padding-top:6px}
+  .bd-cekmece{position:absolute;left:0;right:0;bottom:0;height:58%;border-radius:4px 4px 12px 12px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(226,238,236,.78));-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+    border-top:2px solid rgba(255,255,255,.95);box-shadow:inset 0 -6px 10px -6px rgba(0,0,0,.12),0 -1px 0 rgba(140,185,182,.6)}
+  .bd-cekmece i{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#6E8A88}
+  .bd-cekmece::after{content:"";position:absolute;left:38%;right:38%;bottom:24px;height:5px;border-radius:5px;background:rgba(110,138,136,.35)}
+  .sebzeraf{min-height:96px;padding-bottom:30px}
+  .sebzeraf .bd-ad{position:relative;z-index:1}
+  .bd-kapi{position:relative;margin:0 0 0 8px;border-radius:12px 18px 18px 12px;padding:14px 4px 10px;display:flex;flex-direction:column;justify-content:space-around;gap:8px;
+    background:linear-gradient(90deg,#E9EEF0,#FAFBFB 50%,#E3E8EA);box-shadow:inset 0 0 0 5px #D7DDE0,inset 6px 0 12px -6px rgba(0,0,0,.25);
+    transform-origin:left center;transform:rotateY(-14deg)}
+  .bd-kraf{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;min-height:84px;padding-bottom:4px}
+  .bd-kraf .bd-oge.kucuk{width:48%}.bd-kraf .bd-res{width:42px;height:42px}.bd-kraf .bd-ad{font-size:10px;padding:1px 3px;overflow-wrap:normal;word-break:keep-all;max-width:116%;margin-left:-8%;margin-right:-8%;position:relative}
+  .bd-kutu{position:absolute;left:-2px;right:-2px;bottom:0;height:40%;border-radius:3px 3px 8px 8px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(214,232,236,.7));border-top:2px solid rgba(255,255,255,.95);box-shadow:0 4px 6px -4px rgba(0,0,0,.25)}
+  .bd-kraf .bd-ad{position:relative;z-index:1}
+  .bd-on{position:absolute;top:0;bottom:0;right:0;width:100%;border-radius:22px;pointer-events:none;z-index:5;
+    background:linear-gradient(90deg,#C9CED2,#F3F5F6 28%,#DADFE2 62%,#C2C8CC);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+    transform-origin:right center;transform:rotateY(0deg);transition:transform .9s cubic-bezier(.3,.7,.2,1),opacity .35s ease .6s}
+  [data-theme="dark"] .bd-on{background:linear-gradient(90deg,#3A4147,#5B646B 28%,#454D54 62%,#3A4147)}
+  .bd-on .bdk-kol{top:46%;height:120px}
+  #buzdolabi.acik .bd-on{transform:rotateY(-96deg);opacity:0}
+  .bd-kapi,.bd-kasa{transition:filter .6s ease .2s}
+  #buzdolabi:not(.acik) .bd-kasa{filter:brightness(.6)}
+  .bd-bos{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:15px;color:#5A7383;font-weight:600;z-index:1}
+  .bd-kiler{position:relative;margin:22px auto 0;padding:24px 10px 0;border-radius:16px 16px 6px 6px;background:linear-gradient(180deg,#F6EFE2,#EADFCB);box-shadow:inset 0 8px 16px -10px rgba(0,0,0,.2)}
+  [data-theme="dark"] .bd-kiler{background:linear-gradient(180deg,#F1E9DA,#E2D5BF)}
+  .bd-kiler .bd-etiket{color:#7A6447}
+  .kilerraf{min-height:80px}
+  .bd-tahta{height:14px;margin:0 -10px;border-radius:3px;background:linear-gradient(180deg,#C79A63,#A57744 60%,#8A5F33);box-shadow:0 8px 12px -6px rgba(0,0,0,.4)}
+  .bd-kredi{max-width:460px;margin:14px auto 0;font-size:12px;opacity:.7;text-align:center}
+  .bd-kredi a{color:inherit}
+  .bd-detay{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:0 12px calc(12px + env(safe-area-inset-bottom));animation:yukari .25s ease both}
+  @keyframes yukari{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+  .bd-dkart{position:relative;max-width:460px;margin:0 auto;display:grid;grid-template-columns:96px 1fr;gap:12px;padding:16px;border-radius:22px;background:#fff;color:#1E2A22;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+  [data-theme="dark"] .bd-dkart{background:#1A281D;color:#EEF2EC}
+  .bd-dres{width:96px;height:96px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden}
+  .bd-dres .bd-foto,.bd-dres .emo{width:90%;height:90%}
+  .bd-dbilgi{display:flex;flex-direction:column;gap:4px;padding-right:36px}
+  .bd-dbilgi b{font:600 22px var(--head)}
+  .bd-dbilgi span{font-size:15px;opacity:.8}
+  .bd-dx{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:12px;border:0;background:rgba(0,0,0,.06);color:inherit;font-size:15px;cursor:pointer}
+  [data-theme="dark"] .bd-dx{background:rgba(255,255,255,.1)}
+  .bd-dbtn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+  .bd-dbtn button{flex:1 1 40%;border:2px solid #D9E0D0;background:none;color:inherit;border-radius:12px;padding:12px 10px;font:600 15px var(--body);cursor:pointer}
+  .bd-dbtn .bd-ana{flex-basis:100%;border:0;background:#3F6B2E;color:#fff;font-family:var(--head);font-size:17px}
+  .bd-dbtn .bd-sil{color:#B23A26;border-color:#F0C9C1}
+  [data-theme="dark"] .bd-dbtn button{border-color:#2D4232}
+  [data-theme="dark"] .bd-dbtn .bd-ana{background:#8DB85A;color:#10180F}
+  @media (prefers-reduced-motion:reduce){.bd-on{transition:none}.bdk-ipucu::before{animation:none}}
   /* Kış: harflerde kar */
   .kis .mg{position:relative}
   .kis .mg::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;height:9px;border-radius:9px 9px 6px 6px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
@@ -561,6 +714,59 @@
   .imutfak b{text-align:right}
   .ikurtar{font-size:15px}
   .ibos{background:var(--soft);border-radius:14px;padding:14px;color:var(--muted);font-size:15px}
+  .addrow{gap:8px}
+  .addrow .cam{flex-direction:column;gap:5px;padding:11px 4px 10px;font-size:14px;line-height:1.15}
+  .addrow .cam svg{width:24px;height:24px}
+  .bilsatir{display:block;margin:12px auto 0;border:0;background:none;color:var(--ink);font:600 15px var(--body);cursor:pointer;padding:8px}
+  .bilsatir u{color:var(--primary);text-underline-offset:3px}
+  .bilisaret{display:block;width:100%;margin-top:8px;border:0;background:none;color:inherit;font:600 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
+  .bilpanel{margin-top:14px;padding:16px;border-radius:16px;background:var(--soft);border:1.5px solid var(--line)}
+  .bilpanel[hidden]{display:none}
+  .bilbaslik{font:600 18px var(--head)}
+  .bilacik{font-size:15px;color:var(--muted);margin:6px 0 10px}
+  .bilbtn{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .bilbtn .go{flex:1;margin:0;padding:12px;font-size:17px}
+  .bilnot{font-size:14px;margin-top:10px}.bilnot:empty{display:none}.bilnot.err{color:var(--tomato)}
+  .dilbtn{width:auto;padding:0 10px;font:700 14px var(--body);letter-spacing:.04em}
+  /* --- Netlik: daha belirgin, sade ve tutarlı görünüm --- */
+  :root{
+    --door:#E7EDE0; --card:#FFFFFF; --ink:#1B2A17; --muted:#4F6048; --line:#CFD9C3; --soft:#F1F5EB; --field:#FFFFFF;
+    --golge:0 1px 2px rgba(27,42,23,.06),0 8px 22px -14px rgba(27,42,23,.28);
+  }
+  [data-theme="dark"]{
+    --door:#0E1510; --card:#19261B; --soft:#213024; --field:#213024; --line:#33483A; --ink:#EEF4EA; --muted:#AEC0A6;
+    --golge:0 1px 0 rgba(255,255,255,.03),0 10px 24px -16px rgba(0,0,0,.8);
+  }
+  .card{border-color:transparent;box-shadow:var(--golge);border-radius:20px}
+  [data-theme="dark"] .card{border-color:var(--line);box-shadow:none}
+  label.t{font-size:22px;letter-spacing:-.01em}
+  .hint,.camnote{color:var(--muted)}
+  .tabs{background:var(--card);border-color:transparent;box-shadow:var(--golge)}
+  [data-theme="dark"] .tabs{border-color:var(--line);box-shadow:none}
+  .tabs button{color:var(--muted)}
+  .tabs button.on{background:var(--primary);color:var(--primary-ink)}
+  /* Malzeme çipleri: tek renk, net kenar, kolay basılan silme düğmesi */
+  :root .chips .chip.chip{background:var(--card);color:var(--ink);border:1.5px solid #BFCDB0;box-shadow:0 1px 0 rgba(27,42,23,.05);padding:5px 5px 5px 12px;border-radius:12px}
+  :root[data-theme="dark"] .chips .chip.chip{background:#223225;color:var(--ink);border-color:#3D5741;box-shadow:none}
+  :root .chips .chip.chip > button[data-i]{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--muted);font-size:12px}
+  :root[data-theme="dark"] .chips .chip.chip > button[data-i]{background:rgba(255,255,255,.08)}
+  .chip .mik{background:var(--soft);color:var(--muted)}
+  /* İkincil düğmeler: kesik çizgi yerine dolu, sakin zemin */
+  .cam{border:1.5px solid var(--line);background:var(--soft);color:var(--ink)}
+  .cam svg{color:var(--primary)}
+  .quick button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;padding:6px 11px;border-radius:10px}
+  [data-theme="dark"] .quick button{background:var(--soft)}
+  .mic{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .add{background:var(--primary);color:var(--primary-ink)}
+  .add.mic{background:var(--soft);color:var(--ink)}
+  .add.mic.live{background:var(--primary);color:var(--primary-ink)}
+  input[type=text]{border-width:1.5px;border-color:#C3CFB6}
+  [data-theme="dark"] input[type=text]{border-color:var(--line)}
+  input[type=text]:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+  /* Liste / Buzdolabı seçimi: tam genişlik, belirgin */
+  .gorunum{display:flex;width:100%;margin-top:16px;padding:4px;border-radius:14px;background:var(--soft);border:1.5px solid var(--line)}
+  .gorunum button{flex:1;padding:10px 8px;border-radius:10px;font:600 15px var(--body);color:var(--muted)}
+  .gorunum button.on{background:var(--primary);color:var(--primary-ink);box-shadow:0 2px 6px -2px rgba(0,0,0,.3)}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -576,6 +782,7 @@
   <header>
     <div class="araclar">
       <button class="themebtn rozetbtn" id="rozetBtn" type="button" aria-label="Rozetlerim"><span data-emo="⭐">⭐</span><span>Mutfağım</span></button>
+      <button class="themebtn dilbtn" id="dilBtn" type="button" aria-label="Dil / Language" data-cevirme></button>
       <button class="themebtn" id="themeBtn" type="button" aria-label="Gece modu">☾</button>
     </div>
     <img class="logo2" src="/logo.png" alt="" width="72" height="71">
@@ -625,23 +832,35 @@
       <div class="addrow">
         <button class="cam" id="cam" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>
-          <span>Fotoğraftan ekle</span>
+          <span>Fotoğraf çek</span>
+        </button>
+        <button class="cam" id="fis" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>
+          <span>Fiş tara</span>
         </button>
         <button class="cam" id="barkod" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2"/><path d="M7.5 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8"/></svg>
-          <span>Barkod okut</span>
+          <span>Barkod</span>
         </button>
       </div>
       <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
       <input type="file" id="barkodFile" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fisFile" accept="image/*" capture="environment" hidden>
       <p class="camnote" id="camNote"></p>
       <div class="acil" id="acilKutu" hidden></div>
       <div class="gorunum" id="gorunum" role="group" aria-label="Görünüm">
-        <button type="button" class="on" data-g="liste">Liste</button>
-        <button type="button" data-g="dolap">Dolap</button>
+        <button type="button" class="on" data-g="liste">📋 Liste</button>
+        <button type="button" data-g="dolap">🧊 Buzdolabım</button>
       </div>
       <div class="chips" id="chips"></div>
       <div class="dolap" id="dolapGorunum" hidden></div>
+      <div class="bilpanel" id="bilPanel" hidden>
+        <p class="bilbaslik">🔔 Bozulmadan önce haber vereyim</p>
+        <p class="bilacik">Son kullanma tarihi bugün ya da yarın olan ürünler için günde bir kez bildirim gelir. Hangi saatte?</p>
+        <div class="opts" id="bilSaatler"></div>
+        <div class="bilbtn"><button type="button" class="go" id="bilAc">Bildirimi aç</button><button type="button" class="linkbtn" id="bilKapat">Kapat</button></div>
+        <p class="bilnot" id="bilNot"></p>
+      </div>
       <div class="sktpanel" id="sktPanel" hidden>
         <p class="sktsoru" id="mikSoru"></p>
         <div class="mikrow">
@@ -794,13 +1013,14 @@
   <div class="top"><b id="cookAd"></b><button class="x" id="cookX" aria-label="Kapat">✕</button></div>
   <div class="sesrow">
     <button type="button" class="sesbtn" id="cookSes" aria-pressed="false">🔊 Sesli oku</button>
-    <button type="button" class="sesbtn" id="cookDinle" aria-pressed="false" hidden>🎤 Sesle ilerlet</button>
+    <button type="button" class="sesbtn" id="cookDinle" aria-pressed="false" hidden>🙌 Eller serbest</button>
   </div>
   <div class="bar"><i id="cookBar"></i></div>
   <div class="mid">
     <p class="no" id="cookNo"></p>
     <p class="txt" id="cookTxt"></p>
     <button class="timer" id="cookTimer" hidden></button>
+    <div class="buyuksaat" id="cookSaat" aria-live="polite"></div>
   </div>
   <div class="nav"><button class="prev" id="cookPrev">Önceki</button><button class="next" id="cookNext">Sonraki adım</button></div>
   <p class="wake" id="cookWake"></p>
@@ -817,6 +1037,15 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="saatler" id="saatler" aria-live="polite"></div>
+<div id="buzdolabi" hidden role="dialog" aria-label="Buzdolabım">
+  <div class="bd-ust">
+    <div><b>Buzdolabım</b><small id="bdSay"></small></div>
+    <button type="button" class="bd-x" id="bdX" aria-label="Kapat">✕</button>
+  </div>
+  <div class="bd-sahne" id="bdSahne"></div>
+  <div class="bd-detay" id="bdDetay" hidden></div>
+  <p class="bd-kredi" id="bdKredi"></p>
+</div>
 <div id="yazdir" aria-hidden="true"></div>
 
 <button type="button" class="fab" id="asistanBtn" aria-label="Mutfak asistanı">
@@ -878,9 +1107,172 @@
 
 <script>
 const $ = s => document.querySelector(s);
+// --- Dil: Türkçe / English ---
+// Arayüz yazıları sözlükle çevrilir (ekrana gelen her yeni yazı otomatik); tarifleri yapay zekâ doğrudan İngilizce yazar.
+var dil = (() => { try { const d = localStorage.getItem("dil"); if (d === "tr" || d === "en") return d; } catch(e) {} return /^tr\b/i.test(navigator.language || "tr") ? "tr" : "en"; })();
+const YEREL = dil === "en" ? "en-GB" : "tr-TR";
+const EN = {
+  // Başlık, sekmeler, genel
+  "Mutfağım":"My kitchen","Elindeki malzemeleri yaz, ne pişireceğini bul.":"Type what you have, find out what to cook.","📲 Uygulamayı telefonuna yükle":"📲 Install the app on your phone",
+  "Yemek":"Food","İçecek":"Drinks","Menü":"Menu","Defterim":"My book","Alışveriş":"Shopping","✕":"✕","Kapat":"Close","Kaydet":"Save","Sil":"Delete","Gönder":"Send","Paylaş":"Share","Temizle":"Clear","Vazgeç":"Cancel","Aç":"Open","Atla":"Skip","İleri":"Next","Başlayalım":"Let's start","Şimdi değil":"Not now","Yeniden":"Again","Küçült":"Minimize","Açılıyor…":"Opening…","Hazırlanıyor…":"Preparing…","Okunuyor…":"Reading…",
+  "Gizlilik politikası":"Privacy policy","Emojiler: Microsoft Fluent Emoji (MIT lisansı)":"Emoji: Microsoft Fluent Emoji (MIT license)",
+  "Sana bir tarif gönderildi":"Someone sent you a recipe","Defterime kaydet":"Save to my book","Paylaşılan tarif açılamadı.":"Couldn't open the shared recipe.",
+  // Ne yesem, günün tarifi
+  "Bugün ne yesem?":"What should I eat today?","Öner":"Suggest","Bugünün tarifi":"Recipe of the day","Tarifi aç":"Open recipe",
+  "Akşam: dolabına göre bir akşam yemeği önerelim.":"Evening: let's suggest a dinner from your fridge.","Sabah: dolabına göre bir kahvaltı önerelim.":"Morning: let's suggest a breakfast from your fridge.","Öğle: dolabına göre bir öğle yemeği önerelim.":"Noon: let's suggest a lunch from your fridge.","Gece: dolabına göre hafif bir atıştırmalık önerelim.":"Night: let's suggest a light snack from your fridge.",
+  // Malzeme kartı
+  "Elinde hangi malzemeler var?":"What ingredients do you have?","Hangi malzemelerle içecek yapalım?":"Which ingredients should we use for a drink?","Fotoğraf çek":"Take photo","Fiş tara":"Scan receipt","Barkod":"Barcode",
+  "Yakında bozulacak:":"Going off soon:","Bunlarla tarif bul":"Find recipes with these","🔔 Bozulmadan önce bana haber ver":"🔔 Remind me before they go off","📋 Liste":"📋 List","🧊 Buzdolabım":"🧊 My fridge","Tümünü temizle":"Clear all",
+  "Virgülle birden fazla yazabilirsin. Bir malzemeye dokunursan miktarını ve son kullanma tarihini ekleyebilirsin.":"Separate several with commas. Tap an ingredient to add its amount and expiry date.",
+  "Miktar":"Amount","adet":"pcs","gram":"g","kg":"kg","ml":"ml","litre":"liter","paket":"pack","su bardağı":"cup","yemek kaşığı":"tbsp","Bugün":"Today","Yarın":"Tomorrow","3 gün":"3 days","1 hafta":"1 week","Tarih seç":"Pick a date","Tarihi kaldır":"Remove date","Ne zaman bozulur?":"When does it go off?",
+  "Fotoğraf inceleniyor…":"Looking at the photo…","Birkaç saniye sürebilir, sayfadan çıkma.":"This can take a few seconds, don't leave the page.","Fotoğrafta malzeme göremedim. Daha yakından ve aydınlık çekmeyi dene.":"I couldn't see any ingredients. Try a closer, brighter photo.",
+  "Fiş okunuyor, 10-20 saniye sürebilir. Sayfadan çıkma.":"Reading the receipt, this can take 10-20 seconds. Don't leave the page.","Fişte yiyecek bulamadım. Fişi düz bir yere koyup yakından, aydınlıkta çekmeyi dene.":"I couldn't find any food on the receipt. Lay it flat and take a close, bright photo.",
+  "Barkod okunuyor":"Reading barcode","Ürün aranıyor. Birkaç saniye sürer.":"Looking up the product. This takes a few seconds.","Barkod okunamadı. Barkodu yakından, düz ve aydınlık çek ya da malzemeyi yazarak ekle.":"Couldn't read the barcode. Take a close, straight, bright photo or type the ingredient.",
+  "Bir şey duyamadım.":"I didn't hear anything.","Bu tarayıcıda sesle ekleme çalışmıyor.":"Voice input doesn't work in this browser.","Mikrofon başlatılamadı.":"Couldn't start the microphone.","Duyamadım, tekrar dene.":"I couldn't hear you, try again.",
+  "Dinliyorum… malzemeleri söyle (ör. yumurta, domates ve peynir). Bitince 🎤'e tekrar bas.":"Listening… say your ingredients (e.g. eggs, tomatoes and cheese). Tap 🎤 again when done.",
+  // Türler
+  "Canın ne çekiyor?":"What are you in the mood for?","Ne içmek istersin?":"What would you like to drink?","Kahvaltı":"Breakfast","Öğle":"Lunch","Akşam":"Dinner","Atıştırmalık":"Snack","Tatlı":"Dessert","Fark Etmez":"Anything","Sahur":"Suhoor","İftar":"Iftar","Öğle Yemeği":"Lunch","Akşam Yemeği":"Dinner",
+  "Milkshake":"Milkshake","Smoothie":"Smoothie","Frozen":"Frozen","Soğuk kahve":"Iced coffee","Ferahlatıcı":"Refreshing","Sıcak içecek":"Hot drink",
+  // Tercihler
+  "Tercihlerim":"My preferences","Kaç kişilik?":"How many people?","Beslenme":"Diet","Vejetaryen":"Vegetarian","Vegan":"Vegan","Glütensiz":"Gluten-free","Şekersiz":"Sugar-free","Laktozsuz":"Lactose-free","Çocuk dostu":"Kid-friendly",
+  "En fazla ne kadar sürsün?":"How long at most?","Fark etmez":"Any","15 dk":"15 min","30 dk":"30 min","1 saat":"1 hour","Mutfak aletlerim":"My kitchen tools","Seçtiklerin dışında alet gerektiren tarif gelmez. Hiçbirini seçmezsen hepsi olabilir.":"You'll only get recipes that use the tools you pick. Pick none and anything goes.",
+  "Ocak":"Stove","Fırın":"Oven","Airfryer":"Air fryer","Mikrodalga":"Microwave","Tost makinesi":"Toaster","Blender":"Blender","Düdüklü tencere":"Pressure cooker","Su ısıtıcı":"Kettle","Diğer":"Other","Ekonomik tarifler":"Budget recipes","Çocuklarla mutfak":"Cooking with kids","Ramazan modu":"Ramadan mode","Ekonomik":"Budget","Ramazan":"Ramadan",
+  "Tarif bul":"Find recipes","İçecek bul":"Find drinks","Tarifler hazırlanıyor":"Preparing recipes","10-30 saniye sürer. Bu sırada uygulamadan çıkma.":"Takes 10-30 seconds. Don't leave the app meanwhile.","↻ Başka tarifler öner":"↻ Suggest other recipes",
+  // Tarif kartı
+  "Kolay":"Easy","Orta":"Medium","Zor":"Hard","Kalori":"Calories","Protein":"Protein","Karb.":"Carbs","Yağ":"Fat","Porsiyon başı, yaklaşık değerlerdir.":"Per serving, approximate values.","Malzemeler":"Ingredients","🛒 Listeye ekle":"🛒 Add to list","Yapılışı":"Method","Pişirmeye başla":"Start cooking",
+  "Bu tarifi nasıl buldun?":"How did you like this recipe?","👍 Beğendim":"👍 Liked it","👎 Beğenmedim":"👎 Didn't like it","Tarifi uyarla":"Adapt the recipe","Daha kolay":"Easier","Daha sağlıklı":"Healthier","Fırınsız":"No oven","Daha hızlı":"Faster",
+  "Şefe sor":"Ask the chef","Bu tarifle ilgili ne merak ediyorsan sor: malzeme yerine ne koyarım, fırın yerine tava olur mu…":"Ask anything about this recipe: what can I swap, can I use a pan instead of the oven…","Şef yazıyor…":"Chef is typing…","Şef tarifi uyarlıyor…":"The chef is adapting the recipe…","✓ Tarif uyarlandı.":"✓ Recipe adapted.",
+  "Tarifi yazdır":"Print recipe","Görseli paylaş":"Share image","Metni paylaş":"Share text","Senin fotoğrafın":"Your photo","Temsili fotoğraf:":"Illustrative photo:","Türk mutfağı":"Turkish cuisine",
+  // Pişirme modu
+  "🔈 Sesli oku":"🔈 Read aloud","🔊 Sesli okuma açık":"🔊 Reading aloud","🙌 Eller serbest":"🙌 Hands-free","🎤 Dinliyorum… (kapat)":"🎤 Listening… (stop)","Önceki":"Previous","Sonraki adım":"Next step","Bitirdim":"I'm done","Ekran açık kalacak ☀︎":"Screen will stay on ☀︎",
+  "kalan süre":"time left","Süre doldu!":"Time's up!","Sonraki adıma geçebilirsin":"You can move to the next step","Tamam":"OK","İptal":"Cancel","+1 dk":"+1 min","Süre doldu":"Time's up","Doldu":"Done",
+  "Telefona dokunmadan söyle: “sonraki”, “önceki”, “tekrar”, “malzemeler”, “zamanlayıcı”, “kaç dakika kaldı”, “bir dakika ekle”.":"Say it without touching: “next”, “back”, “repeat”, “ingredients”, “timer”, “how long left”, “add a minute”.",
+  "✓ Sonraki adım":"✓ Next step","✓ Önceki adım":"✓ Previous step","Mikrofon izni yok. Ayarlardan izin verince tekrar dene.":"No microphone permission. Allow it in Settings and try again.",
+  // Buzdolabı
+  "Buzdolabım":"My fridge","Kapağı açmak için dokun":"Tap to open the door","Hepsi taze 👌":"All fresh 👌","Dolabın boş":"Your fridge is empty","Yukarıdan malzeme ekle":"Add ingredients above","Dondurucu · −18°":"Freezer · −18°","Sebzelik":"Crisper","Kiler":"Pantry",
+  "Dolabın boş.":"Your fridge is empty.","Malzeme ekleyince raflara yerleşir.":"Add ingredients and they'll appear on the shelves.","Bununla tarif bul":"Find recipes with this","Tarih ve miktar":"Date and amount","Bitti, çıkar":"Used up, remove","Son kullanma tarihi girilmedi":"No expiry date yet","Son kullanma tarihi geçti":"Past its expiry date","Bugün tüketilmeli":"Use it today",
+  // Bildirim
+  "🔔 Bozulmadan önce haber vereyim":"🔔 I'll remind you before things go off","Son kullanma tarihi bugün ya da yarın olan ürünler için günde bir kez bildirim gelir. Hangi saatte?":"You'll get one notification a day for items that expire today or tomorrow. At what time?",
+  "Bildirimi aç":"Turn on","Bildirimi kapat":"Turn off","Bildirim kapatıldı.":"Notifications turned off.","Bu tarayıcı bildirimleri desteklemiyor.":"This browser doesn't support notifications.","Bildirim şu an açılamadı, biraz sonra tekrar dene.":"Couldn't turn on notifications right now, try again later.",
+  "Bildirim izni verilmedi. Telefonun Ayarlar ▸ Bildirimler bölümünden Dolapta Ne Var?'a izin verip tekrar dene.":"Notification permission wasn't given. Allow Dolapta Ne Var? in your phone's Settings ▸ Notifications and try again.",
+  "iPhone'da bildirim için önce uygulamayı ana ekrana eklemelisin: Safari'de Paylaş ▸ Ana Ekrana Ekle. Sonra ana ekrandaki simgeden açıp tekrar dene.":"On iPhone, add the app to your Home Screen first: in Safari tap Share ▸ Add to Home Screen. Then open it from the Home Screen icon and try again.",
+  "🔔 Bozulmadan önce haber ver":"🔔 Remind me before things go off","Değiştir":"Change",
+  // Parti, sofra, menü, mevsim
+  "Partiye hazırlık":"Party prep","Kalabalık için büyük sürahide alkolsüz içecekler, buz miktarı ve alışveriş listesi.":"Big-jug alcohol-free drinks for a crowd, how much ice and a shopping list.","Kaç kişi?":"How many people?","Ne partisi?":"What kind of party?","Doğum günü":"Birthday","Film gecesi":"Movie night","Yaz partisi":"Summer party","Kış akşamı":"Winter evening","İçecekleri hazırla":"Prepare drinks","Parti içecekleri hazırlanıyor":"Preparing party drinks",
+  "Son aramalarım":"Recent searches","Sofra kur":"Set a table","Birbirine yakışan dört tabak ve hazırlık sırası.":"Four dishes that go together and a prep order.","Ne için?":"What for?","Misafir daveti":"Dinner guests","Yılbaşı":"New Year's","Bayram":"Eid","Pazar kahvaltısı":"Sunday breakfast","Hazırlık için ne kadar vaktin var?":"How much prep time do you have?","2 saat":"2 hours","3 saat ya da daha fazla":"3 hours or more","Sofrayı hazırla":"Prepare the table","Sofra hazırlanıyor":"Preparing the table",
+  "30-50 saniye sürer. Bu sırada uygulamadan çıkma.":"Takes 30-50 seconds. Don't leave the app meanwhile.","20-40 saniye sürer. Bu sırada uygulamadan çıkma.":"Takes 20-40 seconds. Don't leave the app meanwhile.","Hazırlık ipuçları":"Prep tips","Misafir sofrası":"Guest table","Sofra hazırlanamadı, tekrar dene.":"Couldn't prepare the table, try again.",
+  "Haftalık plan":"Weekly plan","Dolabındaki malzemelere ve tercihlerine göre 7 günlük kahvaltı ve akşam yemeği planı. Bir yemeğe dokununca tarifi açılır.":"A 7-day breakfast and dinner plan based on your fridge and preferences. Tap a dish to open its recipe.","Dolabındaki malzemelere ve tercihlerine göre 7 günlük sahur ve iftar planı. Bir yemeğe dokununca tarifi açılır.":"A 7-day suhoor and iftar plan based on your fridge and preferences. Tap a dish to open its recipe.",
+  "Planı hazırla":"Make the plan","Yeni plan hazırla":"Make a new plan","Haftalık menü":"Weekly menu","Haftalık menü hazırlanıyor":"Preparing weekly menu","Menü hazırlanamadı, tekrar dene.":"Couldn't make the menu, try again.","Menü için alınacaklar":"Shopping for the menu","Tarif hazırlanıyor":"Preparing recipe","Tarif hazırlanamadı, tekrar dene.":"Couldn't prepare the recipe, try again.","Yeni yemek bulunamadı, tekrar dene.":"Couldn't find a new dish, try again.",
+  "Pazartesi":"Monday","Salı":"Tuesday","Çarşamba":"Wednesday","Perşembe":"Thursday","Cuma":"Friday","Cumartesi":"Saturday","Pazar":"Sunday","kahvaltı":"breakfast","öğle yemeği":"lunch","akşam yemeği":"dinner",
+  "Bu ay en taze ve en ucuz olanlar. Birine dokun, asistan onunla ne yapabileceğini söylesin.":"The freshest and cheapest this month. Tap one and the assistant will tell you what to make.","Sebzeler":"Vegetables","Meyveler":"Fruit","Balıklar":"Fish","Bölgeye ve havaya göre birkaç hafta değişebilir.":"Can shift by a few weeks depending on region and weather.",
+  // Defter, alışveriş
+  "Kendi tariflerim":"My own recipes","Annenin tarifi, kendi buluşun… Fotoğrafıyla kaydet, pişirme modunda adım adım yap.":"Mom's recipe, your own invention… Save it with a photo and cook it step by step.","Tarif ekle":"Add recipe","Favorilerim":"My favorites","Favori tarifin yok. Bir tarifteki kalbe dokunursan burada saklanır.":"No favorites yet. Tap the heart on a recipe to keep it here.",
+  "Alışveriş listem":"My shopping list","Alınanları dolaba ekle":"Add bought items to fridge","Alınanları sil":"Delete bought items","Listen boş. Tariflerdeki eksikleri 🛒 ile ekleyebilirsin.":"Your list is empty. Add missing items from recipes with 🛒.","Alınacaklar:":"To buy:","Dolabın güncellendi":"Fridge updated",
+  "Meyve ve sebze":"Fruit & vegetables","Süt ürünleri ve kahvaltılık":"Dairy & breakfast","Et, tavuk, balık":"Meat, chicken, fish","Bakliyat ve kuru gıda":"Pulses & dry goods","Baharat, sos, yağ":"Spices, sauces, oil","Atıştırmalık ve tatlı":"Snacks & sweets","Dondurulmuş":"Frozen","İçecekler":"Drinks","Diğer ürünler":"Other",
+  "Fotoğraf ekle (isteğe bağlı)":"Add a photo (optional)","Tarifin adı":"Recipe name","Öğün":"Meal","Süre":"Time","(her satıra bir malzeme)":"(one ingredient per line)","(her satıra bir adım)":"(one step per line)","Tarifi sil":"Delete recipe","Tarifi düzenle":"Edit recipe","Bu tarif defterinden silinsin mi?":"Delete this recipe from your book?","Telefonda yer kalmadı. Fotoğrafsız kaydetmeyi dene.":"Your phone is out of space. Try saving without the photo.","Fotoğraf açılamadı.":"Couldn't open the photo.",
+  "Dolabını güncelle":"Update your fridge","Bu tarifte kullandığın malzemeler. Kalan miktarı düzelt ya da biteni işaretle.":"The ingredients you used in this recipe. Fix what's left or mark what's finished.","Dolabı güncelle":"Update fridge","Bitti":"Finished",
+  // Mutfağım, rozetler
+  "Rozetler":"Badges","Kazandın":"Earned","Bu ay pişirdiğin tarif":"Recipes cooked this month","Bozulmadan kurtardığın malzeme":"Ingredients saved from waste","Son 7 günde kalori (porsiyon başı, yaklaşık)":"Calories in the last 7 days (per serving, approx.)","Son 7 günde pişirdiklerin":"Cooked in the last 7 days","Bir güne dokun.":"Tap a day.","En çok pişirdiğin mutfaklar":"Cuisines you cook most","Son kurtardıkların":"Recently saved",
+  "Pişirme modunda bir tarifi bitirince burada ne pişirdiğin, kaç malzemeyi bozulmadan kurtardığın ve haftalık özetin görünecek.":"Finish a recipe in cooking mode and you'll see what you cooked, how many ingredients you saved and your weekly summary here.",
+  "İlk tarif":"First recipe","Meraklı şef":"Curious chef","Mutfağa girdim":"Into the kitchen","Usta eller":"Skilled hands","Dünya turu":"World tour","İsrafa son":"No more waste","Paylaşmayı seven":"Sharer","Tarif defteri":"Recipe book","Haftayı planladım":"Week planned","Ev sahibi":"Host","Hızlı eller":"Quick hands","7 gün üst üste":"7 days in a row",
+  "Pişirme modunda bir tarifi sonuna kadar yap.":"Cook a recipe to the end in cooking mode.","Bozulmak üzere olan malzemelerle tarif bul.":"Find recipes with ingredients that are about to go off.","Haftalık menü hazırla.":"Make a weekly menu.","Misafir sofrası hazırla.":"Set a table for guests.","Fotoğraf ya da barkodla malzeme ekle.":"Add ingredients by photo or barcode.","Bir tarif ara.":"Search for a recipe.",
+  "10 kez tarif ara.":"Search for recipes 10 times.","10 tarifi pişirme modunda bitir.":"Finish 10 recipes in cooking mode.","5 farklı ülkenin mutfağından tarif aç.":"Open recipes from 5 different countries.","3 tarif paylaş.":"Share 3 recipes.","5 tarifi favorilerine ekle.":"Add 5 recipes to favorites.","7 gün arka arkaya tarif ara.":"Search for recipes 7 days in a row.","Yeni rozet:":"New badge:",
+  // Asistan
+  "Asistan":"Assistant","Mutfak asistanı":"Kitchen assistant","Asistan yazıyor…":"Assistant is typing…","Evimdeki malzemelerle ne yapabilirim?":"What can I make with what I have?","15 dakikada ne hazırlayabilirim?":"What can I make in 15 minutes?","En ekonomik yemek hangisi?":"What's the cheapest meal?","Misafirlerim için ne önerirsin?":"What do you suggest for guests?","Yumurta yerine ne kullanabilirim?":"What can I use instead of eggs?",
+  // Tanıtım
+  "Dolabındakileri ekle":"Add what's in your fridge","Malzemeleri yaz, mikrofona söyle, fotoğrafını çek ya da barkodunu okut. Son kullanma tarihi eklersen bozulmadan önce hatırlatırız.":"Type ingredients, say them, snap a photo or scan a barcode. Add expiry dates and we'll remind you before they go off.",
+  "Sana uygun tarifi bul":"Find the right recipe for you","Öğününü seç. Kişi sayısı, beslenme şeklin ve mutfak aletlerine göre tarifler gelsin.":"Pick a meal. Get recipes for your number of people, diet and kitchen tools.","Adım adım pişir":"Cook step by step","Pişirme modunda adımlar büyük yazıyla ve istersen sesli okunur. Süre gereken adımda zamanlayıcı hazır.":"In cooking mode steps are shown big and can be read aloud. Steps that need time come with a timer.",
+  // Hatalar
+  "örn. yumurta":"e.g. eggs","örn. 2":"e.g. 2","örn. tereyağı":"e.g. butter","örn. donmuş muz":"e.g. frozen banana","örn. Annemin mercimek köftesi":"e.g. Mom's lentil patties","örn. 40 dk":"e.g. 40 min",
+  "2 su bardağı kırmızı mercimek\n1 su bardağı ince bulgur\n1 adet soğan":"2 cups red lentils\n1 cup fine bulgur\n1 onion","Mercimeği haşla.\nBulguru ekleyip demlendir.\nKavrulmuş soğanla yoğur.":"Boil the lentils.\nAdd the bulgur and let it steep.\nKnead with sautéed onions.",
+  "Görünüm":"View","Artır":"Increase","Azalt":"Decrease","Pişirme modu":"Cooking mode","Bir şey sor…":"Ask something…","Şefe sor…":"Ask the chef…","Uygulamayı tanı":"Get to know the app","Buzdolabını aç":"Open the fridge","Karışık":"Mixed","Sesle ekle":"Add by voice","Ekle":"Add","Birim":"Unit","Gece modu":"Dark mode","Gündüz modu":"Light mode","Rozetlerim":"My badges","Favori":"Favorite","Zamanlayıcılar":"Timers","Kapat ":"Close",
+  "Bağlantı koptu. İnternetini kontrol et; işlem sürerken uygulamadan çıkma ve tekrar dene.":"Connection lost. Check your internet; don't leave the app while it's working, then try again.","Bağlantı hatası, internetini kontrol et.":"Connection error, check your internet.","Bağlantı hatası, tekrar dene.":"Connection error, try again.","Yapay zekâ şu an cevap veremedi. Birazdan tekrar dene.":"The AI couldn't answer right now. Try again in a moment.","Yapay zekânın cevabı eksik geldi, tekrar dene.":"The AI's answer was incomplete, try again.","Fotoğraf okunamadı, tekrar dene.":"Couldn't read the photo, try again.","Fiş okunamadı, tekrar dene.":"Couldn't read the receipt, try again."
+};
+// Yiyecek adları (hızlı ekleme, mevsim listesi ve Türkçe girilmiş malzemeler ekranda İngilizce görünsün)
+Object.assign(EN, {
+  "yumurta":"eggs","un":"flour","süt":"milk","şeker":"sugar","domates":"tomatoes","peynir":"cheese","beyaz peynir":"white cheese","kaşar":"kashar cheese","patates":"potatoes","tavuk":"chicken","makarna":"pasta","soğan":"onions","donmuş muz":"frozen banana","buz":"ice","dondurma":"ice cream","çilek":"strawberries",
+  "yoğurt":"yogurt","bal":"honey","kakao":"cocoa","muz":"bananas","nane":"mint","limon":"lemon","kahve":"coffee","yulaf":"oats","fıstık ezmesi":"peanut butter","donmuş meyve":"frozen fruit","soda":"soda","tereyağı":"butter","pirinç":"rice","kıyma":"minced meat","biber":"peppers","sarımsak":"garlic","ekmek":"bread","zeytin":"olives","zeytinyağı":"olive oil","salça":"tomato paste",
+  "ayran":"ayran","salatalık":"cucumber","havuç":"carrots","pırasa":"leeks","lahana":"cabbage","karnabahar":"cauliflower","brokoli":"broccoli","ıspanak":"spinach","kereviz":"celery","turp":"radish","pazı":"chard","roka":"rocket","marul":"lettuce","taze soğan":"spring onions","maydanoz":"parsley","enginar":"artichokes","bakla":"broad beans","bezelye":"peas","taze sarımsak":"green garlic","kuşkonmaz":"asparagus",
+  "kabak":"zucchini","taze fasulye":"green beans","semizotu":"purslane","patlıcan":"eggplant","bamya":"okra","mısır":"corn","börülce":"black-eyed peas","balkabağı":"pumpkin","mantar":"mushrooms","portakal":"oranges","mandalina":"tangerines","greyfurt":"grapefruit","elma":"apples","armut":"pears","kivi":"kiwi","nar":"pomegranate","muşmula":"medlar","yeşil erik":"green plums",
+  "kiraz":"cherries","erik":"plums","dut":"mulberries","kayısı":"apricots","vişne":"sour cherries","şeftali":"peaches","karpuz":"watermelon","kavun":"melon","incir":"figs","üzüm":"grapes","böğürtlen":"blackberries","ayva":"quince","trabzon hurması":"persimmon","kestane":"chestnuts",
+  "hamsi":"anchovies","istavrit":"horse mackerel","mezgit":"whiting","barbunya":"red mullet","kalkan":"turbot","sardalya":"sardines","çipura":"sea bream","levrek":"sea bass","palamut":"bonito","çinekop":"bluefish (small)","lüfer":"bluefish","balık":"fish","ketçap":"ketchup"
+});
+// Sayı ve isim içeren yazılar
+const EN_AY = { "Ocak":"January","Şubat":"February","Mart":"March","Nisan":"April","Mayıs":"May","Haziran":"June","Temmuz":"July","Ağustos":"August","Eylül":"September","Ekim":"October","Kasım":"November","Aralık":"December" };
+const EN_DESEN = [
+  [/^(\d+) kişi$/, (m, n) => `${n} ${+n === 1 ? "person" : "people"}`],
+  [/^en fazla (\d+) dk$/, "max $1 min"],
+  [/^(\d+) dk$/, "$1 min"], [/^(\d+) saat$/, "$1 h"],
+  [/^Adım (\d+) \/ (\d+)$/, "Step $1 / $2"],
+  [/^⏱ (\d+) dakikalık zamanlayıcı başlat$/, "⏱ Start a $1-minute timer"],
+  [/^(\d+) tarif buldum$/, "Found $1 recipes"], [/^(\d+) içecek buldum$/, "Found $1 drinks"],
+  [/^(.+) ayının lezzetleri$/, (m, a) => `Flavors of ${EN_AY[a] || a}`],
+  [/^(\d+) ürün$/, "$1 items"], [/^(\d+) tanesi bozulmak üzere$/, "$1 about to go off"],
+  [/^Son kullanmaya (\d+) gün var$/, "$1 days until expiry"], [/^Son kullanma: (.+)$/, "Expires: $1"],
+  [/^Miktar: (.+)$/, "Amount: $1"],
+  [/^(.+) dolaptan çıkarıldı$/, (m, a) => `${enAd(a)} removed from the fridge`],
+  [/^(.+), (bugün|yarın|geçti|\d+ gün)$/, (m, a, g) => `${enAd(a)}, ${enGun(g)}`],
+  [/^(.+) \((bugün|yarın|geçti|\d+ gün)\)$/, (m, a, g) => `${enAd(a)} (${enGun(g)})`],
+  [/^(bugün|yarın|geçti)$/, (m, g) => enGun(g)], [/^(\d+) gün$/, (m, n) => enGun(m)],
+  [/^Zamanlayıcılar: en yakını (.+)\. Hepsini görmek için dokun$/, "Timers: next one $1. Tap to see all"],
+  [/^🔔 Bildirim açık · her gün (\d\d:\d\d) $/, "🔔 Notifications on · every day at $1 "],
+  [/^🔔 Tamam! Bozulmak üzere olan ürünler için her gün (\d\d:\d\d)'de haber vereceğim\.$/, "🔔 Done! I'll remind you every day at $1 about items going off."],
+  [/^Merhaba! Dolabındaki (\d+) malzemeyi biliyorum\. (.*)$/, "Hi! I know the $1 ingredients in your fridge. Ask me what to cook, what to use instead of an ingredient or what to buy."],
+  [/^(.+): miktar ve son kullanma tarihi$/, (m, a) => `${enAd(a)}: amount and expiry date`],
+  [/^(\d+) \/ (\d+)$/, "$1 / $2"],
+  [/^✓ (\d+) malzeme eklendi\. Yanlış olanı ✕ ile silebilirsin\.$/, "✓ Added $1 ingredients. Remove any wrong ones with ✕."],
+  [/^✓ (\d+) malzeme eklendi: “(.+)”$/, "✓ Added $1 ingredients: “$2”"],
+  [/^Duyduğum: “(.+)” \(zaten listede\)$/, "I heard: “$1” (already on the list)"],
+  [/^✓ Fişten (\d+) ürün okundu(?:, (\d+) tanesi dolaba eklendi)?\. Son kullanma tarihleri tahmini, dokunup düzeltebilirsin\.(?: Alışveriş listesinde (\d+) ürün alındı olarak işaretlendi\.)?$/, (m, a, b, c) => `✓ Read ${a} items from the receipt${b ? `, ${b} added to the fridge` : ""}. Expiry dates are estimates, tap to fix them.${c ? ` ${c} items ticked off your shopping list.` : ""}`],
+  [/^(\d+) ürün$/, "$1 items"], [/^ dolaba eklendi$/, " added to the fridge"], [/^ defterine (kaydedildi|eklendi)$/, " saved to your book"], [/^: süre doldu$/, ": time's up"], [/^ geldi$/, " is here"],
+  [/^(\d+) kez tarif ara\. \((\d+\/\d+)\)$/, "Search for recipes $1 times. ($2)"]
+];
+const enAd = a => EN[a] !== undefined ? EN[a] : a;
+function enGun(g){ return g === "bugün" ? "today" : g === "yarın" ? "tomorrow" : g === "geçti" ? "expired" : g.replace(/(\d+) gün/, (m, n) => `${n} days`); }
+const EN_HARF = /\p{L}/u;
+function cev(t){
+  if (EN[t] !== undefined) return EN[t];
+  // "Usta eller (0/10)" gibi ilerleme sayıları
+  const ilerleme = t.match(/^(.*\S)(\s*\(\d+\/\d+\))$/);
+  if (ilerleme) { const c = cev(ilerleme[1]); if (c != null) return c + ilerleme[2]; }
+  // "19 Dec 20:16 · Karışık" gibi noktalı parçalar
+  if (t.includes(" · ")) { const p = t.split(" · "), c = p.map(x => cev(x)); if (c.some(x => x != null)) return p.map((x, i) => c[i] != null ? c[i] : x).join(" · "); }
+  // "Süt" gibi büyük harfle başlayan
+  const kucuk = t.charAt(0).toLocaleLowerCase("tr") + t.slice(1);
+  if (kucuk !== t && EN[kucuk] !== undefined) { const e = EN[kucuk]; return e.charAt(0).toUpperCase() + e.slice(1); }
+  for (const [d, y] of EN_DESEN) if (d.test(t)) return t.replace(d, y);
+  // Baştaki/sondaki emoji, işaret ve ilerleme sayılarını ayırıp ortasını dene: "🔔 Kapat", "Usta eller (0/10)"
+  const m = t.match(/^([^\p{L}]*)(.*?)((?:\s*\(\d+\/\d+\))?[^\p{L}]*)$/u);
+  if (m && (m[1] || m[3]) && m[2]) { const o = EN[m[2]]; if (o !== undefined) return m[1] + o + m[3]; for (const [d, y] of EN_DESEN) if (d.test(m[2])) return m[1] + m[2].replace(d, y) + m[3]; }
+  return null;
+}
+function cevirDugum(n){
+  const ham = n.nodeValue, t = ham.replace(/\s+/g, " ").trim();
+  if (!t || !EN_HARF.test(t)) return;
+  const c = cev(t);
+  if (c != null && c !== t) n.nodeValue = ham.match(/^\s*/)[0] + c + ham.match(/\s*$/)[0];
+}
+const EN_ATTR = ["placeholder", "aria-label", "title"];
+function cevirAgac(kok){
+  if (kok.nodeType === 3) return cevirDugum(kok);
+  if (kok.nodeType !== 1 || kok.closest("[data-cevirme]")) return;
+  const w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const p = n.parentElement; if (p && !/^(SCRIPT|STYLE)$/.test(p.tagName) && !p.closest("[data-cevirme]")) cevirDugum(n); }
+  [kok, ...kok.querySelectorAll("[placeholder],[aria-label],[title]")].forEach(e => EN_ATTR.forEach(a => { const v = e.getAttribute && e.getAttribute(a); if (v) { const c = cev(v.trim()); if (c != null && c !== v) e.setAttribute(a, c); } }));
+}
+if (dil === "en") {
+  document.documentElement.lang = "en";
+  cevirAgac(document.body);
+  new MutationObserver(lst => { for (const m of lst) { if (m.type === "characterData") cevirDugum(m.target); else if (m.type === "attributes") { const v = m.target.getAttribute(m.attributeName); const c = v && cev(v.trim()); if (c != null && c !== v) m.target.setAttribute(m.attributeName, c); } else m.addedNodes.forEach(cevirAgac); } })
+    .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: EN_ATTR });
+}
+
 let ingredients = [];
+// Bildirim kaydı (bkz. "Bozulacak ürün bildirimi")
+var bildirim = null, bilZaman = null, bilSaatSecili = 10;
+try { bildirim = JSON.parse(localStorage.getItem("bildirim") || "null"); } catch(e) {}
 try { ingredients = JSON.parse(localStorage.getItem("dolabim") || "[]"); } catch(e) {}
-const saveDolap = () => { try { localStorage.setItem("dolabim", JSON.stringify(ingredients)); } catch(e) {} };
+const saveDolap = () => { try { localStorage.setItem("dolabim", JSON.stringify(ingredients)); } catch(e) {} bilSenk(); };
 let type = "fark etmez";
 let mod = "yemek";
 const YEMEK_TUR = [["kahvaltı","🍳","Kahvaltı","sahur"],["öğle yemeği","🥗","Öğle"],["akşam yemeği","🍲","Akşam","iftar"],["atıştırmalık","🥨","Atıştırmalık"],["tatlı","🍰","Tatlı"],["fark etmez","✨","Fark Etmez"]];
@@ -950,7 +1342,7 @@ function esc(s){ return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 // --- Son kullanma tarihi (bu telefonda saklanır) ---
 let skt = {};
 try { skt = JSON.parse(localStorage.getItem("skt") || "{}"); } catch(e) {}
-const saveSkt = () => { try { localStorage.setItem("skt", JSON.stringify(skt)); } catch(e) {} };
+const saveSkt = () => { try { localStorage.setItem("skt", JSON.stringify(skt)); } catch(e) {} bilSenk(); };
 const bugunTarih = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
 function kalanGun(m){ if (!skt[m]) return null; return Math.round((new Date(skt[m] + "T00:00:00") - bugunTarih()) / 86400000); }
 function kalanMetin(g){ return g < 0 ? "geçti" : g === 0 ? "bugün" : g === 1 ? "yarın" : `${g} gün`; }
@@ -959,7 +1351,7 @@ function renderAcil(){
   const l = acilListe(), k = $("#acilKutu");
   k.hidden = !l.length;
   if (!l.length) return;
-  k.innerHTML = `<p><b>Yakında bozulacak:</b> ${l.map(m => `${esc(m)} (${kalanMetin(kalanGun(m))})`).join(", ")}</p><button type="button" class="go acilgo" id="acilGo">Bunlarla tarif bul</button>`;
+  k.innerHTML = `<p><b>Yakında bozulacak:</b> ${l.map(m => `${esc(m)} (${kalanMetin(kalanGun(m))})`).join(", ")}</p><button type="button" class="go acilgo" id="acilGo">Bunlarla tarif bul</button>${bildirim ? "" : `<button type="button" class="bilisaret" data-bilac>🔔 Bozulmadan önce bana haber ver</button>`}`;
   $("#acilGo").addEventListener("click", () => { tarifAra([], acilListe()); $("#results").scrollIntoView({ behavior:"smooth", block:"start" }); });
 }
 let sktSecili = null;
@@ -985,7 +1377,7 @@ function sktAc(m){
   $("#mikSoru").textContent = buyukHarf(m);
   $("#mikSayi").value = miktar[m] ? miktar[m].sayi : "";
   $("#mikBirim").value = miktar[m] ? miktar[m].birim : "adet";
-  $("#sktSoru").textContent = skt[m] ? `Son kullanma: ${new Date(skt[m]+"T00:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}` : "Ne zaman bozulur?";
+  $("#sktSoru").textContent = skt[m] ? `Son kullanma: ${new Date(skt[m]+"T00:00:00").toLocaleDateString(YEREL,{day:"numeric",month:"long"})}` : "Ne zaman bozulur?";
   $("#sktTarih").value = skt[m] || "";
   $("#sktSil").hidden = !skt[m];
 }
@@ -1075,7 +1467,7 @@ const UYARLA = [["kolay","Daha kolay"],["saglikli","Daha sağlıklı"],["firinsi
 
 // Sunucuya istek: bağlantı koparsa bir kez daha dener, hata mesajını Türkçe verir
 async function api(yol, govde){
-  const istek = () => fetch(yol, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(govde) });
+  const istek = () => fetch(yol, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(dil === "en" ? { ...govde, dil } : govde) });
   let r;
   try { r = await istek(); }
   catch(_) {
@@ -1092,6 +1484,12 @@ async function api(yol, govde){
   return d;
 }
 
+// Yaklaşık maliyet (yapay zekânın market fiyatı tahmini); saçma değerleri göstermeyiz
+function maliyetHTML(m){
+  const t = Math.round(+(m && m.toplam)), k = Math.round(+(m && m.kisiBasi));
+  if (dil === "en" || !(t > 0 && t < 100000)) return "";
+  return `<p class="maliyet"><span aria-hidden="true">💰</span><span>Yaklaşık maliyet <b>${t.toLocaleString(YEREL)} ₺</b>${k > 0 && k <= t ? ` · kişi başı <b>${k.toLocaleString(YEREL)} ₺</b>` : ""}</span></p>`;
+}
 function besinKutusu(b){
   if (!b || !b.kalori) return "";
   const k = (ad, v, birim) => v || v === 0 ? `<div><b>${esc(Math.round(+v) || v)}<small>${birim}</small></b><span>${ad}</span></div>` : "";
@@ -1126,7 +1524,7 @@ function recipeCard(r, idx, src, acik){
     </div>
     <div class="rbody">
       <figure class="rfoto" ${r.foto && r.foto.url ? "" : "hidden"}>${r.foto && r.foto.url ? fotoHTML(r) : ""}</figure>
-      ${besinKutusu(r.besin)}
+      ${besinKutusu(r.besin)}${maliyetHTML(r.maliyet)}
       <h3>Malzemeler</h3>
       <ul class="ings">${(r.malzemeler||[]).map(m=>`<li>${esc(m)}</li>`).join("")}</ul>
       ${miss.length?`<div class="missrow"><p class="miss">Eksik olabilir: ${miss.map(esc).join(", ")}</p><button class="tolist" data-tolist>🛒 Listeye ekle</button></div>`:""}
@@ -1508,17 +1906,18 @@ async function gorselPaylas(r, btn){
 function istanbulTarih(){ return new Date(Date.now() + 3*3600*1000).toISOString().slice(0,10); }
 async function gununTarifi(){
   const tarih = istanbulTarih(), kutu = $("#daily"), govde = $("#dailyBody");
-  $("#dailyDate").textContent = new Date(tarih + "T12:00:00Z").toLocaleDateString("tr-TR", { day:"numeric", month:"long", weekday:"long" });
+  $("#dailyDate").textContent = new Date(tarih + "T12:00:00Z").toLocaleDateString(YEREL, { day:"numeric", month:"long", weekday:"long" });
   let kayit = null;
   try { kayit = JSON.parse(localStorage.getItem("gunun") || "null"); } catch(e) {}
   const goster = t => { const liste = [t]; kutu.hidden = false; govde.innerHTML = recipeCard(t, 0, "gunun"); bindCards(govde, liste); };
   if (kayit && kayit.tarih === tarih && kayit.tarif) return goster(kayit.tarif);
   kutu.hidden = false; govde.innerHTML = `<div class="status"><div class="spin"></div><p>Bugünün tarifi yükleniyor</p></div>`;
   try {
-    let r = await fetch(`/api/sef?islem=gunun&tarih=${tarih}`);
+    const dilEk = dil === "en" ? "&dil=en" : "";
+    let r = await fetch(`/api/sef?islem=gunun&tarih=${tarih}${dilEk}`);
     let d = await r.json();
     // Telefonun saati farklıysa sunucunun tarihiyle tekrar iste
-    if (d && d.yonlendir && d.tarih) { r = await fetch(`/api/sef?islem=gunun&tarih=${d.tarih}`); d = await r.json(); }
+    if (d && d.yonlendir && d.tarih) { r = await fetch(`/api/sef?islem=gunun&tarih=${d.tarih}${dilEk}`); d = await r.json(); }
     if (!r.ok || !d.tarif || !d.tarif.ad) throw new Error();
     try { localStorage.setItem("gunun", JSON.stringify({ tarih: d.tarih || tarih, tarif: d.tarif })); } catch(e) {}
     goster(d.tarif);
@@ -1544,7 +1943,7 @@ function renderGecmis(){
   $("#histBox").hidden = !gecmis.length;
   $("#histList").innerHTML = gecmis.map((g,i) => {
     const t = new Date(g.t);
-    const tarih = t.toLocaleDateString("tr-TR", { day:"numeric", month:"short" }) + " " + t.toLocaleTimeString("tr-TR", { hour:"2-digit", minute:"2-digit" });
+    const tarih = t.toLocaleDateString(YEREL, { day:"numeric", month:"short" }) + " " + t.toLocaleTimeString(YEREL, { hour:"2-digit", minute:"2-digit" });
     return `<button type="button" class="hist" data-h="${i}"><span class="hd">${esc(tarih)} · ${esc(TUR_AD[g.tur] || "Karışık")}</span>
       <span class="hm">${esc(g.malzemeler.join(", "))}</span><span class="hr">${esc(g.tarifler.map(x=>x.ad).join(" · "))}</span></button>`;
   }).join("");
@@ -1719,22 +2118,25 @@ function cookGoster(){
   $("#cookNext").textContent = i === adim.length - 1 ? "Bitirdim" : "Sonraki adım";
   zamanlayiciDurdur();
   const dk = dakikaBul(adim[i]); const t = $("#cookTimer");
-  t.hidden = !dk || dk > 240; t.classList.remove("run"); t.disabled = false;
-  t.textContent = `⏱ ${dk} dakikalık zamanlayıcı`; t.dataset.dk = dk;
+  const kurulu = saatler.some(z => z.anahtar === cookAnahtar() && !z.caldi);
+  t.hidden = !dk || dk > 240 || kurulu; t.classList.remove("run"); t.disabled = false;
+  t.textContent = `⏱ ${dk} dakikalık zamanlayıcı başlat`; t.dataset.dk = dk;
+  saatCiz();
   if (sesli) oku(`Adım ${i+1}. ${adim[i] || ""}`);
 }
 $("#cookTimer").addEventListener("click", () => {
   const t = $("#cookTimer"); if (!cook) return;
-  zamanlayiciKur(`${cook.r.ad}: adım ${cook.i + 1}`, +t.dataset.dk);
-  t.classList.add("run"); t.textContent = "⏱ Kuruldu, yukarıda sayıyor"; t.disabled = true;
+  zamanlayiciKur(`${cook.r.ad}: adım ${cook.i + 1}`, +t.dataset.dk, cookAnahtar());
+  t.hidden = true;
 });
+const cookAnahtar = (i = cook && cook.i) => cook ? `${cook.r.ad}#${i}` : "";
 function pisir(r){
   if (!(r.adimlar||[]).length) return;
   document.querySelectorAll(".sheet").forEach(x => { x.hidden = true; });
-  cook = { r, i: 0 }; cookGoster(); $("#cook").hidden = false; document.body.style.overflow = "hidden"; ekranAcik();
+  cook = { r, i: 0 }; $("#cook").hidden = false; document.body.classList.add("pisiriyor"); cookGoster(); document.body.style.overflow = "hidden"; ekranAcik();
 }
 function cookKapat(){
-  zamanlayiciDurdur(); sesDurdur(); dinlemeDurdur(); cook = null; $("#cook").hidden = true; document.body.style.overflow = "";
+  zamanlayiciDurdur(); sesDurdur(); dinlemeDurdur(); cook = null; $("#cook").hidden = true; document.body.classList.remove("pisiriyor"); document.body.style.overflow = ""; saatCiz();
   try { kilit && kilit.release(); } catch(e) {} kilit = null;
 }
 $("#cookX").addEventListener("click", cookKapat);
@@ -1774,7 +2176,7 @@ function cookGeri(){ if (cook && cook.i > 0) { cook.i--; cookGoster(); } }
     const note = $("#camNote");
     let son = "", hata = null;
     try {
-      dinle = new SR(); dinle.lang = "tr-TR"; dinle.continuous = false; dinle.interimResults = true; dinle.maxAlternatives = 1;
+      dinle = new SR(); dinle.lang = dil === "en" ? "en-US" : "tr-TR"; dinle.continuous = false; dinle.interimResults = true; dinle.maxAlternatives = 1;
     } catch(e) { note.className = "camnote err"; note.textContent = "Bu tarayıcıda sesle ekleme çalışmıyor." + KLAVYE; return; }
     mic.classList.add("live"); note.className = "camnote"; note.textContent = "Dinliyorum… malzemeleri söyle (ör. yumurta, domates ve peynir). Bitince 🎤'e tekrar bas.";
     // iPhone bazen "kesin" sonucu hiç göndermiyor; en son duyulanı saklayıp bitişte kullanıyoruz
@@ -1895,11 +2297,13 @@ renderPrefs(); updateShopCount();
 // --- Pişirirken sesli okuma ve sesle ilerletme ---
 let sesli = false, dinleme = null, dinlemeAcik = false;
 try { sesli = localStorage.getItem("sesli") === "1"; } catch(e) {}
-function trSes(){ const v = (window.speechSynthesis && speechSynthesis.getVoices()) || []; return v.find(x => /^tr/i.test(x.lang)) || null; }
+function trSes(){ const v = (window.speechSynthesis && speechSynthesis.getVoices()) || []; return v.find(x => (dil === "en" ? /^en/i : /^tr/i).test(x.lang)) || null; }
 function oku(metin){
   if (!("speechSynthesis" in window)) return;
+  if (dil === "en") metin = metin.replace(/Eller serbest açık\./g, "Hands-free is on.").replace(/Adım (\d+)\./g, "Step $1.").replace(/^Malzemeler:/, "Ingredients:")
+    .replace("Zamanlayıcıyı başlattım.", "Timer started.").replace("Bir dakika ekledim.", "Added one minute.").replace(/(\d+) dakika kaldı\./, "$1 minutes left.").replace("Bu adımda çalışan zamanlayıcı yok.", "No timer is running for this step.");
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(metin); u.lang = "tr-TR"; u.rate = .95;
+  const u = new SpeechSynthesisUtterance(metin); u.lang = dil === "en" ? "en-US" : "tr-TR"; u.rate = .95;
   const v = trSes(); if (v) u.voice = v;
   // Okurken mikrofon kendi sesimizi duymasın
   u.onstart = () => { if (dinleme) try { dinleme.abort(); } catch(e) {} };
@@ -1909,7 +2313,7 @@ function oku(metin){
 function sesDurdur(){ try { window.speechSynthesis && speechSynthesis.cancel(); } catch(e) {} }
 function sesDugmeleri(){
   const b = $("#cookSes"); b.setAttribute("aria-pressed", sesli); b.textContent = sesli ? "🔊 Sesli okuma açık" : "🔈 Sesli oku";
-  const d = $("#cookDinle"); d.setAttribute("aria-pressed", dinlemeAcik); d.textContent = dinlemeAcik ? "🎤 Dinliyorum" : "🎤 Sesle ilerlet";
+  const d = $("#cookDinle"); d.setAttribute("aria-pressed", dinlemeAcik); d.classList.toggle("dinliyor", dinlemeAcik); d.textContent = dinlemeAcik ? "🎤 Dinliyorum… (kapat)" : "🙌 Eller serbest";
 }
 if (!("speechSynthesis" in window)) $("#cookSes").hidden = true;
 $("#cookSes").addEventListener("click", () => {
@@ -1922,13 +2326,18 @@ if (SR2) $("#cookDinle").hidden = false;
 function dinlemeBaslat(){
   if (!dinlemeAcik || !SR2 || (window.speechSynthesis && speechSynthesis.speaking)) return;
   try {
-    dinleme = new SR2(); dinleme.lang = "tr-TR"; dinleme.continuous = true; dinleme.interimResults = false;
+    dinleme = new SR2(); dinleme.lang = dil === "en" ? "en-US" : "tr-TR"; dinleme.continuous = true; dinleme.interimResults = false;
     dinleme.onresult = e => {
       const m = e.results[e.results.length - 1][0].transcript.toLocaleLowerCase("tr");
-      if (/sonraki|ileri|devam|geç/.test(m)) cookIleri();
-      else if (/önceki|geri/.test(m)) cookGeri();
-      else if (/tekrar|bir daha/.test(m)) { if (cook) oku(`Adım ${cook.i+1}. ${cook.r.adimlar[cook.i]}`); }
-      else if (/zamanlayıcı|başlat|süre/.test(m)) { const t = $("#cookTimer"); if (!t.hidden) t.click(); }
+      const not = $("#cookDinleNot");
+      if (/sonraki|ileri|devam|geç|bitirdim|tamam|\bnext\b|continue|done/.test(m)) { not.textContent = "✓ Sonraki adım"; cookIleri(); }
+      else if (/önceki|geri|\bback\b|previous/.test(m)) { not.textContent = "✓ Önceki adım"; cookGeri(); }
+      else if (/malzeme|ingredient/.test(m)) { if (cook) oku("Malzemeler: " + (cook.r.malzemeler || []).join(", ")); }
+      else if (/tekrar|bir daha|oku|repeat|again|read/.test(m)) { if (cook) oku(`Adım ${cook.i+1}. ${cook.r.adimlar[cook.i]}`); }
+      else if (/ekle|uzat|bir dakika|add|extend|one more minute/.test(m)) { const z = saatler.find(x => x.anahtar === cookAnahtar() && !x.caldi); if (z) { z.bitis += 60000; z.toplam += 60000; saveSaatler(); buyukSaatCiz(); oku("Bir dakika ekledim."); } }
+      else if (/kaç dakika|ne kadar|kalan|how long|left|remaining/.test(m)) { const z = saatler.find(x => x.anahtar === cookAnahtar()); oku(z && !z.caldi ? `${Math.ceil((z.bitis - Date.now()) / 60000)} dakika kaldı.` : "Bu adımda çalışan zamanlayıcı yok."); }
+      else if (/zamanlayıcı|başlat|süre|kur|timer|start/.test(m)) { const t = $("#cookTimer"); if (!t.hidden) { t.click(); oku("Zamanlayıcıyı başlattım."); } }
+      else if (/sus|dur|sessiz|stop|quiet/.test(m)) sesDurdur();
     };
     dinleme.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { dinlemeAcik = false; sesDugmeleri(); $("#cookDinleNot").textContent = "Mikrofon izni yok. Ayarlardan izin verince tekrar dene."; } };
     dinleme.onend = () => { dinleme = null; if (dinlemeAcik && cook) setTimeout(dinlemeBaslat, 400); };
@@ -1938,9 +2347,12 @@ function dinlemeBaslat(){
 function dinlemeDurdur(){ dinlemeAcik = false; try { dinleme && dinleme.abort(); } catch(e) {} dinleme = null; sesDugmeleri(); $("#cookDinleNot").textContent = ""; }
 $("#cookDinle").addEventListener("click", () => {
   if (dinlemeAcik) return dinlemeDurdur();
-  dinlemeAcik = true; sesDugmeleri();
-  $("#cookDinleNot").textContent = "“Sonraki”, “önceki”, “tekrar” ya da “zamanlayıcı” de.";
-  dinlemeBaslat();
+  dinlemeAcik = true;
+  // Eller serbest: adımları sesli okur ve komutları dinler
+  if (!sesli && "speechSynthesis" in window) { sesli = true; try { localStorage.setItem("sesli", "1"); } catch(_) {} }
+  sesDugmeleri();
+  $("#cookDinleNot").textContent = "Telefona dokunmadan söyle: “sonraki”, “önceki”, “tekrar”, “malzemeler”, “zamanlayıcı”, “kaç dakika kaldı”, “bir dakika ekle”.";
+  if (cook && sesli) oku(`Eller serbest açık. Adım ${cook.i+1}. ${cook.r.adimlar[cook.i]}`); else dinlemeBaslat();
 });
 sesDugmeleri();
 
@@ -1973,7 +2385,7 @@ $("#barkodFile").addEventListener("change", async e => {
     note.textContent = vardi ? `${d.malzeme} zaten listende.` : `“${d.malzeme}” eklendi${d.urun ? ` (${d.urun})` : ""}. Son kullanma tarihini eklemek için üstüne dokun.`;
     olay("foto");
   } catch(err) { note.className = "camnote err"; note.textContent = err.message; }
-  btn.disabled = false; yazi.textContent = "Barkod okut";
+  btn.disabled = false; yazi.textContent = "Barkod";
 });
 
 // --- Misafir sofrası ---
@@ -2289,40 +2701,173 @@ function malzemeEmoji(ad){ const e = EMOJI_HARITA.find(([, ks]) => ks.some(k => 
 // --- Sürpriz: Dolap görünümü ---
 var gorunum = "liste";
 try { gorunum = localStorage.getItem("gorunum") || "liste"; } catch(e) {}
-const KAPAK = ["süt","ayran","kefir","soda","maden suyu","meyve suyu","kola","gazoz","ketçap","mayonez","hardal","sos","limon suyu","nar ekşisi","su"];
+// --- Gerçekçi buzdolabı: raflar, dondurucu, sebzelik, kapak rafları ve kiler ---
+// Malzemelerin beyaz zeminli gerçek fotoğrafları "multiply" ile rafa kesilmiş gibi oturur; fotoğraf yoksa 3B çizim.
+const MALZEME_EN = {
+  "yumurta":"egg","süt":"milk bottle","ayran":"yogurt drink bottle","kefir":"kefir bottle","krema":"cream carton","beyaz peynir":"feta cheese","peynir":"feta cheese","kaşar":"yellow cheese block",
+  "lor":"cottage cheese","labne":"cream cheese","krem peynir":"cream cheese","hellim":"halloumi","mozzarella":"mozzarella","parmesan":"parmesan","tereyağı":"butter","tereyağ":"butter","margarin":"margarine",
+  "süzme":"greek yogurt","yoğurt":"yogurt bowl","domates":"tomato","kırmızı biber":"red bell pepper","biber":"green pepper","salatalık":"cucumber","hıyar":"cucumber","kabak":"zucchini","patlıcan":"eggplant",
+  "havuç":"carrot","patates":"potato","soğan":"onion","sarımsak":"garlic","limon":"lemon","elma":"apple","nar":"pomegranate","ayva":"quince","muz":"banana","çilek":"strawberry","böğürtlen":"blackberry",
+  "ahududu":"raspberry","portakal":"orange fruit","mandalina":"tangerine","greyfurt":"grapefruit","üzüm":"grapes","karpuz":"watermelon","kavun":"melon","kiraz":"cherries","vişne":"sour cherries","armut":"pear",
+  "şeftali":"peach","kayısı":"apricot","ananas":"pineapple","kivi":"kiwi","avokado":"avocado","mısır":"corn","brokoli":"broccoli","karnabahar":"cauliflower","ıspanak":"spinach","marul":"lettuce","lahana":"cabbage",
+  "pırasa":"leek","roka":"arugula","maydanoz":"parsley","dereotu":"dill","nane":"mint","kereviz":"celery","mantar":"mushroom","bezelye":"green peas","mercimek":"lentils","nohut":"chickpeas","fasulye":"beans",
+  "salça":"tomato paste","ketçap":"ketchup bottle","mayonez":"mayonnaise jar","hardal":"mustard jar","tavuk":"raw chicken","hindi":"turkey meat","kıyma":"minced meat","köfte":"meatballs","dana":"raw beef","kuzu":"lamb meat",
+  "et":"raw beef","balık":"fish","somon":"salmon fillet","ton":"canned tuna","karides":"shrimp","sucuk":"sausage","sosis":"sausages","salam":"salami","pastırma":"pastrami","jambon":"ham","ekmek":"bread loaf",
+  "lavaş":"flatbread","simit":"bagel","un":"flour","bulgur":"bulgur","yulaf":"oats","pirinç":"rice","makarna":"pasta","erişte":"noodles","zeytinyağı":"olive oil bottle","zeytin":"olives","bal":"honey jar",
+  "pekmez":"molasses","reçel":"jam jar","çikolata":"chocolate bar","kakao":"cocoa powder","şeker":"sugar","tuz":"salt","karabiber":"black pepper","kahve":"coffee beans","çay":"black tea","dondurma":"ice cream",
+  "buz":"ice cubes","soda":"soda bottle","kola":"cola can","meyve suyu":"juice bottle","maden suyu":"mineral water bottle","su":"water bottle","fındık":"hazelnuts","ceviz":"walnuts","badem":"almonds",
+  "fıstık":"peanuts","bisküvi":"biscuits","kek":"cake","ayçiçek yağı":"sunflower oil bottle","sıvı yağ":"cooking oil bottle","sirke":"vinegar bottle","tortilla":"tortilla","lavaş ekmeği":"flatbread"
+};
+const MALZEME_ANAHTAR = Object.keys(MALZEME_EN).sort((a, b) => b.length - a.length);
+function malzemeArama(ad){
+  const temiz = ad.toLocaleLowerCase("tr").replace(/\b(donmuş|dondurulmuş|taze|organik|yarım|bir|iki|üç)\b/g, " ").replace(/\s+/g, " ").trim();
+  const k = MALZEME_ANAHTAR.find(k => kelimeEslesir(temiz || ad, k));
+  return k ? { q: MALZEME_EN[k], dil: "en" } : { q: temiz || ad, dil: "tr" };
+}
+const mfBekleyen = {};
+function malzemeFoto(ad){
+  if (fotoKapali) return Promise.resolve(null);
+  const { q, dil } = malzemeArama(ad), k = `m|${dil}|${q}`;
+  if (fotoOnbellek[k] !== undefined) return Promise.resolve(fotoOnbellek[k]);
+  if (mfBekleyen[k]) return mfBekleyen[k];
+  return mfBekleyen[k] = (async () => {
+    try {
+      const d = await (await fetch(`/api/sef?islem=foto&tur=malzeme&dil=${dil}&q=${encodeURIComponent(q)}`)).json();
+      if (d && d.anahtar === false) { fotoKapali = true; return null; }
+      if (!d || d.gecici) return null;
+      const f = d.url ? { url: d.url, kredi: d.kredi, link: d.link } : null;
+      fotoOnbellek[k] = f;
+      try { localStorage.setItem("fotolar", JSON.stringify(fotoOnbellek)); } catch(e) {}
+      return f;
+    } catch(e) { return null; } finally { delete mfBekleyen[k]; }
+  })();
+}
+const KAPAK = ["süt","ayran","kefir","soda","maden suyu","meyve suyu","kola","gazoz","ketçap","mayonez","hardal","sos","limon suyu","nar ekşisi","su","yumurta","salça"];
+const SEBZELIK = ["domates","biber","salatalık","hıyar","kabak","patlıcan","havuç","limon","elma","nar","ayva","çilek","böğürtlen","ahududu","portakal","mandalina","greyfurt","üzüm","karpuz","kavun","kiraz","vişne","armut","şeftali","kayısı","nektarin","ananas","kivi","avokado","mısır","brokoli","karnabahar","ıspanak","marul","lahana","pırasa","roka","maydanoz","dereotu","nane","pazı","semizotu","kereviz","mantar","bezelye","bakla","taze fasulye","enginar","bamya","erik","incir","dut"];
+const KILER = ["un","pirinç","makarna","erişte","spagetti","şehriye","bulgur","yulaf","irmik","nişasta","şeker","tuz","karabiber","baharat","kimyon","pul biber","sıvı yağ","zeytinyağı","ayçiçek yağı","sirke","çay","kahve","kakao","bisküvi","mercimek","nohut","fasulye","barbunya","konserve","bal","pekmez","fındık","ceviz","fıstık","badem","kaju","patates","soğan","sarımsak","muz","ekmek","lavaş","yufka","simit","galeta","kabartma tozu","vanilya","maya"];
+const SUT_URUNU = ["süt","peynir","kaşar","lor","labne","hellim","tereyağı","tereyağ","margarin","yoğurt","süzme","krema","kefir","mozzarella","parmesan"];
+const ET_URUNU = ["tavuk","hindi","et","kıyma","dana","kuzu","biftek","köfte","antrikot","kuşbaşı","balık","somon","levrek","çipura","hamsi","karides","kalamar","but","kanat"];
+const varMi = (ad, liste) => liste.some(k => kelimeEslesir(ad, k));
 function dolapYeri(ad){
-  if (["donmuş","dondurulmuş","dondurma","buz"].some(k => kelimeEslesir(ad, k))) return "buz";
-  if (KAPAK.some(k => kelimeEslesir(ad, k))) return "kapak";
+  if (varMi(ad, ["donmuş","dondurulmuş","dondurma","buz"])) return "buz";
+  if (varMi(ad, ["sebze","meyve"]) || (varMi(ad, SEBZELIK) && !varMi(ad, ["salça","suyu","reçel","konserve"]))) return "sebze";
+  if (varMi(ad, KAPAK)) return "kapak";
+  if (varMi(ad, KILER) && !varMi(ad, SUT_URUNU)) return "kiler";
   return "raf";
 }
-function dolapOge(ad){
+function bdOge(ad, kucuk){
   const i = ingredients.indexOf(ad), g = kalanGun(ad), e = malzemeEmoji(ad);
-  const resim = e ? emo(e) : `<span class="harf">${esc(ad.charAt(0).toLocaleUpperCase("tr"))}</span>`;
-  const etiket = g === null ? "" : `<span class="dskt ${g > 1 ? "yakin" : ""}">${esc(kalanMetin(g))}</span>`;
-  return `<button type="button" class="ditem" data-edit="${i}" aria-label="${esc(ad)}">${g !== null && g <= 3 ? etiket : ""}<span class="de">${resim}</span><b>${esc(ad)}</b>${miktarMetni(ad) ? `<i>${esc(miktarMetni(ad))}</i>` : ""}</button>`;
+  const ciz = e ? emo(e) : `<span class="bd-harf">${esc(ad.charAt(0).toLocaleUpperCase("tr"))}</span>`;
+  const etiket = g !== null && g <= 3 ? `<span class="bd-skt ${g <= 1 ? "" : "sari"}">${esc(kalanMetin(g))}</span>` : "";
+  return `<button type="button" class="bd-oge${kucuk ? " kucuk" : ""}" data-bdi="${i}" aria-label="${esc(ad)}${g !== null ? ", " + esc(kalanMetin(g)) : ""}">${etiket}<span class="bd-res" data-mf="${esc(ad)}">${ciz}</span><span class="bd-ad">${esc(ad)}</span></button>`;
 }
+function bdGruplar(){
+  const sira = [...ingredients].sort((a, b) => (kalanGun(a) ?? 999) - (kalanGun(b) ?? 999));
+  const g = { buz: [], raf: [], sebze: [], kapak: [], kiler: [] };
+  sira.forEach(a => g[dolapYeri(a)].push(a));
+  // Süt ürünleri üst rafta, et ve balık en altta (gerçek buzdolabındaki gibi)
+  const puan = a => varMi(a, SUT_URUNU) ? 0 : varMi(a, ET_URUNU) ? 2 : 1;
+  g.raf.sort((a, b) => puan(a) - puan(b));
+  return g;
+}
+function bolum(liste, n){ const out = []; for (let i = 0; i < liste.length; i += n) out.push(liste.slice(i, i + n)); return out; }
+// Sekmedeki kapalı buzdolabı
 function renderDolap(){
   const kutu = $("#dolapGorunum"); if (!kutu) return;
   const dolapMi = gorunum === "dolap";
   kutu.hidden = !dolapMi; $("#chips").hidden = dolapMi;
   document.querySelectorAll("#gorunum button").forEach(b => b.classList.toggle("on", b.dataset.g === gorunum));
   if (!dolapMi) return;
-  if (!ingredients.length) { kutu.innerHTML = `<div class="dbolme"><p class="dbos">Dolabın boş. Yukarıdan malzeme ekle, raflara yerleşsin.</p></div>`; return; }
-  const sira = [...ingredients].sort((a, b) => (kalanGun(a) ?? 999) - (kalanGun(b) ?? 999));
-  const buz = sira.filter(a => dolapYeri(a) === "buz"), kapak = sira.filter(a => dolapYeri(a) === "kapak"), raf = sira.filter(a => dolapYeri(a) === "raf");
-  const raflar = []; for (let i = 0; i < Math.max(raf.length, 1); i += 4) raflar.push(raf.slice(i, i + 4));
-  while (raflar.length < 2) raflar.push([]);
-  kutu.innerHTML =
-    (buz.length ? `<div class="dbolme buz"><small>Dondurucu</small><div class="draf">${buz.map(dolapOge).join("")}</div></div>` : "") +
-    `<div class="dbolme"><small>Raflar</small>${raflar.map(r => `<div class="draf">${r.map(dolapOge).join("")}</div>`).join("")}
-      ${kapak.length ? `<div class="dkapak">${kapak.map(dolapOge).join("")}</div>` : ""}</div>`;
+  const acil = acilListe().length, n = ingredients.length;
+  kutu.innerHTML = `<button type="button" class="bdk" id="bdAc" aria-label="Buzdolabını aç">
+      <span class="bdk-ust"><span class="bdk-ekran"><b>4°</b><i>−18°</i></span><span class="bdk-kol"></span></span>
+      <span class="bdk-alt"><span class="bdk-kol"></span>
+        <span class="bdk-not"><b>${n ? `${n} ürün` : "Dolabın boş"}</b>${acil ? `<em>${acil} tanesi bozulmak üzere</em>` : n ? `<em>Hepsi taze 👌</em>` : `<em>Yukarıdan malzeme ekle</em>`}</span>
+        <span class="bdk-mg m1">D</span><span class="bdk-mg m2">N</span><span class="bdk-mg m3">V</span>
+        <span class="bdk-ipucu">Kapağı açmak için dokun</span>
+      </span>
+    </button><span class="bdk-golge" aria-hidden="true"></span>
+    <button type="button" class="bilsatir" data-bilac>${bildirim ? `🔔 Bildirim açık · her gün ${String(bildirim.saat).padStart(2, "0")}:00 <u>Değiştir</u>` : `🔔 Bozulmadan önce haber ver <u>Aç</u>`}</button>`;
+}
+// Tam ekran: kapağı açılmış gerçekçi buzdolabı
+function bdCiz(){
+  const g = bdGruplar(), n = ingredients.length;
+  $("#bdSay").textContent = n ? `${n} ürün` : "";
+  const raflar = bolum(g.raf, 3); while (raflar.length < 2) raflar.push([]);
+  const kapakRaf = bolum(g.kapak, 2); while (kapakRaf.length < 3) kapakRaf.push([]);
+  const bos = !n ? `<p class="bd-bos">Dolabın boş.<br>Malzeme ekleyince raflara yerleşir.</p>` : "";
+  $("#bdSahne").innerHTML = `
+    <div class="bd-dolap">
+      <div class="bd-kasa">
+        <div class="bd-dondurucu"><span class="bd-etiket">Dondurucu · −18°</span>
+          <div class="bd-raf buzraf">${g.buz.map(a => bdOge(a)).join("")}</div><span class="bd-kirag" aria-hidden="true"></span></div>
+        <div class="bd-ic"><span class="bd-led" aria-hidden="true"></span>${bos}
+          ${raflar.map(r => `<div class="bd-raf">${r.map(a => bdOge(a)).join("")}</div><div class="bd-cam" aria-hidden="true"></div>`).join("")}
+          <div class="bd-sebzelik"><div class="bd-raf sebzeraf">${g.sebze.map(a => bdOge(a, true)).join("")}</div><span class="bd-cekmece" aria-hidden="true"><i>Sebzelik</i></span></div>
+        </div>
+      </div>
+      <div class="bd-kapi">
+        ${kapakRaf.map(r => `<div class="bd-kraf">${r.map(a => bdOge(a, true)).join("")}<span class="bd-kutu" aria-hidden="true"></span></div>`).join("")}
+      </div>
+      <div class="bd-on" aria-hidden="true"><span class="bdk-kol"></span></div>
+    </div>
+    ${g.kiler.length ? `<div class="bd-kiler"><span class="bd-etiket">Kiler</span><div class="bd-raf kilerraf">${g.kiler.map(a => bdOge(a, true)).join("")}</div><div class="bd-tahta" aria-hidden="true"></div></div>` : ""}`;
+  bdFotolar();
+}
+function bdFotolar(){
+  const krediler = new Map();
+  const kredi = () => { $("#bdKredi").innerHTML = krediler.size ? `Fotoğraflar: ${[...krediler].slice(0, 12).map(([ad, link]) => `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(ad)}</a>`).join(", ")}${krediler.size > 12 ? " ve diğerleri" : ""} · <a href="https://unsplash.com/?utm_source=dolapta_ne_var&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>` : ""; };
+  kredi();
+  document.querySelectorAll("#bdSahne [data-mf]").forEach(el => {
+    malzemeFoto(el.dataset.mf).then(f => {
+      if (!f || !el.isConnected) return;
+      const img = new Image(); img.alt = ""; img.className = "bd-foto"; img.decoding = "async";
+      img.onload = () => { el.innerHTML = ""; el.appendChild(img); el.classList.add("foto"); krediler.set(f.kredi, f.link); kredi(); };
+      img.src = f.url;
+    });
+  });
+}
+function bdAc(){
+  bdCiz(); $("#bdDetay").hidden = true;
+  const o = $("#buzdolabi"); o.hidden = false; document.body.style.overflow = "hidden";
+  o.classList.remove("acik"); void o.offsetWidth; requestAnimationFrame(() => o.classList.add("acik"));
+}
+function bdKapat(){ $("#buzdolabi").hidden = true; $("#buzdolabi").classList.remove("acik"); document.body.style.overflow = ""; renderDolap(); }
+function bdDetay(i){
+  const ad = ingredients[i]; if (ad === undefined) return;
+  const g = kalanGun(ad), mk = miktarMetni(ad), d = $("#bdDetay");
+  const res = document.querySelector(`#bdSahne [data-bdi="${i}"] .bd-res`);
+  d.innerHTML = `<div class="bd-dkart">
+      <div class="bd-dres">${res ? res.innerHTML : ""}</div>
+      <div class="bd-dbilgi"><b>${esc(buyukHarf(ad))}</b>
+        <span>${g === null ? "Son kullanma tarihi girilmedi" : g < 0 ? "Son kullanma tarihi geçti" : g === 0 ? "Bugün tüketilmeli" : `Son kullanmaya ${g} gün var`}</span>
+        ${mk ? `<span>Miktar: ${esc(mk)}</span>` : ""}</div>
+      <button type="button" class="bd-dx" data-bdk aria-label="Kapat">✕</button>
+      <div class="bd-dbtn">
+        <button type="button" class="bd-ana" data-bdtarif="${i}">Bununla tarif bul</button>
+        <button type="button" data-bdduzen="${i}">Tarih ve miktar</button>
+        <button type="button" class="bd-sil" data-bdsil="${i}">Bitti, çıkar</button>
+      </div></div>`;
+  d.hidden = false;
 }
 $("#gorunum").addEventListener("click", e => {
   const b = e.target.closest("[data-g]"); if (!b) return;
   gorunum = b.dataset.g; try { localStorage.setItem("gorunum", gorunum); } catch(_) {}
   renderDolap();
 });
-$("#dolapGorunum").addEventListener("click", e => { const b = e.target.closest("[data-edit]"); if (b) sktAc(ingredients[+b.dataset.edit]); });
+$("#dolapGorunum").addEventListener("click", e => { if (e.target.closest("#bdAc")) bdAc(); });
+$("#bdX").addEventListener("click", bdKapat);
+$("#buzdolabi").addEventListener("click", e => {
+  const oge = e.target.closest("[data-bdi]"); if (oge) return bdDetay(+oge.dataset.bdi);
+  if (e.target.closest("[data-bdk]")) { $("#bdDetay").hidden = true; return; }
+  const t = e.target.closest("[data-bdtarif]");
+  if (t) { const ad = ingredients[+t.dataset.bdtarif]; bdKapat(); tarifAra([], [ad]); $("#results").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const du = e.target.closest("[data-bdduzen]");
+  if (du) { const ad = ingredients[+du.dataset.bdduzen]; bdKapat(); sktAc(ad); $("#sktPanel").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  const si = e.target.closest("[data-bdsil]");
+  if (si) { const ad = ingredients[+si.dataset.bdsil]; ingredients.splice(+si.dataset.bdsil, 1); delete skt[ad]; delete miktar[ad]; saveDolap(); saveSkt(); saveMiktar(); renderChips(); $("#bdDetay").hidden = true; bdCiz(); toast(`<span>${esc(ad)} dolaptan çıkarıldı</span>`); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#buzdolabi").hidden) bdKapat(); });
 
 // --- Kış: harflerde kar, açılışta kar yağışı ---
 (function(){
@@ -2493,10 +3038,12 @@ $("#tfSil").addEventListener("click", () => {
 })();
 
 // --- Birden fazla zamanlayıcı (uygulama kapansa da kalır) ---
+// Zamanlayıcılar sadece uygulama açıkken yaşar: uygulama tamamen kapanınca (sessionStorage) temizlenir,
+// başka bir uygulamaya geçip dönünce kaldığı yerden sayar.
 let saatler = [];
-try { saatler = JSON.parse(localStorage.getItem("zamanlayicilar") || "[]"); } catch(e) {}
-const saveSaatler = () => { try { localStorage.setItem("zamanlayicilar", JSON.stringify(saatler)); } catch(e) {} };
-function zamanlayiciKur(ad, dk){ saatler.push({ id: Date.now() + Math.random(), ad, bitis: Date.now() + dk * 60000, caldi: false }); saveSaatler(); saatCiz(); }
+try { localStorage.removeItem("zamanlayicilar"); saatler = JSON.parse(sessionStorage.getItem("zamanlayicilar") || "[]"); } catch(e) {}
+const saveSaatler = () => { try { sessionStorage.setItem("zamanlayicilar", JSON.stringify(saatler)); } catch(e) {} };
+function zamanlayiciKur(ad, dk, anahtar){ saatler.push({ id: Date.now() + Math.random(), ad, anahtar: anahtar || "", toplam: dk * 60000, bitis: Date.now() + dk * 60000, caldi: false }); saveSaatler(); saatCiz(); }
 let sesBag = null;
 function zil(){
   try { navigator.vibrate && navigator.vibrate([400,200,400,200,400]); } catch(e) {}
@@ -2506,7 +3053,28 @@ function zil(){
   } catch(e) {}
 }
 let saatAcik = false;
+// Pişirme ekranında: adımın altında büyük sayaç (bu adımın sayacı büyük, diğerleri altında küçük)
+const ikiHane = k => `${String(Math.floor(k / 60)).padStart(2, "0")}:${String(k % 60).padStart(2, "0")}`;
+function buyukSaatCiz(){
+  const kutu = $("#cookSaat"); if (!kutu) return;
+  if (!cook || !saatler.length) { kutu.innerHTML = ""; return; }
+  const bu = saatler.filter(z => z.anahtar === cookAnahtar()), diger = saatler.filter(z => z.anahtar !== cookAnahtar());
+  kutu.innerHTML = bu.map(z => `<div class="bsaat ${z.caldi ? "doldu" : ""}" data-bid="${z.id}">
+      <div class="bsure"><b>${sureMetni(z) || "Süre doldu!"}</b><span>${z.caldi ? "Sonraki adıma geçebilirsin" : "kalan süre"}</span></div>
+      <div class="bcizgi"><i style="width:${saatYuzde(z)}%"></i></div>
+      <div class="bbtn">${z.caldi ? `<button type="button" data-btamam="${z.id}">Tamam</button>` : `<button type="button" data-bek="${z.id}">+1 dk</button><button type="button" data-btamam="${z.id}">İptal</button>`}</div>
+    </div>`).join("") +
+    diger.map(z => `<button type="button" class="ksaat ${z.caldi ? "doldu" : ""}" data-btamam="${z.id}" data-kid="${z.id}"><b>${sureMetni(z) || "Doldu"}</b><span>${esc(z.ad)}</span><i aria-hidden="true">✕</i></button>`).join("");
+}
+const saatYuzde = z => z.toplam ? Math.max(0, Math.min(100, (1 - (z.bitis - Date.now()) / z.toplam) * 100)) : 100;
+$("#cookSaat").addEventListener("click", e => {
+  const ek = e.target.closest("[data-bek]");
+  if (ek) { const z = saatler.find(x => String(x.id) === ek.dataset.bek); if (z) { z.bitis += 60000; z.toplam += 60000; saveSaatler(); buyukSaatCiz(); } return; }
+  const t = e.target.closest("[data-btamam]"); if (!t) return;
+  saatler = saatler.filter(z => String(z.id) !== t.dataset.btamam); saveSaatler(); saatCiz(); if (cook) cookGoster();
+});
 function saatCiz(){
+  buyukSaatCiz();
   const kutu = $("#saatler"), simdi = Date.now();
   kutu.classList.toggle("acik", saatAcik);
   if (!saatler.length) { kutu.innerHTML = ""; saatAcik = false; return; }
@@ -2535,6 +3103,14 @@ setInterval(() => {
   let degisti = false;
   saatler.forEach(z => { if (!z.caldi && z.bitis <= Date.now()) { z.caldi = true; saatAcik = true; degisti = true; saveSaatler(); zil(); toast(`<span>🔔 <b>${esc(z.ad)}</b>: süre doldu</span>`); } });
   if (degisti) return saatCiz();
+  if (cook) {
+    const k = $("#cookSaat");
+    saatler.forEach(z => {
+      const b = k.querySelector(`[data-bid="${z.id}"] .bsure b`); if (b) b.textContent = sureMetni(z) || "Süre doldu!";
+      const c = k.querySelector(`[data-bid="${z.id}"] .bcizgi i`); if (c) c.style.width = saatYuzde(z) + "%";
+      const m = k.querySelector(`[data-kid="${z.id}"] b`); if (m) m.textContent = sureMetni(z) || "Doldu";
+    });
+  }
   const kutu = $("#saatler");
   if (!saatAcik) {
     const en = [...saatler].sort((a, b) => a.bitis - b.bitis)[0], b = kutu.querySelector(".ozet b");
@@ -2544,6 +3120,79 @@ setInterval(() => {
   }
 }, 1000);
 saatCiz();
+
+// Dil düğmesi: TR ⇄ EN (sayfa yeniden yüklenir)
+$("#dilBtn").textContent = dil === "en" ? "TR" : "EN";
+$("#dilBtn").setAttribute("aria-label", dil === "en" ? "Türkçe'ye geç" : "Switch to English");
+$("#dilBtn").addEventListener("click", () => { try { localStorage.setItem("dil", dil === "en" ? "tr" : "en"); } catch(e) {} location.reload(); });
+
+// --- Bozulacak ürün bildirimi (Web Push) ---
+// Sunucuya sadece son kullanma tarihi olan ürünlerin adı ve tarihi gider. iPhone'da uygulama ana ekrana eklenmiş olmalı (iOS 16.4+).
+const bilKaydet = () => { try { bildirim ? localStorage.setItem("bildirim", JSON.stringify(bildirim)) : localStorage.removeItem("bildirim"); } catch(e) {} };
+const bilDestek = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const b64ToU8 = b64 => { const p = "=".repeat((4 - b64.length % 4) % 4); const r = atob((b64 + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const bilUrunler = () => ingredients.filter(m => skt[m]).map(m => ({ ad: m, skt: skt[m] }));
+function bilSenk(hemen){
+  if (typeof bildirim === "undefined" || !bildirim) return;
+  clearTimeout(bilZaman);
+  bilZaman = setTimeout(async () => {
+    try {
+      const r = await fetch("/api/sef", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ islem: "bildirim", id: bildirim.id, token: bildirim.token, tz: -new Date().getTimezoneOffset(), saat: bildirim.saat, urunler: bilUrunler() }) });
+      // Kayıt sunucuda silinmişse (uzun süre açılmadıysa) izin hâlâ varsa sessizce yeniden kaydol
+      if (r.status === 404 && Notification.permission === "granted") bildirimAc(bildirim.saat, true).catch(() => {});
+    } catch(e) {}
+  }, hemen ? 0 : 2500);
+}
+async function bildirimAc(saat, sessiz){
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), kurulu = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (!bilDestek()) throw new Error(ios && !kurulu ? "iPhone'da bildirim için önce uygulamayı ana ekrana eklemelisin: Safari'de Paylaş ▸ Ana Ekrana Ekle. Sonra ana ekrandaki simgeden açıp tekrar dene." : "Bu tarayıcı bildirimleri desteklemiyor.");
+  const izin = sessiz ? Notification.permission : await Notification.requestPermission();
+  if (izin !== "granted") throw new Error("Bildirim izni verilmedi. Telefonun Ayarlar ▸ Bildirimler bölümünden Dolapta Ne Var?'a izin verip tekrar dene.");
+  const reg = await navigator.serviceWorker.ready;
+  const k = await (await fetch("/api/sef?islem=anahtar")).json().catch(() => ({}));
+  if (!k.anahtar) throw new Error(k.hata || "Bildirim şu an açılamadı, biraz sonra tekrar dene.");
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(k.anahtar) });
+  const d = await api("/api/sef", { islem: "bildirim", id: bildirim && bildirim.id, token: bildirim && bildirim.token, abonelik: sub.toJSON(), tz: -new Date().getTimezoneOffset(), saat, urunler: bilUrunler() });
+  bildirim = { id: d.id, token: d.token, saat }; bilKaydet();
+  return true;
+}
+async function bildirimKapat(){
+  const eski = bildirim; bildirim = null; bilKaydet();
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch(e) {}
+  if (eski) fetch("/api/sef", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ islem: "bildirimSil", id: eski.id, token: eski.token }) }).catch(() => {});
+}
+function bilPanelAc(){
+  bilSaatSecili = bildirim ? bildirim.saat : 10;
+  const ciz = () => { $("#bilSaatler").innerHTML = [9, 12, 18, 20].map(h => `<button type="button" class="opt ${h === bilSaatSecili ? "on" : ""}" data-bsaat="${h}">${String(h).padStart(2, "0")}:00</button>`).join(""); };
+  ciz(); $("#bilSaatler").onclick = e => { const b = e.target.closest("[data-bsaat]"); if (b) { bilSaatSecili = +b.dataset.bsaat; ciz(); } };
+  $("#bilAc").textContent = bildirim ? "Kaydet" : "Bildirimi aç";
+  $("#bilKapat").textContent = bildirim ? "Bildirimi kapat" : "Vazgeç";
+  $("#bilNot").textContent = ""; $("#bilNot").className = "bilnot";
+  $("#bilPanel").hidden = false; $("#bilPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-bilac]")) bilPanelAc(); });
+$("#bilAc").addEventListener("click", async () => {
+  const btn = $("#bilAc"), not = $("#bilNot"); btn.disabled = true; not.className = "bilnot"; not.textContent = "Açılıyor…";
+  try {
+    await bildirimAc(bilSaatSecili);
+    $("#bilPanel").hidden = true; renderAcil(); renderDolap();
+    toast(`<span>🔔 Tamam! Bozulmak üzere olan ürünler için her gün ${String(bilSaatSecili).padStart(2, "0")}:00'de haber vereceğim.</span>`);
+  } catch(err) { not.className = "bilnot err"; not.textContent = err.message; }
+  btn.disabled = false;
+});
+$("#bilKapat").addEventListener("click", async () => {
+  if (bildirim) { await bildirimKapat(); toast("<span>Bildirim kapatıldı.</span>"); }
+  $("#bilPanel").hidden = true; renderAcil(); renderDolap();
+});
+// Bildirime dokununca: bozulacaklarla tarif ara
+function acilAc(){
+  const l = acilListe(); if (!l.length) return;
+  tarifAra([], l); setTimeout(() => $("#results").scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.tip === "acil") acilAc(); });
+if (new URLSearchParams(location.search).get("acil") === "1") { history.replaceState(null, "", location.pathname); setTimeout(acilAc, 900); }
+bilSenk(true);
 
 // --- Tarifi yazdır ---
 function yazdir(r){
@@ -2594,11 +3243,11 @@ function renderIstatistik(){
     <div class="itiles">
       <div><b>${buAyPisen}</b><span>Bu ay pişirdiğin tarif</span></div>
       <div><b>${buAyKurtarilan}</b><span>Bozulmadan kurtardığın malzeme</span></div>
-      <div><b>${haftaKalori ? Math.round(haftaKalori).toLocaleString("tr-TR") : "–"}</b><span>Son 7 günde kalori (porsiyon başı, yaklaşık)</span></div>
+      <div><b>${haftaKalori ? Math.round(haftaKalori).toLocaleString(YEREL) : "–"}</b><span>Son 7 günde kalori (porsiyon başı, yaklaşık)</span></div>
     </div>
     <p class="plabel">Son 7 günde pişirdiklerin</p>
     <div class="ibar" role="img" aria-label="Son 7 günde pişirilen tarif sayısı: ${gunler.map((d, i) => `${KISA[d.getDay()]} ${sayilar[i]}`).join(", ")}">
-      ${gunler.map((d, i) => `<button type="button" class="ib" data-bilgi="${esc(d.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }))}: ${sayilar[i]} tarif">
+      ${gunler.map((d, i) => `<button type="button" class="ib" data-bilgi="${esc(d.toLocaleDateString(YEREL, { weekday: "long", day: "numeric", month: "long" }))}: ${sayilar[i]} tarif">
         <span class="isutun"><i style="height:${sayilar[i] ? Math.max(8, sayilar[i] / enCok * 100) : 0}%"></i></span><small>${KISA[d.getDay()]}</small></button>`).join("")}
     </div>
     <p class="ibilgi" id="iBilgi">Bir güne dokun.</p>
@@ -2644,7 +3293,7 @@ $("#camFile").addEventListener("change", async e => {
   note.className = "camnote"; note.textContent = "Birkaç saniye sürebilir, sayfadan çıkma.";
   try {
     const resim = await kucult(file);
-    const r = await fetch("/api/malzeme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ resim }) });
+    const r = await fetch("/api/malzeme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ resim, dil }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.hata || "Fotoğraf okunamadı, tekrar dene.");
     const yeni = (d.malzemeler || []).filter(m => !ingredients.includes(m));
@@ -2659,7 +3308,47 @@ $("#camFile").addEventListener("change", async e => {
   } catch (err) {
     note.className = "camnote err"; note.textContent = err.message || "Bağlantı hatası, tekrar dene.";
   }
-  btn.disabled = false; yazi.textContent = "Fotoğraftan ekle";
+  btn.disabled = false; yazi.textContent = "Fotoğraf çek";
+});
+
+// --- Market fişi: alınan yiyecekler miktarı ve tahmini son kullanma tarihiyle dolaba girer ---
+$("#fis").addEventListener("click", () => $("#fisFile").click());
+$("#fisFile").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const btn = $("#fis"), note = $("#camNote"), yazi = btn.querySelector("span");
+  btn.disabled = true; yazi.textContent = "Okunuyor…";
+  note.className = "camnote"; note.textContent = "Fiş okunuyor, 10-20 saniye sürebilir. Sayfadan çıkma.";
+  try {
+    const resim = await kucult(file, 2000);
+    const r = await fetch("/api/malzeme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tur: "fis", resim, dil }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.hata || "Fiş okunamadı, tekrar dene.");
+    const urunler = d.urunler || [];
+    if (!urunler.length) { note.className = "camnote err"; note.textContent = "Fişte yiyecek bulamadım. Fişi düz bir yere koyup yakından, aydınlıkta çekmeyi dene."; }
+    else {
+      const once = new Set(ingredients);
+      addIng(urunler.map(u => u.ad).join(","));
+      urunler.forEach(u => {
+        if (!ingredients.includes(u.ad)) return;
+        if (!miktar[u.ad] && u.sayi > 0) miktar[u.ad] = { sayi: u.sayi, birim: u.birim };
+        if (u.gun) { const t = bugunTarih(); t.setDate(t.getDate() + u.gun); skt[u.ad] = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; }
+      });
+      // Alışveriş listesinde olanları "alındı" yap
+      let alinan = 0;
+      shop.forEach(x => { if (!x.ok && urunler.some(u => kelimeEslesir(x.ad, u.ad) || kelimeEslesir(u.ad, x.ad))) { x.ok = true; alinan++; } });
+      if (alinan) { saveShop(); renderShop(); }
+      saveMiktar(); saveSkt(); renderChips();
+      const yeni = urunler.filter(u => !once.has(u.ad)).length;
+      note.className = "camnote ok";
+      note.textContent = `✓ Fişten ${urunler.length} ürün okundu${yeni ? `, ${yeni} tanesi dolaba eklendi` : ""}. Son kullanma tarihleri tahmini, dokunup düzeltebilirsin.${alinan ? ` Alışveriş listesinde ${alinan} ürün alındı olarak işaretlendi.` : ""}`;
+      window.va && window.va("event", { name: "fis", count: urunler.length }); olay("foto");
+    }
+  } catch (err) {
+    note.className = "camnote err"; note.textContent = err.message || "Bağlantı hatası, tekrar dene.";
+  }
+  btn.disabled = false; yazi.textContent = "Fiş tara";
 });
 
 // --- Giriş ekranı: dokununca ya da 2,6 sn sonra kaybolur ---

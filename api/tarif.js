@@ -1,5 +1,5 @@
 import { sinirKontrol } from "./_limit.js";
-import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE, zevkNotu } from "./_gemini.js";
+import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE, zevkNotu , dilIle } from "./_gemini.js";
 
 const OGUNLER = {
   "kahvaltı": "kahvaltılık tarifler (ör. menemen, omlet, pankek, gözleme, kahvaltılık börek, yumurtalı ekmek)",
@@ -21,7 +21,7 @@ const ICECEKLER = {
   "sıcak içecek": "sıcak içecek (salep, sıcak çikolata, sütlü kahveler, bitki çayları, tarçınlı süt, boza değil)"
 };
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ hata: "Sadece POST isteği kabul edilir." });
   if (!process.env.GEMINI_API_KEY) return res.status(500).json({ hata: "Sunucuda GEMINI_API_KEY ayarlanmamış." });
   const sinir = sinirKontrol(req, "tarif", 30, 6);
@@ -73,3 +73,5 @@ Hepsi Türkçe olsun.`;
     return hataCevabi(res, e);
   }
 }
+
+export default dilIle(handler);

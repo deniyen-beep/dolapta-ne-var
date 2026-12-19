@@ -2,11 +2,16 @@
 // POST { islem: "sor" | "degistir" | "menu" | "menuYemek" | "detay" | "sofra" | "asistan" | "neyesem" | "parti", ... }
 // GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
 // GET  ?islem=tarif&id=ab12cd34  → paylaşılan tarif (POST islem "paylas" ile kaydedilir)
+// GET  ?islem=anahtar  → bildirim için genel anahtar
+// POST { islem: "bildirim", id?, token?, abonelik?, tz, saat, urunler: [{ad, skt}] }  → bozulacak ürün bildirimi kaydı/güncelleme
+// POST { islem: "bildirimSil", id, token }
+// GET  ?islem=bildirimTara  → (her saat GitHub zamanlayıcısı çağırır) saati gelen telefonlara "yarın bozuluyor" bildirimi
 // GET  ?islem=foto&q=rice+pudding  → gerçek yemek fotoğrafı: Unsplash (UNSPLASH_ACCESS_KEY) ya da Pexels (PEXELS_API_KEY)
 import { sinirKontrol } from "./_limit.js";
-import { oku, yaz, depoHazir } from "./_depo.js";
+import { oku, yaz, sil, birKez, kumeEkle, kumeCikar, kume, depoHazir } from "./_depo.js";
 import crypto from "node:crypto";
-import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE, zevkNotu } from "./_gemini.js";
+import webpush from "web-push";
+import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE, zevkNotu , dilIle } from "./_gemini.js";
 
 const DEGISIKLIK = {
   "kolay": "daha kolay ve daha az adımlı yap",
@@ -87,7 +92,40 @@ async function unsplashFotosu(q, key) {
   return { url: p.urls.regular, kucuk: p.urls.small, kredi: p.user?.name || "Unsplash", link: `${p.user?.links?.html || "https://unsplash.com"}?${UTM}`, kaynak: "Unsplash", kaynakLink: `https://unsplash.com/?${UTM}`, renk: p.color };
 }
 
+// Buzdolabı için tek bir malzemenin beyaz zeminli gerçek fotoğrafı (raflarda "kesilmiş" gibi durur).
+// Beyaz zemin bulunamazsa fotoğraf vermeyiz; uygulama o malzemede çizimi gösterir.
+const aydinlik = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return 0; const n = parseInt(m[1], 16); return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
+const INSANLI = /\b(person|people|woman|man|men|women|girl|boy|hand|hands|holding|child|face)\b/i;
+async function malzemeFotosu(req, res) {
+  const q = String(req.query?.q || "").toLocaleLowerCase("tr").replace(/[^\p{L}\p{N} '-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  const dil = req.query?.dil === "tr" ? "tr" : "en";
+  const uKey = process.env.UNSPLASH_ACCESS_KEY;
+  if (!q || !uKey) { res.setHeader("Cache-Control", "public, max-age=0, s-maxage=600"); return res.status(200).json({ url: null, anahtar: !!uKey }); }
+  const anahtar = `dnv:mfoto:${dil}:${q}`;
+  const sakla = (v, sn) => { res.setHeader("Cache-Control", `public, max-age=86400, s-maxage=${sn}`); return res.status(200).json(v); };
+  try {
+    if (depoHazir()) { const v = await oku(anahtar); if (v) return sakla(v, 604800); }
+  } catch (e) { console.error(e); }
+  const sinir = sinirKontrol(req, "foto-ara", 150, 30);
+  if (sinir) return res.status(429).json({ url: null, gecici: true });
+  try {
+    const sorgu = dil === "tr" ? `${q} beyaz arka plan` : `${q} isolated white background`;
+    const r = await fetch(`https://api.unsplash.com/search/photos?per_page=20&content_filter=high&query=${encodeURIComponent(sorgu)}${dil === "tr" ? "&lang=tr" : ""}`, {
+      headers: { Authorization: `Client-ID ${uKey}`, "Accept-Version": "v1" }, signal: AbortSignal.timeout(8000)
+    });
+    if (!r.ok) { console.error("Unsplash hatası:", r.status); res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null, gecici: true }); }
+    const sonuc = (await r.json())?.results || [];
+    // İlk sıralardaki, zemini en açık ve içinde insan olmayan fotoğraf
+    const p = sonuc.slice(0, 12).filter(x => aydinlik(x.color) >= 0.8 && !INSANLI.test(`${x.alt_description || ""} ${x.description || ""}`))
+      .sort((a, b) => aydinlik(b.color) - aydinlik(a.color))[0];
+    const v = p ? { url: `${p.urls.raw}&w=320&h=320&fit=crop&crop=entropy&auto=format&q=70`, kredi: p.user?.name || "Unsplash", link: `${p.user?.links?.html || "https://unsplash.com"}?${UTM}`, kaynak: "Unsplash", kaynakLink: `https://unsplash.com/?${UTM}`, renk: p.color } : { url: null };
+    try { if (depoHazir()) await yaz(anahtar, v, v.url ? 30 * 86400 : 7 * 86400); } catch (e) { console.error(e); }
+    return sakla(v, 604800);
+  } catch (e) { console.error(e); res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null, gecici: true }); }
+}
+
 async function yemekFotosu(req, res) {
+  if (req.query?.tur === "malzeme") return malzemeFotosu(req, res);
   const q = String(req.query?.q || "").replace(/[^\p{L}\p{N} '-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60);
   const uKey = process.env.UNSPLASH_ACCESS_KEY;
   const key = process.env.PEXELS_API_KEY;
@@ -138,12 +176,96 @@ function paylasimTarifi(t) {
     ad: kisa(t.ad, 80), emoji: kisa(t.emoji, 8), tur: kisa(t.tur, 10), ogun: kisa(t.ogun, 20), sure: kisa(t.sure, 20), zorluk: kisa(t.zorluk, 10), aciklama: kisa(t.aciklama, 200),
     mutfak: kisa(t.mutfak, 40), bayrak: kisa(t.bayrak, 8), yore: kisa(t.yore, 30), gorsel: kisa(t.gorsel, 80),
     besin: t.besin && typeof t.besin === "object" ? { kalori: +t.besin.kalori || undefined, protein: +t.besin.protein || undefined, karbonhidrat: +t.besin.karbonhidrat || undefined, yag: +t.besin.yag || undefined } : undefined,
+    maliyet: t.maliyet && typeof t.maliyet === "object" && +t.maliyet.toplam > 0 ? { toplam: Math.round(+t.maliyet.toplam), kisiBasi: Math.round(+t.maliyet.kisiBasi) || undefined } : undefined,
     malzemeler: temizListe(t.malzemeler, 30, 120), eksik_malzemeler: [], adimlar: (t.adimlar || []).slice(0, 15).map(a => kisa(a, 400)).filter(Boolean), foto
   };
 }
 
-export default async function handler(req, res) {
+// ---- Bozulacak ürün bildirimi ----
+// Telefon sadece son kullanma tarihi olan ürünlerin adını ve tarihini gönderir (en fazla 60 ürün); 90 gün güncellenmezse silinir.
+const BIL_SURE = 90 * 86400;
+async function vapid() {
+  let v = await oku("vapid");
+  if (!v) { v = webpush.generateVAPIDKeys(); await yaz("vapid", v); }
+  return v;
+}
+const tarihGecerli = t => /^\d{4}-\d{2}-\d{2}$/.test(String(t || ""));
+function bilUrunler(x) {
+  return (Array.isArray(x) ? x : []).filter(u => u && tarihGecerli(u.skt)).slice(0, 60).map(u => ({ ad: String(u.ad ?? "").replace(/\s+/g, " ").trim().slice(0, 40), skt: u.skt })).filter(u => u.ad);
+}
+const gecerliAbonelik = a => a && typeof a.endpoint === "string" && /^https:\/\//.test(a.endpoint) && a.endpoint.length < 800 && a.keys && typeof a.keys.p256dh === "string" && typeof a.keys.auth === "string" ? { endpoint: a.endpoint, keys: { p256dh: a.keys.p256dh.slice(0, 200), auth: a.keys.auth.slice(0, 100) } } : null;
+async function bildirimKaydet(req, res, b) {
+  if (!depoHazir()) return res.status(503).json({ hata: "Bildirimler için sunucuda veri deposu bağlı değil." });
+  const sinir = sinirKontrol(req, "bildirim", 120, 20);
+  if (sinir) return res.status(429).json({ hata: sinir });
+  let id = String(b.id || ""), kayit = /^[A-Za-z0-9_-]{12}$/.test(id) ? await oku("dnv:bil:" + id) : null;
+  if (kayit && kayit.token !== String(b.token || "")) kayit = null;
+  const abonelik = gecerliAbonelik(b.abonelik);
+  if (!kayit) {
+    if (!abonelik) return res.status(404).json({ hata: "Bildirim kaydı bulunamadı.", yeniden: true });
+    id = crypto.randomBytes(9).toString("base64url");
+    kayit = { token: crypto.randomBytes(18).toString("base64url"), t: Date.now() };
+  }
+  if (abonelik) kayit.push = abonelik;
+  const tz = Number(b.tz);
+  kayit.tz = Number.isFinite(tz) && Math.abs(tz) <= 840 ? Math.round(tz) : 180;
+  kayit.saat = Number.isInteger(+b.saat) && +b.saat >= 6 && +b.saat <= 22 ? +b.saat : 10;
+  kayit.urunler = bilUrunler(b.urunler);
+  kayit.guncel = Date.now();
+  await yaz("dnv:bil:" + id, kayit, BIL_SURE);
+  await kumeEkle("dnv:biller", id);
+  return res.status(200).json({ id, token: kayit.token });
+}
+const gunEkle = (gun, n) => new Date(Date.parse(gun + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+async function bildirimTara() {
+  if (!depoHazir()) return 0;
+  const v = await vapid();
+  webpush.setVapidDetails("https://dolapta-ne-var-three.vercel.app", v.publicKey, v.privateKey);
+  let gonderilen = 0;
+  for (const id of await kume("dnv:biller")) {
+    const k = await oku("dnv:bil:" + id);
+    if (!k || !k.push) { await kumeCikar("dnv:biller", id); continue; }
+    const yerel = new Date(Date.now() + (k.tz ?? 180) * 60000), bugun = yerel.toISOString().slice(0, 10), saat = yerel.getUTCHours();
+    // Seçilen saatten sonraki ilk taramada, günde bir kez; gece rahatsız etme
+    if (saat < (k.saat ?? 10) || saat >= 22) continue;
+    const yarin = gunEkle(bugun, 1);
+    const yakin = (k.urunler || []).filter(u => u.skt >= bugun && u.skt <= yarin).sort((a, b) => a.skt.localeCompare(b.skt));
+    if (!yakin.length) continue;
+    if (!(await birKez(`dnv:bh:${id}:${bugun}`, 2 * 86400))) continue;
+    const bugunku = yakin.filter(u => u.skt === bugun);
+    const ilk = yakin[0], ad = ilk.ad.charAt(0).toLocaleUpperCase("tr") + ilk.ad.slice(1);
+    const baslik = yakin.length === 1 ? `${ad} ${ilk.skt === bugun ? "bugün" : "yarın"} bozuluyor` : `${yakin.length} ürün bozulmak üzere`;
+    const govde = yakin.length === 1 ? "Bozulmadan bir tarif bulalım mı? Dokun, hemen önereyim." : `${yakin.slice(0, 4).map(u => u.ad).join(", ")}${yakin.length > 4 ? "…" : ""}${bugunku.length ? ` (${bugunku.length} tanesi bugün)` : ""}. Dokun, bunlarla tarif önereyim.`;
+    try {
+      await webpush.sendNotification(k.push, JSON.stringify({ uygulama: "dolapta", baslik, govde, url: "/?acil=1", tag: "dnv-skt-" + bugun }), { TTL: 6 * 3600, urgency: "normal" });
+      gonderilen++;
+    } catch (e) {
+      if (e.statusCode === 404 || e.statusCode === 410) { await sil("dnv:bil:" + id); await kumeCikar("dnv:biller", id); }
+      else console.error("Bildirim gönderilemedi:", e.statusCode || e.message);
+    }
+  }
+  return gonderilen;
+}
+
+async function handler(req, res) {
   if (req.method === "GET" && req.query?.islem === "foto") return yemekFotosu(req, res);
+  if (req.method === "GET" && req.query?.islem === "anahtar") {
+    if (!depoHazir()) return res.status(503).json({ hata: "Bildirimler için sunucuda veri deposu bağlı değil." });
+    try { return res.status(200).json({ anahtar: (await vapid()).publicKey }); } catch (e) { console.error(e); return res.status(500).json({ hata: "Şu an olmadı, tekrar dene." }); }
+  }
+  if (req.method === "GET" && req.query?.islem === "bildirimTara") {
+    try { return res.status(200).json({ tamam: true, gonderilen: await bildirimTara() }); } catch (e) { console.error(e); return res.status(500).json({ hata: "Tarama yapılamadı." }); }
+  }
+  if (req.method === "POST" && req.body?.islem === "bildirim") {
+    try { return await bildirimKaydet(req, res, req.body); } catch (e) { console.error(e); return res.status(500).json({ hata: "Bildirim şu an kaydedilemedi." }); }
+  }
+  if (req.method === "POST" && req.body?.islem === "bildirimSil") {
+    try {
+      const b = req.body, id = String(b.id || ""), k = /^[A-Za-z0-9_-]{12}$/.test(id) && depoHazir() ? await oku("dnv:bil:" + id) : null;
+      if (k && k.token === String(b.token || "")) { await sil("dnv:bil:" + id); await kumeCikar("dnv:biller", id); }
+      return res.status(200).json({ tamam: true });
+    } catch (e) { console.error(e); return res.status(500).json({ hata: "Şu an olmadı." }); }
+  }
   if (req.method === "GET" && req.query?.islem === "tarif") {
     const id = String(req.query?.id || "");
     if (!/^[A-Za-z0-9_-]{6,16}$/.test(id) || !depoHazir()) return res.status(404).json({ hata: "Tarif bulunamadı." });
@@ -365,3 +487,5 @@ Hepsi Türkçe olsun.`;
     return hataCevabi(res, e);
   }
 }
+
+export default dilIle(handler);

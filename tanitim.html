@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dolapta Ne Var? · Dolabındakini yaz, ne pişireceğini bul</title>
+<meta name="description" content="Dolabındaki malzemeleri yaz ya da fişini tara; Dolapta Ne Var? sana tatlı ve tuzlu tarifler, haftalık menü ve alışveriş listesi hazırlasın. Ücretsiz, telefonuna uygulama gibi eklenir.">
+<meta name="theme-color" content="#3F6B2E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dolapta Ne Var?">
+<meta property="og:description" content="Dolabındakini yaz, ne pişireceğini bul. Gerçek buzdolabı görünümü, fiş tarama, bozulmadan önce hatırlatma ve adım adım pişirme.">
+<meta property="og:image" content="https://dolapta-ne-var-three.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#E7EDE0; --kart:#FFFFFF; --ink:#1B2A17; --muted:#4F6048; --line:#CFD9C3; --soft:#F1F5EB;
+    --yesil:#3F6B2E; --yesil-ink:#FFFFFF; --yaprak:#8DAA45; --koyu:#2F4F28; --domates:#C8452F; --hardal:#E2A23B;
+    --head:"Fredoka",system-ui,sans-serif; --body:"Source Sans 3",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){--bg:#0E1510;--kart:#19261B;--ink:#EEF4EA;--muted:#AEC0A6;--line:#33483A;--soft:#213024;--yesil:#8DB85A;--yesil-ink:#10180F}
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);font-size:17px;line-height:1.5;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  .ic{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* Üst */
+  .ust{display:flex;align-items:center;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top)) 0 8px}
+  .marka{display:flex;align-items:center;gap:10px;font:600 19px var(--head);text-decoration:none}
+  .marka img{width:38px;height:38px}
+  .dil{border:1.5px solid var(--line);background:var(--kart);color:var(--ink);border-radius:10px;padding:7px 11px;font:700 13px var(--body);letter-spacing:.05em;cursor:pointer}
+
+  /* Kahraman */
+  .kahraman{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:40px 0 64px}
+  .miknatis{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:22px}
+  .kelime{display:flex;gap:4px}
+  .mg{display:inline-grid;place-items:center;min-width:.74em;height:1.1em;padding:0 .06em;border-radius:.16em;font:700 clamp(40px,7vw,68px)/1 var(--head);color:#fff;
+    transform:rotate(var(--r));box-shadow:0 4px 0 rgba(0,0,0,.18),inset 0 -4px 0 rgba(0,0,0,.12);animation:yapis .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 45ms)}
+  @keyframes yapis{from{transform:translateY(-30px) rotate(0);opacity:0}to{transform:rotate(var(--r));opacity:1}}
+  .c0{background:#3F6B2E}.c1{background:#8DAA45;color:#1F2A10}.c2{background:#5E8C3A}.c3{background:#2F4F28}.c4{background:#A9C468;color:#1F2A10}
+  .kahraman h1{font:600 clamp(26px,3.4vw,36px)/1.2 var(--head);letter-spacing:-.01em;max-width:18ch}
+  .kahraman p.alt{margin-top:14px;font-size:19px;color:var(--muted);max-width:40ch}
+  .butonlar{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;gap:10px;border-radius:16px;padding:15px 24px;font:600 18px var(--head);text-decoration:none;border:0;cursor:pointer}
+  .btn.ana{background:var(--yesil);color:var(--yesil-ink);box-shadow:0 10px 24px -10px rgba(47,79,40,.7)}
+  .btn.ikinci{background:var(--kart);color:var(--ink);border:1.5px solid var(--line)}
+  .rozetler{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:15px;color:var(--muted)}
+  .rozetler span::before{content:"✓ ";color:var(--yesil);font-weight:700}
+
+  /* Telefonlar */
+  .sahne{position:relative;height:600px}
+  .tel{position:absolute;width:260px;border-radius:38px;padding:9px;background:#101512;box-shadow:0 30px 60px -24px rgba(0,0,0,.55),inset 0 0 0 2px #2A322C}
+  .tel img{border-radius:30px;width:100%;height:auto}
+  .tel.t1{left:6%;top:30px;transform:rotate(-6deg);z-index:2}
+  .tel.t2{right:2%;top:0;transform:rotate(5deg)}
+  .not{position:absolute;z-index:3;left:-2%;bottom:46px;width:190px;padding:16px 14px 18px;background:#FFF3A8;color:#3A3000;transform:rotate(-4deg);border-radius:2px 2px 16px 2px;box-shadow:0 14px 22px -12px rgba(0,0,0,.45);font:600 17px/1.3 var(--head)}
+  .not::before{content:"";position:absolute;left:50%;top:-9px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FF8A73,#C8452F);box-shadow:0 2px 3px rgba(0,0,0,.3)}
+  .not small{display:block;font:400 14px var(--body);margin-top:4px}
+
+  /* Özellikler */
+  section{padding:56px 0}
+  .baslik{font:600 clamp(28px,4vw,40px)/1.15 var(--head);letter-spacing:-.01em;max-width:22ch}
+  .baslik-alt{margin-top:10px;color:var(--muted);font-size:18px;max-width:52ch}
+  .ozellikler{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+  .oz{background:var(--kart);border-radius:22px;padding:22px;box-shadow:0 1px 2px rgba(27,42,23,.06),0 10px 26px -18px rgba(27,42,23,.35)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .oz{box-shadow:none;border:1px solid var(--line)}}
+  .oz .em{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:var(--soft)}
+  .oz h3{font:600 20px var(--head);margin-top:14px}
+  .oz p{margin-top:6px;color:var(--muted);font-size:16px}
+
+  /* Ekran şeridi */
+  .serit{display:flex;gap:18px;overflow-x:auto;padding:28px 20px 12px;margin:0 -20px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .serit::-webkit-scrollbar{display:none}
+  .serit figure{flex:0 0 220px;scroll-snap-align:center}
+  .serit .tel{position:static;width:220px;transform:none;border-radius:32px;padding:8px}
+  .serit .tel img{border-radius:25px}
+  .serit figcaption{margin-top:12px;text-align:center;font:600 16px var(--head)}
+
+  /* Kurulum */
+  .kurulum{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+  .kur{background:var(--kart);border-radius:22px;padding:24px;border:1.5px solid var(--line)}
+  .kur h3{font:600 21px var(--head);display:flex;align-items:center;gap:10px}
+  .kur ol{list-style:none;counter-reset:a;margin-top:14px;display:grid;gap:12px}
+  .kur li{counter-increment:a;position:relative;padding-left:44px;min-height:32px}
+  .kur li::before{content:counter(a);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:600 16px var(--head);background:var(--yesil);color:var(--yesil-ink)}
+  .kur b{font-weight:700}
+
+  /* Son çağrı */
+  .son{margin:24px 0 0;padding:44px 28px;border-radius:30px;text-align:center;color:#fff;background:linear-gradient(135deg,#2F4F28,#3F6B2E 60%,#5E8C3A);position:relative;overflow:hidden}
+  .son h2{font:600 clamp(26px,4vw,38px)/1.2 var(--head)}
+  .son p{margin-top:10px;opacity:.9;font-size:18px}
+  .son .btn{margin-top:24px;background:#fff;color:#2F4F28}
+  .son::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+  footer{padding:36px 0 calc(36px + env(safe-area-inset-bottom));font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+
+  @media (max-width:860px){
+    .kahraman{grid-template-columns:1fr;padding-top:20px;gap:24px}
+    .sahne{height:520px;max-width:420px;width:100%;margin:0 auto}
+    .tel{width:220px}
+    .tel.t1{left:0}
+    .ozellikler{grid-template-columns:1fr 1fr}
+    .kurulum{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    .ic{padding:0 16px}
+    .ozellikler{grid-template-columns:1fr}
+    .sahne{height:470px}
+    .tel{width:196px;border-radius:32px;padding:7px}.tel img{border-radius:26px}
+    .not{width:164px;font-size:15px;bottom:20px}
+    .btn{width:100%;justify-content:center}
+    section{padding:40px 0}
+    .serit{margin:0 -16px;padding-left:16px;padding-right:16px}
+  }
+  @media (prefers-reduced-motion:reduce){.mg{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="ic">
+  <header class="ust">
+    <a class="marka" href="/tanitim.html"><img src="/logo.png" alt="" width="38" height="38"><span>Dolapta Ne Var?</span></a>
+    <button class="dil" id="dil" type="button">EN</button>
+  </header>
+
+  <main>
+    <div class="kahraman">
+      <div>
+        <div class="miknatis" id="miknatis" aria-hidden="true"></div>
+        <h1 data-en="Type what's in your fridge. Find out what to cook.">Dolabındakini yaz, ne pişireceğini bul.</h1>
+        <p class="alt" data-en="Sweet and savory recipes from what you already have, a weekly menu, a smart shopping list and a reminder before anything goes off.">Elindeki malzemelerle tatlı ve tuzlu tarifler, haftalık menü, akıllı alışveriş listesi ve bozulmadan önce hatırlatma.</p>
+        <div class="butonlar">
+          <a class="btn ana" href="/" data-en="Open the app">Uygulamayı aç <span aria-hidden="true">→</span></a>
+          <a class="btn ikinci" href="#kurulum" data-en="Add to your phone">Telefonuna ekle</a>
+        </div>
+        <div class="rozetler"><span data-en="Free">Ücretsiz</span><span data-en="No sign-up">Üyelik yok</span><span data-en="Works like an app">Uygulama gibi çalışır</span></div>
+      </div>
+      <div class="sahne" aria-hidden="true">
+        <div class="tel t2"><img src="/tanitim/dolap.webp" alt="" width="585" height="1266"></div>
+        <div class="tel t1"><img src="/tanitim/ana.webp" alt="" width="585" height="1266"></div>
+        <div class="not"><span data-en="Chicken expires tomorrow!">Tavuk yarın bozuluyor!</span><small data-en="Let's find a recipe 🍗">Bir tarif bulalım mı? 🍗</small></div>
+      </div>
+    </div>
+
+    <section>
+      <h2 class="baslik" data-en="Everything your kitchen needs, in one app">Mutfağın ihtiyacı olan her şey tek uygulamada</h2>
+      <p class="baslik-alt" data-en="No more staring into the fridge wondering what to make.">Buzdolabının önünde “ne yapsam?” diye düşünmeye son.</p>
+      <div class="ozellikler">
+        <div class="oz"><div class="em">🧊</div><h3 data-en="A fridge that looks real">Gerçek gibi buzdolabı</h3><p data-en="Freezer, glass shelves, crisper and door racks. See everything you have at a glance.">Dondurucu, cam raflar, sebzelik ve kapak rafları. Neyin olduğunu tek bakışta gör.</p></div>
+        <div class="oz"><div class="em">🧾</div><h3 data-en="Scan your receipt">Fişini tara</h3><p data-en="Snap your grocery receipt; items go into the fridge with amounts and expiry dates.">Market fişinin fotoğrafını çek; aldıkların miktarı ve son kullanma tarihiyle dolaba girsin.</p></div>
+        <div class="oz"><div class="em">🔔</div><h3 data-en="Reminders before things go off">Bozulmadan haber ver</h3><p data-en="Milk expiring tomorrow? You get a notification and a recipe idea.">Süt yarın mı bozuluyor? Bildirim gelir, hemen bir tarif önerilir.</p></div>
+        <div class="oz"><div class="em">🙌</div><h3 data-en="Hands-free cooking">Eller serbest pişirme</h3><p data-en="Steps are read aloud; say “next”. Big timers count down right under each step.">Adımlar sesli okunur, “sonraki” demen yeter. Büyük zamanlayıcı adımın altında sayar.</p></div>
+        <div class="oz"><div class="em">📅</div><h3 data-en="Weekly menu and shopping">Haftalık menü ve alışveriş</h3><p data-en="A 7-day plan from your fridge, with a shopping list sorted by aisle.">Dolabına göre 7 günlük plan ve reyonlara göre sıralı alışveriş listesi.</p></div>
+        <div class="oz"><div class="em">💬</div><h3 data-en="Your kitchen assistant">Mutfak asistanın</h3><p data-en="Ask what to swap, what's cheapest, what to cook for guests.">“Yumurta yerine ne koyarım?”, “En ekonomik yemek hangisi?” Sor, cevaplasın.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="baslik" data-en="Take a look">Bir göz at</h2>
+      <div class="serit">
+        <figure><div class="tel"><img src="/tanitim/ana.webp" alt="" loading="lazy" width="585" height="1266"></div><figcaption data-en="Add ingredients">Malzemeni ekle</figcaption></figure>
+        <figure><div class="tel"><img src="/tanitim/tarif.webp" alt="" loading="lazy" width="585" height="1266"></div><figcaption data-en="Get a recipe">Tarifini al</figcaption></figure>
+        <figure><div class="tel"><img src="/tanitim/pisir.webp" alt="" loading="lazy" width="585" height="1266"></div><figcaption data-en="Cook step by step">Adım adım pişir</figcaption></figure>
+        <figure><div class="tel"><img src="/tanitim/dolap.webp" alt="" loading="lazy" width="585" height="1266"></div><figcaption data-en="Open your fridge">Buzdolabını aç</figcaption></figure>
+        <figure><div class="tel"><img src="/tanitim/koyu.webp" alt="" loading="lazy" width="585" height="1266"></div><figcaption data-en="Dark mode">Gece modu</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="kurulum">
+      <h2 class="baslik" data-en="Add it to your phone in 3 steps">3 adımda telefonuna ekle</h2>
+      <p class="baslik-alt" data-en="No app store needed. It sits on your home screen and opens like a normal app.">Uygulama mağazasına gerek yok. Ana ekranda durur, normal bir uygulama gibi açılır.</p>
+      <div class="kurulum">
+        <div class="kur">
+          <h3>📱 iPhone</h3>
+          <ol>
+            <li data-en="Open the app in <b>Safari</b>.">Uygulamayı <b>Safari</b>'de aç.</li>
+            <li data-en="Tap the <b>Share</b> button (square with an arrow) at the bottom.">Alttaki <b>Paylaş</b> düğmesine (ok çıkan kare) dokun.</li>
+            <li data-en="Choose <b>Add to Home Screen</b>, then <b>Add</b>.">Aşağı kaydırıp <b>Ana Ekrana Ekle</b>'yi, sonra <b>Ekle</b>'yi seç.</li>
+          </ol>
+        </div>
+        <div class="kur">
+          <h3>🤖 Android</h3>
+          <ol>
+            <li data-en="Open the app in <b>Chrome</b>.">Uygulamayı <b>Chrome</b>'da aç.</li>
+            <li data-en="Tap the <b>⋮</b> menu at the top right.">Sağ üstteki <b>⋮</b> menüsüne dokun.</li>
+            <li data-en="Choose <b>Install app</b> or <b>Add to Home screen</b>.">"<b>Uygulamayı yükle</b>" ya da "<b>Ana ekrana ekle</b>"yi seç.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <div class="son">
+      <h2 data-en="What's in your fridge tonight?">Bu akşam dolabında ne var?</h2>
+      <p data-en="Find out in 10 seconds.">10 saniyede öğren.</p>
+      <a class="btn" href="/" data-en="Open the app →">Uygulamayı aç →</a>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2026 Dolapta Ne Var?</span>
+    <span><a href="/gizlilik.html" data-en="Privacy policy">Gizlilik politikası</a></span>
+  </footer>
+</div>
+<script>
+  // Mıknatıs harfler
+  (function(){
+    let i = 0;
+    document.getElementById("miknatis").innerHTML = "Dolapta Ne Var?".split(" ").map(k => `<span class="kelime">${Array.from(k).map(h => { const r = ((i * 37) % 9) - 4, c = (i * 3) % 5; return `<span class="mg c${c}" style="--r:${r}deg;--i:${i++}">${h}</span>`; }).join("")}</span>`).join("");
+  })();
+  // Türkçe / English
+  (function(){
+    const kayit = (() => { try { return localStorage.getItem("dil"); } catch(e) { return null; } })();
+    const q = new URLSearchParams(location.search).get("lang");
+    let dil = q === "en" || q === "tr" ? q : kayit || (/^tr\b/i.test(navigator.language || "tr") ? "tr" : "en");
+    const btn = document.getElementById("dil");
+    const tr = new Map();
+    function uygula(){
+      document.documentElement.lang = dil;
+      document.querySelectorAll("[data-en]").forEach(e => { if (!tr.has(e)) tr.set(e, e.innerHTML); e.innerHTML = dil === "en" ? e.dataset.en : tr.get(e); });
+      btn.textContent = dil === "en" ? "TR" : "EN";
+      document.title = dil === "en" ? "Dolapta Ne Var? · Type what's in your fridge, find out what to cook" : "Dolapta Ne Var? · Dolabındakini yaz, ne pişireceğini bul";
+    }
+    btn.addEventListener("click", () => { dil = dil === "en" ? "tr" : "en"; try { localStorage.setItem("dil", dil); } catch(e) {} uygula(); });
+    if (dil === "en") uygula();
+  })();
+</script>
+</body>
+</html>
