@@ -1,5 +1,5 @@
 // Şef servisi: tarif hakkında soru, tarifi değiştirme, haftalık menü, menüden tam tarif
-// POST { islem: "sor" | "degistir" | "menu" | "detay" | "sofra" | "asistan" | "neyesem" | "parti", ... }
+// POST { islem: "sor" | "degistir" | "menu" | "menuYemek" | "detay" | "sofra" | "asistan" | "neyesem" | "parti", ... }
 // GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
 // GET  ?islem=foto&q=rice+pudding  → gerçek yemek fotoğrafı: Unsplash (UNSPLASH_ACCESS_KEY) ya da Pexels (PEXELS_API_KEY)
 import { sinirKontrol } from "./_limit.js";
@@ -173,19 +173,35 @@ Hepsi Türkçe olsun.`;
       if (sinir) return res.status(429).json({ hata: sinir });
       const malz = temizListe(b.malzemeler);
       const ramazan = !!b.ramazan;
-      const prompt = `Sen pratik bir Türk ev aşçısısın. Pazartesiden pazara 7 günlük ev menüsü hazırla: her gün ${ramazan ? "1 sahur ve 1 iftar (Ramazan menüsü: sahurda tok tutan ve susatmayan yemekler, iftarda çorba ağırlıklı geleneksel sofra)" : "1 kahvaltı ve 1 akşam yemeği"}.
+      const prompt = `Sen pratik bir Türk ev aşçısısın. Pazartesiden pazara 7 günlük ev menüsü hazırla: her gün ${ramazan ? "1 sahur ve 1 iftar (Ramazan menüsü: sahurda tok tutan ve susatmayan yemekler, iftarda çorba ağırlıklı geleneksel sofra)" : "1 kahvaltı, 1 öğle yemeği (pratik, hafif ya da işe/okula götürülebilir) ve 1 akşam yemeği"}.
 ${malz.length ? `Evdeki malzemeler: ${malz.join(", ")}. Bunları öncelikle kullan.` : ""}
 ${tercihKurallari(b.tercih)}
 Yemekler birbirini tekrar etmesin, Türk mutfağı ağırlıklı ama çeşitli olsun, hafta içi pratik, hafta sonu biraz daha özel.
 Ayrıca evde olmayan ve menü için alınması gereken temel malzemelerin listesini çıkar (en fazla 20).
 SADECE şu JSON nesnesini döndür:
-{"gunler": [{"gun": "Pazartesi", "kahvalti": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım (en fazla 8 kelime), "gorsel": fotoğraf aramak için İngilizce kısa ifade (örn. "turkish menemen eggs")}, "aksam": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım, "gorsel": İngilizce kısa ifade}}], "alisveris": string listesi}
+{"gunler": [{"gun": "Pazartesi", "kahvalti": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım (en fazla 8 kelime), "gorsel": fotoğraf aramak için İngilizce kısa ifade (örn. "turkish menemen eggs")}, "ogle": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım, "gorsel": İngilizce kısa ifade}, "aksam": {"ad": string, "emoji": tek emoji, "kisa": kısa tanım, "gorsel": İngilizce kısa ifade}}], "alisveris": string listesi}
 Yemekler gerçek, bilinen yemekler olsun; tuhaf karışımlar uydurma.
-${ramazan ? '"kahvalti" alanına sahur yemeğini, "aksam" alanına iftar yemeğini yaz.' : ""}
+${ramazan ? '"kahvalti" alanına sahur yemeğini, "aksam" alanına iftar yemeğini yaz, "ogle" alanını boş nesne bırak.' : ""}
 Hepsi Türkçe olsun.`;
-      const menu = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.9, maxTokens: 3000 }, { dogrula: m => !!(m && Array.isArray(m.gunler) && m.gunler.length >= 5) });
+      const menu = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.9, maxTokens: 4500 }, { dogrula: m => !!(m && Array.isArray(m.gunler) && m.gunler.length >= 5) });
       if (menu && typeof menu === "object") menu.ramazan = ramazan;
       return res.status(200).json({ menu });
+    }
+
+    if (b.islem === "menuYemek") {
+      const sinir = sinirKontrol(req, "sef", 40, 8);
+      if (sinir) return res.status(429).json({ hata: sinir });
+      const OGUN = { kahvalti: b.ramazan ? "sahur" : "kahvaltı", ogle: "öğle yemeği", aksam: b.ramazan ? "iftar" : "akşam yemeği" };
+      const ogun = OGUN[b.ogun]; if (!ogun) return res.status(400).json({ hata: "Geçersiz öğün." });
+      const mevcut = temizListe(b.mevcut, 30, 60), malz = temizListe(b.malzemeler);
+      const prompt = `Sen pratik bir Türk ev aşçısısın. Haftalık menüde ${String(b.gun || "").slice(0, 12)} günü için yeni bir ${ogun} öner.
+Menüde zaten olan yemekler (bunlardan FARKLI olsun): ${mevcut.join(", ") || "yok"}.
+${malz.length ? `Evdeki malzemeler: ${malz.join(", ")}. Mümkünse bunları kullan.` : ""}
+${tercihKurallari(b.tercih)}
+Gerçek, bilinen bir yemek öner; tuhaf karışımlar uydurma.
+SADECE şu JSON nesnesini döndür: {"ad": string, "emoji": tek emoji, "kisa": en fazla 8 kelimelik tanım, "gorsel": fotoğraf aramak için İngilizce kısa ifade}`;
+      const yemek = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 1.0, maxTokens: 400, timeout: 25000 }, { sure: 40000, dogrula: x => !!(x && x.ad) });
+      return res.status(200).json({ yemek: { ad: String(yemek.ad), emoji: yemek.emoji, kisa: yemek.kisa, gorsel: yemek.gorsel } });
     }
 
     if (b.islem === "sofra") {
@@ -193,9 +209,18 @@ Hepsi Türkçe olsun.`;
       if (sinir) return res.status(429).json({ hata: sinir });
       const kisi = Math.min(20, Math.max(2, parseInt(b.kisi) || 6));
       const saat = [1, 2, 3].includes(+b.saat) ? +b.saat : 2;
+      const OZEL = {
+        "yılbaşı": "Yılbaşı sofrası: 1 meze ya da başlangıç, 1 gösterişli ana yemek (ör. fırında hindi ya da tavuk, etli bir fırın yemeği), 1 yan yemek ya da salata, 1 yılbaşına yakışan tatlı",
+        "bayram": "Bayram sofrası: 1 çorba, 1 et yemeği, 1 pilav ya da börek, 1 şerbetli ya da sütlü geleneksel tatlı",
+        "pazar kahvaltısı": "Pazar kahvaltısı sofrası: 1 sıcak yumurtalı yemek (menemen, sucuklu yumurta gibi), 1 hamur işi (pişi, gözleme, börek), 1 soğuk tabak ya da ezme, 1 tatlı ya da reçel/içecek",
+        "doğum günü": "Doğum günü sofrası: 1 doğum günü pastası ya da kek, 2 tuzlu atıştırmalık (ör. mini sandviç, poğaça, börek), 1 alkolsüz içecek",
+        "iftar": "İftar sofrası: 1 çorba, 1 ana yemek, 1 yan yemek (pilav, salata ya da zeytinyağlı), 1 hafif tatlı",
+        "davet": "Misafir sofrası: 1 çorba ya da başlangıç, 1 ana yemek, 1 yan yemek (pilav, salata ya da zeytinyağlı), 1 tatlı"
+      };
+      const ozel = OZEL[b.ozel] ? b.ozel : "davet";
       const malz = temizListe(b.malzemeler);
       const prompt = `Sen misafir sofraları kurmayı çok iyi bilen bir Türk ev şefisin. ${kisi} kişilik bir misafir sofrası hazırla. Hazırlık için toplam ${saat === 3 ? "3 saat ya da daha fazla" : saat + " saat"} zaman var; tarifler bu sürede birlikte yetişebilsin.
-Sofra 4 parçadan oluşsun, bu sırayla: 1 çorba ya da başlangıç, 1 ana yemek, 1 yan yemek (pilav, salata ya da zeytinyağlı), 1 tatlı. Birbirine yakışsınlar.
+Sofra 4 parçadan oluşsun, bu sırayla: ${OZEL[ozel]}. Birbirine yakışsınlar. Her tarife "bolum" alanında sofradaki yerini yaz (örn. "Çorba", "Ana yemek", "Tatlı").
 ${malz.length ? `Evdeki malzemeler: ${malz.join(", ")}. Bunları öncelikle kullan; gerekli diğer malzemeleri "eksik_malzemeler" listesine yaz.` : ""}
 ${tercihKurallari(b.tercih, { kisiSatiri: false })}
 Bütün malzeme miktarlarını ${kisi} kişiye göre hesapla.
@@ -203,10 +228,10 @@ ${TURK_MUTFAGI}
 ${KALITE}
 Ayrıca ev sahibi için kısa bir hazırlık sırası öner (en fazla 5 madde: önce ne yapılmalı).
 SADECE şu JSON nesnesini döndür:
-{"plan": string listesi, "tarifler": [4 tarif, her biri ${TARIF_SEMASI}]}
+{"plan": string listesi, "tarifler": [4 tarif, her biri ${TARIF_SEMASI} ve ek olarak "bolum": string]}
 Hepsi Türkçe olsun.`;
       const sofra = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.8, maxTokens: 6000, timeout: 50000 }, { sure: 55000, dogrula: x => !!(x && Array.isArray(x.tarifler) && x.tarifler.length >= 3) });
-      return res.status(200).json({ sofra: { plan: metinListesi(sofra.plan), tarifler: gecerliTarifler(sofra.tarifler) } });
+      return res.status(200).json({ sofra: { plan: metinListesi(sofra.plan), tarifler: gecerliTarifler(sofra.tarifler), ozel } });
     }
 
     if (b.islem === "detay") {
