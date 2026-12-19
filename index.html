@@ -234,7 +234,7 @@
   .shopbar{display:flex;gap:8px;margin-top:14px}
 
   /* Pişirme modu */
-  #cook{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;color:#fff;background:#17324D;
+  #cook{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;color:#fff;background:#17324D;
     padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
   #cook[hidden]{display:none}
   #cook .top{display:flex;align-items:center;gap:12px}
@@ -1492,6 +1492,7 @@ $("#cookTimer").addEventListener("click", () => {
 });
 function pisir(r){
   if (!(r.adimlar||[]).length) return;
+  document.querySelectorAll(".sheet").forEach(x => { x.hidden = true; });
   cook = { r, i: 0 }; cookGoster(); $("#cook").hidden = false; document.body.style.overflow = "hidden"; ekranAcik();
 }
 function cookKapat(){
@@ -1724,6 +1725,8 @@ const SOFRA_AD = ["Çorba ya da başlangıç", "Ana yemek", "Yan yemek", "Tatlı
 function renderSofra(){
   const out = $("#sofraOut");
   if (!sofra || !Array.isArray(sofra.tarifler) || !sofra.tarifler.length) { out.innerHTML = ""; return; }
+  sofra.plan = Array.isArray(sofra.plan) ? sofra.plan.filter(x => typeof x === "string") : [];
+  sofra.tarifler = sofra.tarifler.filter(t => t && t.ad);
   const eksik = [...new Set(sofra.tarifler.flatMap(t => t.eksik_malzemeler || []).filter(Boolean))];
   out.innerHTML = `<div class="card"><label class="t">${esc(sofra.kisi || "")} kişilik sofran</label>
       ${(sofra.plan || []).length ? `<p class="plabel">Hazırlık sırası</p><ol class="steps">${sofra.plan.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
@@ -1816,19 +1819,41 @@ function tanitimKapat(){ $("#tanitim").hidden = true; try { localStorage.setItem
 $("#tIleri").addEventListener("click", () => { if (tSira < TANITIM.length - 1) { tSira++; tanitimGoster(); } else tanitimKapat(); });
 $("#tAtla").addEventListener("click", tanitimKapat);
 function tanitimGerekirse(){ let g = true; try { g = !localStorage.getItem("tanitim"); } catch(e) {} if (g) { tSira = 0; tanitimGoster(); $("#tanitim").hidden = false; } }
-if (sofra) renderSofra();
+try { if (sofra) renderSofra(); } catch(e) { sofra = null; try { localStorage.removeItem("sofra"); } catch(_) {} }
 
 // --- Pişirdikten sonra dolabı güncelle ---
 const SAYI_KELIME = { "çeyrek": .25, "yarım": .5, "bir": 1, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi": 7, "sekiz": 8, "dokuz": 9, "on": 10 };
-const BIRIMLER = [["kg",/\b(kg|kilo|kilogram)\b/],["gram",/\b(gr|gram|g)\b/],["litre",/\b(litre|lt|l)\b/],["ml",/\b(ml|mililitre)\b/],["su bardağı",/su bardağı|bardak/],["yemek kaşığı",/yemek kaşığı/],["paket",/paket/],["adet",/\b(adet|tane)\b/]];
+const BIRIM_KALIP = /^(kg|kilogram|kilo|gram|gr|g|litre|lt|l|ml|mililitre|su bardağı|bardak|yemek kaşığı|tatlı kaşığı|çay kaşığı|paket|adet|tane|demet|diş)(?![\p{L}])/u;
+const BIRIM_AD = { kg:"kg", kilogram:"kg", kilo:"kg", gram:"gram", gr:"gram", g:"gram", litre:"litre", lt:"litre", l:"litre", ml:"ml", mililitre:"ml", "su bardağı":"su bardağı", bardak:"su bardağı", "yemek kaşığı":"yemek kaşığı", "tatlı kaşığı":"tatlı kaşığı", "çay kaşığı":"çay kaşığı", paket:"paket", adet:"adet", tane:"adet", demet:"demet", "diş":"diş" };
+const regKac = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Tarif satırından kullanılan miktarı okur: "1 paket (250 gram) tereyağı" → 1 paket
 function kullanilan(metin){
-  const t = " " + String(metin).toLocaleLowerCase("tr") + " ";
-  let sayi = null;
-  const m = t.match(/(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?/);
-  if (m) sayi = m[2] ? (+m[1].replace(",", ".")) / (+m[2]) : +m[1].replace(",", ".");
-  else { for (const [k, v] of Object.entries(SAYI_KELIME)) if (new RegExp(`(^|\\s)${k}(\\s|$)`).test(t)) { sayi = v; break; } }
-  const b = BIRIMLER.find(([, r]) => r.test(t));
-  return { sayi, birim: b ? b[0] : "adet" };
+  const t = String(metin).toLocaleLowerCase("tr");
+  let sayi = null, son = -1;
+  const m = t.match(/(\d+(?:[.,]\d+)?)(?:\s*([\/-])\s*(\d+(?:[.,]\d+)?))?/);
+  if (m) {
+    const a = +m[1].replace(",", "."), b = m[3] ? +m[3].replace(",", ".") : null;
+    sayi = m[2] === "/" && b ? a / b : a;   // "1/2" kesir, "2-3" aralıkta küçüğü
+    son = m.index + m[0].length;
+  } else {
+    for (const [k, v] of Object.entries(SAYI_KELIME)) {
+      const r = new RegExp(`(^|[^\\p{L}])${k}(?![\\p{L}])`, "u").exec(t);
+      if (r) { sayi = v; son = r.index + r[0].length; break; }
+    }
+  }
+  let birim = "adet";
+  if (son >= 0) { const u = t.slice(son).trimStart().match(BIRIM_KALIP); if (u) birim = BIRIM_AD[u[1]] || u[1]; }
+  return { sayi, birim };
+}
+// Dolaptaki malzeme tarif satırında geçiyor mu? Kısa adlar (su, un, et, tuz) tam kelime olmalı
+function malzemeGeciyor(satir, ad){
+  // "su bardağı", "yemek kaşığı" gibi ölçüler malzeme sanılmasın
+  const t = String(satir).toLocaleLowerCase("tr").replace(/su bardağı|yemek kaşığı|tatlı kaşığı|çay kaşığı|kahve fincanı/g, " "), a = ad.toLocaleLowerCase("tr");
+  const tam = new RegExp(`(^|[^\\p{L}])${regKac(a)}(?![\\p{L}])`, "u");
+  if (tam.test(t)) return true;
+  // Türkçe ekler için (domates → domatesi) sadece 4+ harfli adlarda başlangıç sınırı yeter
+  const kok = a.split(" ")[0];
+  return kok.length >= 4 && new RegExp(`(^|[^\\p{L}])${regKac(kok)}`, "u").test(t);
 }
 function cevir(sayi, from, to){
   if (from === to) return sayi;
@@ -1840,8 +1865,7 @@ let dgSatirlar = [];
 function dolapGuncelleAc(r){
   const malz = (r.malzemeler || []).map(String);
   dgSatirlar = ingredients.map(ad => {
-    const kok = ad.split(" ")[0];
-    const satir = malz.find(x => { const t = x.toLocaleLowerCase("tr"); return t.includes(ad) || (kok.length >= 4 && t.includes(kok)); });
+    const satir = malz.find(x => malzemeGeciyor(x, ad));
     if (!satir) return null;
     const var_ = miktar[ad], k = kullanilan(satir);
     let yeni = null;
@@ -1871,7 +1895,7 @@ $("#dgX").addEventListener("click", () => { $("#dolapGun").hidden = true; });
 let nyGecmis = [], nyTarif = null;
 function nyAltYazi(){
   const h = new Date().getHours();
-  $("#nyAlt").textContent = h < 11 ? "Sabah: dolabına göre bir kahvaltı önerelim." : h < 16 ? "Öğlen: dolabına göre bir öğle yemeği önerelim." : h < 21 ? "Akşam: dolabına göre bir akşam yemeği önerelim." : "Gece: hafif bir atıştırmalık ya da tatlı önerelim.";
+  $("#nyAlt").textContent = h < 5 || h >= 21 ? "Gece: hafif bir atıştırmalık ya da tatlı önerelim." : h < 11 ? "Sabah: dolabına göre bir kahvaltı önerelim." : h < 16 ? "Öğlen: dolabına göre bir öğle yemeği önerelim." : h < 21 ? "Akşam: dolabına göre bir akşam yemeği önerelim." : "Gece: hafif bir atıştırmalık ya da tatlı önerelim.";
 }
 async function neYesem(){
   const out = $("#nyOut"), btn = $("#nyGo");
@@ -1902,6 +1926,9 @@ $("#pTema").addEventListener("click", e => { const v = e.target.dataset.tema; if
 function renderParti(){
   const out = $("#partiOut");
   if (!parti || !Array.isArray(parti.tarifler) || !parti.tarifler.length) { out.innerHTML = ""; return; }
+  parti.ipuclari = Array.isArray(parti.ipuclari) ? parti.ipuclari.filter(x => typeof x === "string") : [];
+  parti.alisveris = Array.isArray(parti.alisveris) ? parti.alisveris.filter(x => typeof x === "string") : [];
+  parti.tarifler = parti.tarifler.filter(t => t && t.ad);
   out.innerHTML = `<div class="card"><label class="t">${esc(parti.kisi)} kişilik ${esc(parti.tema || "parti")}</label>
       ${(parti.ipuclari || []).length ? `<p class="plabel">Hazırlık ipuçları</p><ul class="ings">${parti.ipuclari.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${(parti.alisveris || []).length ? `<div class="missrow"><p class="miss">Alınacaklar: ${parti.alisveris.map(esc).join(", ")}</p><button class="tolist" id="partiShop" type="button">🛒 Listeye ekle</button></div>` : ""}
@@ -1974,7 +2001,7 @@ $("#asistanBtn").addEventListener("click", () => { aCiz(); $("#asistan").hidden 
 $("#aX").addEventListener("click", () => { $("#asistan").hidden = true; });
 $("#asistan").addEventListener("click", e => { if (e.target.id === "asistan") $("#asistan").hidden = true; });
 $("#aTemizle").addEventListener("click", () => { aSohbet = []; aKaydet(); aCiz(); });
-if (parti) renderParti();
+try { if (parti) renderParti(); } catch(e) { parti = null; try { localStorage.removeItem("parti"); } catch(_) {} }
 
 miknatislar();
 renderTurler();

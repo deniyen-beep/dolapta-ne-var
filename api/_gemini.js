@@ -20,7 +20,7 @@ const ALETLER = {
 };
 
 // Kullanıcı tercihlerini (kişi, diyet, süre, aletler, bütçe) talimata çevirir
-export function tercihKurallari(tercih) {
+export function tercihKurallari(tercih, { kisiSatiri = true } = {}) {
   const diyet = (Array.isArray(tercih?.diyet) ? tercih.diyet : []).filter(d => DIYETLER[d]);
   const kisi = Math.min(12, Math.max(1, parseInt(tercih?.kisi) || 2));
   const sure = [15, 30, 60].includes(+tercih?.sure) ? +tercih.sure : 0;
@@ -28,7 +28,7 @@ export function tercihKurallari(tercih) {
   return [
     aletler.length ? `Kullanıcının mutfağında SADECE şu pişirme aletleri var: ${aletler.map(a => ALETLER[a]).join(", ")}. Tarifler yalnızca bunlarla yapılabilsin; listede olmayan aleti (ör. fırın yoksa fırın) KULLANMA.${aletler.includes("airfryer") ? " Uygun olduğunda Airfryer'ı tercih et ve sıcaklık/süreyi Airfryer'a göre ver." : ""}` : "",
     tercih?.ekonomik ? "Ekonomik ol: ucuz, kolay bulunan malzemelerle doyurucu tarifler öner; pahalı malzemelerden (et, peynir çeşitleri, kuruyemiş) kaçın ya da az kullan." : "",
-    `Malzeme miktarları ${kisi} kişilik olsun.`,
+    kisiSatiri ? `Malzeme miktarları ${kisi} kişilik olsun.` : "",
     diyet.length ? `Diyet kuralları, KESİNLİKLE uy: ${diyet.map(d => DIYETLER[d]).join("; ")}. Bu kurallara uymayan malzemeleri kullanma.` : "",
     sure ? `Her tarifin toplam hazırlama ve pişirme süresi en fazla ${sure} dakika olsun.` : ""
   ].filter(Boolean).join("\n");
