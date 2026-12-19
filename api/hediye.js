@@ -30,7 +30,7 @@ const ACILAR = [
 ];
 const YASAK = "kupa, anahtarlık, fotoğraf çerçevesi, mum, kolonya, termos, çikolata kutusu, cüzdan, kemer, çorap, baskılı tişört, yastık, defter, kalem seti, ajanda, kupa altlığı, 'hediye seti', 'hediye kutusu', 'hediye çeki'";
 
-const SEMA = `{"ad": somut ve ilgi çekici hediye adı (gerekirse marka/model ile, en fazla 8 kelime), "emoji": tek bir emoji, "tur": "ürün"|"deneyim"|"kendin yap", "rozet": ${ROZETLER.map(r => `"${r}"`).join("|")}, "fiyat": "600-900 ₺" gibi yaklaşık fiyat aralığı, "neden": bu kişinin ilgi alanlarına ve yaşına doğrudan bağlanan, samimi ve biraz esprili 1-2 cümle, "arama": Türkiye'deki online mağazalarda aranacak 2-6 kelimelik arama ifadesi (marka/model varsa ekle), "dokunus": hediyeyi daha özel yapacak küçük, somut ve yaratıcı bir öneri}`;
+const SEMA = `{"ad": somut ve ilgi çekici hediye adı (gerekirse marka/model ile, en fazla 8 kelime), "emoji": tek bir emoji, "tur": "ürün"|"deneyim"|"kendin yap", "rozet": ${ROZETLER.map(r => `"${r}"`).join("|")}, "fiyat": "600-900 ₺" gibi yaklaşık fiyat aralığı, "neden": bu kişinin ilgi alanlarına ve yaşına doğrudan bağlanan, samimi ve biraz esprili 1-2 cümle, "arama": Türkiye'deki online mağazalarda aranacak 2-6 kelimelik arama ifadesi (marka/model varsa ekle), "gorsel": bu ürünün fotoğrafını bulmak için 2-4 kelimelik İNGİLİZCE arama ifadesi (marka ve model varsa sadece onlar, örn. "Nespresso Vertuo Pop"; yoksa nesnenin İngilizce adı, örn. "leather card holder"; deneyimse sahnenin adı, örn. "fine dining table"), "dokunus": hediyeyi daha özel yapacak küçük, somut ve yaratıcı bir öneri}`;
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;
@@ -110,6 +110,7 @@ Hepsi Türkçe olsun.`;
         fiyat: temizMetin(f.fiyat, 30),
         neden: temizMetin(f.neden, 400),
         arama: temizMetin(f.arama || f.ad, 80),
+        gorsel: temizMetin(f.gorsel, 60),
         dokunus: temizMetin(f.dokunus, 300)
       }));
     return res.status(200).json({ fikirler: liste, aci: aci[0] });
