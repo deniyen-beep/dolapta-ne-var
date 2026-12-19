@@ -27,6 +27,7 @@ export function tercihKurallari(tercih, { kisiSatiri = true } = {}) {
   const aletler = (Array.isArray(tercih?.aletler) ? tercih.aletler : []).filter(a => ALETLER[a]);
   return [
     aletler.length ? `Kullanıcının mutfağında SADECE şu pişirme aletleri var: ${aletler.map(a => ALETLER[a]).join(", ")}. Tarifler yalnızca bunlarla yapılabilsin; listede olmayan aleti (ör. fırın yoksa fırın) KULLANMA.${aletler.includes("airfryer") ? " Uygun olduğunda Airfryer'ı tercih et ve sıcaklık/süreyi Airfryer'a göre ver." : ""}` : "",
+    tercih?.cocukla ? "Bu tarifi bir çocuk bir büyükle birlikte yapacak: kolay ve eğlenceli tarifler seç, adımları kısa ve neşeli bir dille yaz. Bıçak, ocak, fırın, blender ya da sıcak bir şey gereken HER adımın sonuna \"(Bir büyükten yardım iste)\" ekle. Çocuğun tek başına yapabileceği adımları (karıştırma, süsleme, ölçme) ayrı adım yap." : "",
     tercih?.ekonomik ? "Ekonomik ol: ucuz, kolay bulunan malzemelerle doyurucu tarifler öner; pahalı malzemelerden (et, peynir çeşitleri, kuruyemiş) kaçın ya da az kullan." : "",
     kisiSatiri ? `Malzeme miktarları ${kisi} kişilik olsun.` : "",
     diyet.length ? `Diyet kuralları, KESİNLİKLE uy: ${diyet.map(d => DIYETLER[d]).join("; ")}. Bu kurallara uymayan malzemeleri kullanma.` : "",
