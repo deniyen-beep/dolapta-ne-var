@@ -1,8 +1,11 @@
 // Şef servisi: tarif hakkında soru, tarifi değiştirme, haftalık menü, menüden tam tarif
 // POST { islem: "sor" | "degistir" | "menu" | "menuYemek" | "detay" | "sofra" | "asistan" | "neyesem" | "parti", ... }
 // GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
+// GET  ?islem=tarif&id=ab12cd34  → paylaşılan tarif (POST islem "paylas" ile kaydedilir)
 // GET  ?islem=foto&q=rice+pudding  → gerçek yemek fotoğrafı: Unsplash (UNSPLASH_ACCESS_KEY) ya da Pexels (PEXELS_API_KEY)
 import { sinirKontrol } from "./_limit.js";
+import { oku, yaz, depoHazir } from "./_depo.js";
+import crypto from "node:crypto";
 import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE, zevkNotu } from "./_gemini.js";
 
 const DEGISIKLIK = {
@@ -125,8 +128,32 @@ async function yemekFotosu(req, res) {
   }
 }
 
+// Paylaşılan tarifi kısaltılmış haliyle saklar (Dolapta'ya ayrılmış "dnv:tarif:" anahtarları, 180 gün)
+const PAYLAS_SURE = 180 * 86400;
+const kisa = (v, n) => String(v ?? "").slice(0, n);
+function paylasimTarifi(t) {
+  if (!t || typeof t !== "object" || !t.ad || !Array.isArray(t.adimlar)) return null;
+  const foto = t.foto && /^https:\/\/(images\.unsplash\.com|images\.pexels\.com)\//.test(String(t.foto.url || "")) ? { url: kisa(t.foto.url, 600), kucuk: kisa(t.foto.kucuk, 600), kredi: kisa(t.foto.kredi, 80), link: kisa(t.foto.link, 300), kaynak: kisa(t.foto.kaynak, 20), kaynakLink: kisa(t.foto.kaynakLink, 200), renk: kisa(t.foto.renk, 10) } : undefined;
+  return {
+    ad: kisa(t.ad, 80), emoji: kisa(t.emoji, 8), tur: kisa(t.tur, 10), ogun: kisa(t.ogun, 20), sure: kisa(t.sure, 20), zorluk: kisa(t.zorluk, 10), aciklama: kisa(t.aciklama, 200),
+    mutfak: kisa(t.mutfak, 40), bayrak: kisa(t.bayrak, 8), yore: kisa(t.yore, 30), gorsel: kisa(t.gorsel, 80),
+    besin: t.besin && typeof t.besin === "object" ? { kalori: +t.besin.kalori || undefined, protein: +t.besin.protein || undefined, karbonhidrat: +t.besin.karbonhidrat || undefined, yag: +t.besin.yag || undefined } : undefined,
+    malzemeler: temizListe(t.malzemeler, 30, 120), eksik_malzemeler: [], adimlar: (t.adimlar || []).slice(0, 15).map(a => kisa(a, 400)).filter(Boolean), foto
+  };
+}
+
 export default async function handler(req, res) {
   if (req.method === "GET" && req.query?.islem === "foto") return yemekFotosu(req, res);
+  if (req.method === "GET" && req.query?.islem === "tarif") {
+    const id = String(req.query?.id || "");
+    if (!/^[A-Za-z0-9_-]{6,16}$/.test(id) || !depoHazir()) return res.status(404).json({ hata: "Tarif bulunamadı." });
+    try {
+      const t = await oku("dnv:tarif:" + id);
+      if (!t) return res.status(404).json({ hata: "Bu tarifin süresi dolmuş ya da silinmiş." });
+      res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400");
+      return res.status(200).json({ tarif: t });
+    } catch (e) { console.error(e); return res.status(500).json({ hata: "Tarif şu an açılamadı." }); }
+  }
   if (req.method === "GET" && req.query?.islem === "gunun") {
     if (!process.env.GEMINI_API_KEY) return res.status(500).json({ hata: "Sunucuda GEMINI_API_KEY ayarlanmamış." });
     return gununTarifi(req, res);
@@ -248,6 +275,17 @@ ${TARIF_SEMASI}
 Hepsi Türkçe olsun.`;
       const tarif = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.6, maxTokens: 2048 }, { dogrula: t => { const x = Array.isArray(t) ? t[0] : t; return !!(x && x.ad && Array.isArray(x.adimlar) && x.adimlar.length); } });
       return res.status(200).json({ tarif: Array.isArray(tarif) ? tarif[0] : tarif });
+    }
+
+    if (b.islem === "paylas") {
+      if (!depoHazir()) return res.status(503).json({ hata: "Kısa link şu an kullanılamıyor." });
+      const sinir = sinirKontrol(req, "paylas", 30, 6);
+      if (sinir) return res.status(429).json({ hata: sinir });
+      const t = paylasimTarifi(b.tarif);
+      if (!t) return res.status(400).json({ hata: "Tarif geçersiz." });
+      const id = crypto.randomBytes(6).toString("base64url");
+      await yaz("dnv:tarif:" + id, t, PAYLAS_SURE);
+      return res.status(200).json({ id });
     }
 
     if (b.islem === "asistan") {
