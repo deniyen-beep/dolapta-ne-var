@@ -755,6 +755,8 @@
   .cam{border:1.5px solid var(--line);background:var(--soft);color:var(--ink)}
   .cam svg{color:var(--primary)}
   .quick button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;padding:6px 11px;border-radius:10px}
+  .quick .qbas{width:100%;font:700 13px var(--body);color:var(--muted);margin-top:2px}
+  .quick button.qdolap{border-style:dashed}
   [data-theme="dark"] .quick button{background:var(--soft)}
   .mic{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line)}
   .add{background:var(--primary);color:var(--primary-ink)}
@@ -1122,7 +1124,7 @@ const EN = {
   "Akşam: dolabına göre bir akşam yemeği önerelim.":"Evening: let's suggest a dinner from your fridge.","Sabah: dolabına göre bir kahvaltı önerelim.":"Morning: let's suggest a breakfast from your fridge.","Öğle: dolabına göre bir öğle yemeği önerelim.":"Noon: let's suggest a lunch from your fridge.","Gece: dolabına göre hafif bir atıştırmalık önerelim.":"Night: let's suggest a light snack from your fridge.",
   // Malzeme kartı
   "Elinde hangi malzemeler var?":"What ingredients do you have?","Hangi malzemelerle içecek yapalım?":"Which ingredients should we use for a drink?","Fotoğraf çek":"Take photo","Fiş tara":"Scan receipt","Barkod":"Barcode",
-  "Yakında bozulacak:":"Going off soon:","Bunlarla tarif bul":"Find recipes with these","🔔 Bozulmadan önce bana haber ver":"🔔 Remind me before they go off","📋 Liste":"📋 List","🧊 Buzdolabım":"🧊 My fridge","Tümünü temizle":"Clear all",
+  "Yakında bozulacak:":"Going off soon:","Bunlarla tarif bul":"Find recipes with these","🔔 Bozulmadan önce bana haber ver":"🔔 Remind me before they go off","📋 Liste":"📋 List","🧊 Buzdolabım":"🧊 My fridge","🧊 Dolabından:":"🧊 From your fridge:","Tümünü temizle":"Clear all",
   "Virgülle birden fazla yazabilirsin. Bir malzemeye dokunursan miktarını ve son kullanma tarihini ekleyebilirsin.":"Separate several with commas. Tap an ingredient to add its amount and expiry date.",
   "Miktar":"Amount","adet":"pcs","gram":"g","kg":"kg","ml":"ml","litre":"liter","paket":"pack","su bardağı":"cup","yemek kaşığı":"tbsp","Bugün":"Today","Yarın":"Tomorrow","3 gün":"3 days","1 hafta":"1 week","Tarih seç":"Pick a date","Tarihi kaldır":"Remove date","Ne zaman bozulur?":"When does it go off?",
   "Fotoğraf inceleniyor…":"Looking at the photo…","Birkaç saniye sürebilir, sayfadan çıkma.":"This can take a few seconds, don't leave the page.","Fotoğrafta malzeme göremedim. Daha yakından ve aydınlık çekmeyi dene.":"I couldn't see any ingredients. Try a closer, brighter photo.",
@@ -1223,7 +1225,7 @@ const EN_DESEN = [
   [/^✓ (\d+) malzeme eklendi\. Yanlış olanı ✕ ile silebilirsin\.$/, "✓ Added $1 ingredients. Remove any wrong ones with ✕."],
   [/^✓ (\d+) malzeme eklendi: “(.+)”$/, "✓ Added $1 ingredients: “$2”"],
   [/^Duyduğum: “(.+)” \(zaten listede\)$/, "I heard: “$1” (already on the list)"],
-  [/^✓ Fişten (\d+) ürün okundu(?:, (\d+) tanesi dolaba eklendi)?\. Son kullanma tarihleri tahmini, dokunup düzeltebilirsin\.(?: Alışveriş listesinde (\d+) ürün alındı olarak işaretlendi\.)?$/, (m, a, b, c) => `✓ Read ${a} items from the receipt${b ? `, ${b} added to the fridge` : ""}. Expiry dates are estimates, tap to fix them.${c ? ` ${c} items ticked off your shopping list.` : ""}`],
+  [/^✓ Fişten (\d+) ürün okundu(?:, (\d+) tanesi dolaba eklendi)?\. Son kullanma tarihleri tahmini, Buzdolabım.dan düzeltebilirsin\.(?: Alışveriş listesinde (\d+) ürün alındı olarak işaretlendi\.)?$/, (m, a, b, c) => `✓ Read ${a} items from the receipt${b ? `, ${b} added to the fridge` : ""}. Expiry dates are estimates, fix them in My fridge.${c ? ` ${c} items ticked off your shopping list.` : ""}`],
   [/^(\d+) ürün$/, "$1 items"], [/^ dolaba eklendi$/, " added to the fridge"], [/^ defterine (kaydedildi|eklendi)$/, " saved to your book"], [/^: süre doldu$/, ": time's up"], [/^ geldi$/, " is here"],
   [/^(\d+) kez tarif ara\. \((\d+\/\d+)\)$/, "Search for recipes $1 times. ($2)"]
 ];
@@ -1267,12 +1269,23 @@ if (dil === "en") {
     .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: EN_ATTR });
 }
 
-let ingredients = [];
+// ingredients: şu anki tarif aramasında seçili malzemeler (uygulama kapanınca sıfırlanır)
+// dolap: buzdolabındaki ürünler (kalıcı, bu telefonda)
+let ingredients = [], dolap = [];
 // Bildirim kaydı (bkz. "Bozulacak ürün bildirimi")
 var bildirim = null, bilZaman = null, bilSaatSecili = 10;
 try { bildirim = JSON.parse(localStorage.getItem("bildirim") || "null"); } catch(e) {}
-try { ingredients = JSON.parse(localStorage.getItem("dolabim") || "[]"); } catch(e) {}
-const saveDolap = () => { try { localStorage.setItem("dolabim", JSON.stringify(ingredients)); } catch(e) {} bilSenk(); };
+try { dolap = JSON.parse(localStorage.getItem("dolabim") || "[]"); } catch(e) {}
+// Seçim uygulama kapanınca (ya da 2 saatten uzun kullanılmayınca) sıfırlanır: yeniden girince hiçbir şey seçili olmaz
+const SECIM_OMUR = 2 * 3600 * 1000;
+try { const sc = JSON.parse(sessionStorage.getItem("secim") || "null"); if (sc && Date.now() - sc.t < SECIM_OMUR) ingredients = sc.m; } catch(e) {}
+const dolapBaslangic = new Set(dolap); // Bu açılışta yeni eklenip hemen silinen, dolapta da kalmasın
+const saveDolap = () => {
+  ingredients.forEach(m => { if (!dolap.includes(m)) dolap.push(m); });
+  try { localStorage.setItem("dolabim", JSON.stringify(dolap)); } catch(e) {}
+  try { sessionStorage.setItem("secim", JSON.stringify({ t: Date.now(), m: ingredients })); } catch(e) {}
+  bilSenk();
+};
 let type = "fark etmez";
 let mod = "yemek";
 const YEMEK_TUR = [["kahvaltı","🍳","Kahvaltı","sahur"],["öğle yemeği","🥗","Öğle"],["akşam yemeği","🍲","Akşam","iftar"],["atıştırmalık","🥨","Atıştırmalık"],["tatlı","🍰","Tatlı"],["fark etmez","✨","Fark Etmez"]];
@@ -1346,7 +1359,7 @@ const saveSkt = () => { try { localStorage.setItem("skt", JSON.stringify(skt)); 
 const bugunTarih = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
 function kalanGun(m){ if (!skt[m]) return null; return Math.round((new Date(skt[m] + "T00:00:00") - bugunTarih()) / 86400000); }
 function kalanMetin(g){ return g < 0 ? "geçti" : g === 0 ? "bugün" : g === 1 ? "yarın" : `${g} gün`; }
-function acilListe(){ return ingredients.filter(m => { const g = kalanGun(m); return g !== null && g <= 3; }).sort((a,b) => kalanGun(a) - kalanGun(b)); }
+function acilListe(){ return dolap.filter(m => { const g = kalanGun(m); return g !== null && g <= 3; }).sort((a,b) => kalanGun(a) - kalanGun(b)); }
 function renderAcil(){
   const l = acilListe(), k = $("#acilKutu");
   k.hidden = !l.length;
@@ -1362,9 +1375,9 @@ const saveMiktar = () => { try { localStorage.setItem("miktar", JSON.stringify(m
 const sayiYaz = n => String(Math.round(n * 100) / 100).replace(".", ",");
 function miktarMetni(m){ const x = miktar[m]; return x && x.sayi > 0 ? `${sayiYaz(x.sayi)} ${x.birim}` : ""; }
 // Yapay zekâya giden malzeme listesi: "süt (2 litre)"
-function malzemeListesi(){ return ingredients.map(m => miktarMetni(m) ? `${m} (${miktarMetni(m)})` : m); }
+function malzemeListesi(ekle){ return (ekle ? [...new Set([...ingredients, ...dolap])] : ingredients).map(m => miktarMetni(m) ? `${m} (${miktarMetni(m)})` : m); }
 // Asistan ve öneriler için ayrıntılı dolap: "süt (2 litre, son kullanma: yarın)"
-function dolapMetni(){ return ingredients.map(m => { const e = [miktarMetni(m), kalanGun(m) !== null ? `son kullanma: ${kalanMetin(kalanGun(m))}` : ""].filter(Boolean); return e.length ? `${m} (${e.join(", ")})` : m; }); }
+function dolapMetni(){ return [...new Set([...dolap, ...ingredients])].map(m => { const e = [miktarMetni(m), kalanGun(m) !== null ? `son kullanma: ${kalanMetin(kalanGun(m))}` : ""].filter(Boolean); return e.length ? `${m} (${e.join(", ")})` : m; }); }
 $("#mikKaydet").addEventListener("click", () => {
   if (!sktSecili) return;
   const n = parseFloat(String($("#mikSayi").value).replace(",", "."));
@@ -1399,8 +1412,11 @@ function renderChips(){
   }).join("");
   renderAcil();
   if (typeof renderDolap === "function") renderDolap();
-  $("#quick").innerHTML = QUICK.filter(q=>!ingredients.includes(q))
-    .slice(0, mod === "icecek" ? 10 : 6).map(q=>`<button data-q="${q}">+ ${q}</button>`).join("");
+  const dolaptan = dolap.filter(q => !ingredients.includes(q)).sort((a, b) => (kalanGun(a) ?? 999) - (kalanGun(b) ?? 999)).slice(0, 8);
+  const hazir = QUICK.filter(q => !ingredients.includes(q) && !dolaptan.includes(q)).slice(0, Math.max(0, (mod === "icecek" ? 10 : 6) - dolaptan.length));
+  $("#quick").innerHTML = (dolaptan.length ? `<span class="qbas">🧊 Dolabından:</span>` : "") +
+    dolaptan.map(q => `<button data-q="${esc(q)}" class="qdolap">+ ${esc(q)}</button>`).join("") +
+    hazir.map(q => `<button data-q="${q}">+ ${q}</button>`).join("");
   if (ingredients.length > 1) $("#chips").insertAdjacentHTML("beforeend", `<button class="clearall" data-clear>Tümünü temizle</button>`);
   $("#go").disabled = ingredients.length === 0;
   saveDolap();
@@ -1412,11 +1428,20 @@ function addIng(text){
 }
 $("#addForm").addEventListener("submit", e=>{ e.preventDefault(); addIng($("#ing").value); $("#ing").value=""; $("#ing").focus(); });
 $("#chips").addEventListener("click", e=>{
-  if (e.target.dataset.clear !== undefined) { ingredients.forEach(m => { delete skt[m]; delete miktar[m]; }); saveSkt(); saveMiktar(); ingredients = []; renderChips(); return; }
+  if (e.target.dataset.clear !== undefined) { ingredients = []; renderChips(); return; }
   const ed = e.target.closest("[data-edit]"); if (ed) { sktAc(ingredients[+ed.dataset.edit]); return; }
-  const i=e.target.dataset.i; if(i!==undefined){ delete skt[ingredients[+i]]; delete miktar[ingredients[+i]]; saveSkt(); saveMiktar(); ingredients.splice(+i,1); renderChips(); }
+  const i=e.target.dataset.i; if(i!==undefined){
+    const ad = ingredients.splice(+i,1)[0];
+    if (!dolapBaslangic.has(ad) && !skt[ad] && !miktar[ad]) dolap = dolap.filter(m => m !== ad);
+    renderChips();
+  }
 });
 $("#quick").addEventListener("click", e=>{ if(e.target.dataset.q) addIng(e.target.dataset.q); });
+let gizlendi = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { gizlendi = Date.now(); return; }
+  if (gizlendi && Date.now() - gizlendi > SECIM_OMUR && ingredients.length) { ingredients = []; renderChips(); }
+});
 
 function renderTurler(){
   const liste = mod === "icecek" ? ICECEK_TUR : YEMEK_TUR;
@@ -1974,7 +1999,7 @@ async function tarifAra(haric, oncelikli){
   const yukleme = `<div class="status"><div class="spin"></div><p>Tarifler hazırlanıyor<br><small>10-30 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
   if (haric && haric.length) { $("#more").outerHTML = yukleme; } else { res.innerHTML = yukleme; }
   try {
-    const data = await api("/api/tarif", { malzemeler: malzemeListesi(), tur: type, tercih: prefs, haric: haric || [], oncelikli: oncelikli || [], ...zevk() });
+    const data = await api("/api/tarif", { malzemeler: malzemeListesi(oncelikli && oncelikli.length), tur: type, tercih: prefs, haric: haric || [], oncelikli: oncelikli || [], ...zevk() });
     if(!Array.isArray(data.tarifler) || !data.tarifler.length) throw new Error("Tarif bulunamadı, başka malzemelerle dene.");
     lastRecipes = data.tarifler;
     gecmis.unshift({ t: Date.now(), malzemeler: [...ingredients], tur: type, tarifler: lastRecipes });
@@ -2537,7 +2562,7 @@ function cevir(sayi, from, to){
 let dgSatirlar = [];
 function dolapGuncelleAc(r){
   const malz = (r.malzemeler || []).map(String);
-  dgSatirlar = ingredients.map(ad => {
+  dgSatirlar = dolap.map(ad => {
     const satir = malz.find(x => malzemeGeciyor(x, ad));
     if (!satir) return null;
     const var_ = miktar[ad], k = kullanilan(satir);
@@ -2558,7 +2583,7 @@ $("#dgKaydet").addEventListener("click", () => {
     const x0 = dgSatirlar[+row.dataset.i], g0 = kalanGun(x0.ad);
     if (g0 !== null && g0 <= 3) kurtarildi(x0.ad);
     const x = x0, bitti = row.querySelector("input[type=checkbox]").checked, inp = row.querySelector("input[type=number]");
-    if (bitti) { ingredients = ingredients.filter(m => m !== x.ad); delete miktar[x.ad]; delete skt[x.ad]; }
+    if (bitti) { ingredients = ingredients.filter(m => m !== x.ad); dolap = dolap.filter(m => m !== x.ad); delete miktar[x.ad]; delete skt[x.ad]; }
     else if (inp && x.var_) { const n = parseFloat(String(inp.value).replace(",", ".")); if (n > 0) miktar[x.ad] = { sayi: n, birim: x.var_.birim }; else delete miktar[x.ad]; }
   });
   saveMiktar(); saveSkt(); saveDolap(); renderChips(); $("#dolapGun").hidden = true; toast("Dolabın güncellendi");
@@ -2635,7 +2660,7 @@ function aKartlar(oneriler, mi){
 function aCiz(){
   const c = $("#aChat");
   c.innerHTML = aSohbet.length ? aSohbet.map((m, i) => `<div class="msg ${m.kim === "ben" ? "ben" : "sef"}">${esc(m.metin)}</div>` + (m.oneriler && m.oneriler.length ? aKartlar(m.oneriler, i) : "")).join("")
-    : `<div class="msg sef">Merhaba! Dolabındaki ${ingredients.length ? ingredients.length + " malzemeyi" : "malzemeleri"} biliyorum. Ne pişireceğini, bir malzemenin yerine ne kullanacağını ya da alışverişte ne alacağını sorabilirsin.</div>`;
+    : `<div class="msg sef">Merhaba! Dolabındaki ${dolap.length ? dolap.length + " malzemeyi" : "malzemeleri"} biliyorum. Ne pişireceğini, bir malzemenin yerine ne kullanacağını ya da alışverişte ne alacağını sorabilirsin.</div>`;
   $("#aHizli").hidden = aSohbet.length > 0;
   c.querySelectorAll(".akart").forEach(async b => {
     const o = aSohbet[+b.dataset.m].oneriler[+b.dataset.k];
@@ -2756,13 +2781,13 @@ function dolapYeri(ad){
   return "raf";
 }
 function bdOge(ad, kucuk){
-  const i = ingredients.indexOf(ad), g = kalanGun(ad), e = malzemeEmoji(ad);
+  const i = dolap.indexOf(ad), g = kalanGun(ad), e = malzemeEmoji(ad);
   const ciz = e ? emo(e) : `<span class="bd-harf">${esc(ad.charAt(0).toLocaleUpperCase("tr"))}</span>`;
   const etiket = g !== null && g <= 3 ? `<span class="bd-skt ${g <= 1 ? "" : "sari"}">${esc(kalanMetin(g))}</span>` : "";
   return `<button type="button" class="bd-oge${kucuk ? " kucuk" : ""}" data-bdi="${i}" aria-label="${esc(ad)}${g !== null ? ", " + esc(kalanMetin(g)) : ""}">${etiket}<span class="bd-res" data-mf="${esc(ad)}">${ciz}</span><span class="bd-ad">${esc(ad)}</span></button>`;
 }
 function bdGruplar(){
-  const sira = [...ingredients].sort((a, b) => (kalanGun(a) ?? 999) - (kalanGun(b) ?? 999));
+  const sira = [...dolap].sort((a, b) => (kalanGun(a) ?? 999) - (kalanGun(b) ?? 999));
   const g = { buz: [], raf: [], sebze: [], kapak: [], kiler: [] };
   sira.forEach(a => g[dolapYeri(a)].push(a));
   // Süt ürünleri üst rafta, et ve balık en altta (gerçek buzdolabındaki gibi)
@@ -2778,7 +2803,7 @@ function renderDolap(){
   kutu.hidden = !dolapMi; $("#chips").hidden = dolapMi;
   document.querySelectorAll("#gorunum button").forEach(b => b.classList.toggle("on", b.dataset.g === gorunum));
   if (!dolapMi) return;
-  const acil = acilListe().length, n = ingredients.length;
+  const acil = acilListe().length, n = dolap.length;
   kutu.innerHTML = `<button type="button" class="bdk" id="bdAc" aria-label="Buzdolabını aç">
       <span class="bdk-ust"><span class="bdk-ekran"><b>4°</b><i>−18°</i></span><span class="bdk-kol"></span></span>
       <span class="bdk-alt"><span class="bdk-kol"></span>
@@ -2791,7 +2816,7 @@ function renderDolap(){
 }
 // Tam ekran: kapağı açılmış gerçekçi buzdolabı
 function bdCiz(){
-  const g = bdGruplar(), n = ingredients.length;
+  const g = bdGruplar(), n = dolap.length;
   $("#bdSay").textContent = n ? `${n} ürün` : "";
   const raflar = bolum(g.raf, 3); while (raflar.length < 2) raflar.push([]);
   const kapakRaf = bolum(g.kapak, 2); while (kapakRaf.length < 3) kapakRaf.push([]);
@@ -2834,7 +2859,7 @@ function bdAc(){
 }
 function bdKapat(){ $("#buzdolabi").hidden = true; $("#buzdolabi").classList.remove("acik"); document.body.style.overflow = ""; renderDolap(); }
 function bdDetay(i){
-  const ad = ingredients[i]; if (ad === undefined) return;
+  const ad = dolap[i]; if (ad === undefined) return;
   const g = kalanGun(ad), mk = miktarMetni(ad), d = $("#bdDetay");
   const res = document.querySelector(`#bdSahne [data-bdi="${i}"] .bd-res`);
   d.innerHTML = `<div class="bd-dkart">
@@ -2861,11 +2886,11 @@ $("#buzdolabi").addEventListener("click", e => {
   const oge = e.target.closest("[data-bdi]"); if (oge) return bdDetay(+oge.dataset.bdi);
   if (e.target.closest("[data-bdk]")) { $("#bdDetay").hidden = true; return; }
   const t = e.target.closest("[data-bdtarif]");
-  if (t) { const ad = ingredients[+t.dataset.bdtarif]; bdKapat(); tarifAra([], [ad]); $("#results").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (t) { const ad = dolap[+t.dataset.bdtarif]; bdKapat(); tarifAra([], [ad]); $("#results").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   const du = e.target.closest("[data-bdduzen]");
-  if (du) { const ad = ingredients[+du.dataset.bdduzen]; bdKapat(); sktAc(ad); $("#sktPanel").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (du) { const ad = dolap[+du.dataset.bdduzen]; bdKapat(); sktAc(ad); $("#sktPanel").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   const si = e.target.closest("[data-bdsil]");
-  if (si) { const ad = ingredients[+si.dataset.bdsil]; ingredients.splice(+si.dataset.bdsil, 1); delete skt[ad]; delete miktar[ad]; saveDolap(); saveSkt(); saveMiktar(); renderChips(); $("#bdDetay").hidden = true; bdCiz(); toast(`<span>${esc(ad)} dolaptan çıkarıldı</span>`); }
+  if (si) { const ad = dolap[+si.dataset.bdsil]; dolap.splice(+si.dataset.bdsil, 1); ingredients = ingredients.filter(m => m !== ad); delete skt[ad]; delete miktar[ad]; saveDolap(); saveSkt(); saveMiktar(); renderChips(); $("#bdDetay").hidden = true; bdCiz(); toast(`<span>${esc(ad)} dolaptan çıkarıldı</span>`); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#buzdolabi").hidden) bdKapat(); });
 
@@ -3131,7 +3156,7 @@ $("#dilBtn").addEventListener("click", () => { try { localStorage.setItem("dil",
 const bilKaydet = () => { try { bildirim ? localStorage.setItem("bildirim", JSON.stringify(bildirim)) : localStorage.removeItem("bildirim"); } catch(e) {} };
 const bilDestek = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const b64ToU8 = b64 => { const p = "=".repeat((4 - b64.length % 4) % 4); const r = atob((b64 + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
-const bilUrunler = () => ingredients.filter(m => skt[m]).map(m => ({ ad: m, skt: skt[m] }));
+const bilUrunler = () => dolap.filter(m => skt[m]).map(m => ({ ad: m, skt: skt[m] }));
 function bilSenk(hemen){
   if (typeof bildirim === "undefined" || !bildirim) return;
   clearTimeout(bilZaman);
@@ -3328,10 +3353,10 @@ $("#fisFile").addEventListener("change", async e => {
     const urunler = d.urunler || [];
     if (!urunler.length) { note.className = "camnote err"; note.textContent = "Fişte yiyecek bulamadım. Fişi düz bir yere koyup yakından, aydınlıkta çekmeyi dene."; }
     else {
-      const once = new Set(ingredients);
-      addIng(urunler.map(u => u.ad).join(","));
+      const once = new Set(dolap);
+      urunler.forEach(u => { u.ad = String(u.ad || "").trim().toLocaleLowerCase("tr"); if (u.ad && !dolap.includes(u.ad)) dolap.push(u.ad); });
       urunler.forEach(u => {
-        if (!ingredients.includes(u.ad)) return;
+        if (!dolap.includes(u.ad)) return;
         if (!miktar[u.ad] && u.sayi > 0) miktar[u.ad] = { sayi: u.sayi, birim: u.birim };
         if (u.gun) { const t = bugunTarih(); t.setDate(t.getDate() + u.gun); skt[u.ad] = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; }
       });
@@ -3342,7 +3367,7 @@ $("#fisFile").addEventListener("change", async e => {
       saveMiktar(); saveSkt(); renderChips();
       const yeni = urunler.filter(u => !once.has(u.ad)).length;
       note.className = "camnote ok";
-      note.textContent = `✓ Fişten ${urunler.length} ürün okundu${yeni ? `, ${yeni} tanesi dolaba eklendi` : ""}. Son kullanma tarihleri tahmini, dokunup düzeltebilirsin.${alinan ? ` Alışveriş listesinde ${alinan} ürün alındı olarak işaretlendi.` : ""}`;
+      note.textContent = `✓ Fişten ${urunler.length} ürün okundu${yeni ? `, ${yeni} tanesi dolaba eklendi` : ""}. Son kullanma tarihleri tahmini, Buzdolabım'dan düzeltebilirsin.${alinan ? ` Alışveriş listesinde ${alinan} ürün alındı olarak işaretlendi.` : ""}`;
       window.va && window.va("event", { name: "fis", count: urunler.length }); olay("foto");
     }
   } catch (err) {
