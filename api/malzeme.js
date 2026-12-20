@@ -1,10 +1,11 @@
 // Fotoğraftaki yiyecek malzemelerini tanır.
 // POST { resim: "data:image/jpeg;base64,..." }  →  { malzemeler: ["yumurta", "domates", ...] }
+// POST { tur: "fis", resim }  →  { urunler: [{ ad: "süt", sayi: 1, birim: "litre", gun: 5 }, ...] }  (market fişindeki yiyecekler)
 // POST { tur: "barkod", barkod: "869..." } ya da { tur: "barkod", resim }  →  { malzeme: "süt", urun: "Marka Yarım Yağlı Süt 1 L", barkod }
 import { sinirKontrol } from "./_limit.js";
-import { geminiGuvenli as gemini, hataCevabi } from "./_gemini.js";
+import { geminiGuvenli as gemini, hataCevabi , dilIle } from "./_gemini.js";
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ hata: "Sadece POST isteği kabul edilir." });
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(500).json({ hata: "Sunucuda GEMINI_API_KEY ayarlanmamış." });
@@ -12,6 +13,7 @@ export default async function handler(req, res) {
   const sinir = sinirKontrol(req, "foto", 15, 4);
   if (sinir) return res.status(429).json({ hata: sinir });
   if (req.body?.tur === "barkod") return barkodIsle(req, res);
+  if (req.body?.tur === "fis") return fisIsle(req, res);
 
   const m = String(req.body?.resim || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m) return res.status(400).json({ hata: "Fotoğraf okunamadı, tekrar dene." });
@@ -80,3 +82,40 @@ SADECE JSON döndür: {"barkod": string, "malzeme": string}` }],
     return hataCevabi(res, e);
   }
 }
+
+// Market fişi: yiyecekleri genel adıyla, miktarı ve evde ortalama kaç gün dayandığıyla çıkarır
+const BIRIMLER = ["adet", "gram", "kg", "ml", "litre", "paket"];
+async function fisIsle(req, res) {
+  const m = String(req.body?.resim || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) return res.status(400).json({ hata: "Fiş fotoğrafı okunamadı, tekrar dene." });
+  if (m[2].length > 3_500_000) return res.status(413).json({ hata: "Fotoğraf çok büyük." });
+  const prompt = `Bu fotoğraf Türkiye'de bir market fişi (A101, BİM, Migros, ŞOK, CarrefourSA gibi). Fişteki ürün satırlarını oku.
+Sadece YİYECEK ve İÇECEK ürünlerini al. Deterjan, şampuan, peçete, poşet, pil gibi yiyecek olmayanları; toplam, KDV, indirim, kart satırlarını ATLA.
+Her ürün için:
+- "ad": markasız, genel Türkçe adı, küçük harfle (örn. "SEK YARIM YAĞLI SÜT 1L" → "süt", "PINAR BEYAZ PEYNİR 500G" → "beyaz peynir", "DOMATES KG" → "domates", "ÜLKER ÇİKOLATALI GOFRET" → "gofret").
+- "sayi" ve "birim": fişte yazan miktar (birim şunlardan biri: ${BIRIMLER.join(", ")}). Örn. 1L → 1 litre, 500G → 500 gram, 1,250 KG → 1.25 kg, 2 adet satın alındıysa 2 adet. Bilinmiyorsa sayi 1, birim "adet".
+- "gun": bu ürün evde (gerekiyorsa buzdolabında) açılmadan ortalama kaç gün dayanır (taze süt 5, yoğurt 10, beyaz peynir 30, kaşar 30, yumurta 21, tavuk 2, kıyma 2, ekmek 3, domates 6, muz 5, makarna 365, pirinç 365, salça 180, bal 365 gibi).
+Aynı ürün birden fazla satırdaysa birleştir. En fazla 40 ürün. Okunamayan satırları tahmin etme.
+SADECE JSON dizisi döndür, örn: [{"ad":"süt","sayi":1,"birim":"litre","gun":5}]. Fiş değilse ya da okunamıyorsa boş dizi döndür.`;
+  try {
+    const liste = await gemini({
+      parts: [{ inline_data: { mime_type: m[1], data: m[2] } }, { text: prompt }],
+      temperature: 0.1, maxTokens: 3072, timeout: 50000
+    }, { dogrula: x => Array.isArray(x) });
+    const gorulen = new Set();
+    const urunler = (Array.isArray(liste) ? liste : []).map(x => {
+      const ad = String(x?.ad ?? "").trim().toLocaleLowerCase("tr").replace(/\s+/g, " ").slice(0, 40);
+      if (!ad || gorulen.has(ad)) return null;
+      gorulen.add(ad);
+      const sayi = Number(String(x?.sayi ?? "").replace(",", "."));
+      const birim = BIRIMLER.includes(x?.birim) ? x.birim : "adet";
+      const gun = Math.round(Number(x?.gun));
+      return { ad, sayi: sayi > 0 && sayi < 10000 ? Math.round(sayi * 100) / 100 : 1, birim, gun: gun > 0 && gun <= 1095 ? gun : null };
+    }).filter(Boolean).slice(0, 40);
+    return res.status(200).json({ urunler });
+  } catch (e) {
+    return hataCevabi(res, e);
+  }
+}
+
+export default dilIle(handler);
