@@ -470,9 +470,6 @@
   .dgrow label{font-size:14px;display:flex;align-items:center;gap:4px}
 
   /* --- Dolap görünümü (sürpriz) --- */
-  .gorunum{display:inline-flex;margin-top:14px;padding:3px;border-radius:11px;background:var(--soft);border:1px solid var(--line)}
-  .gorunum button{border:0;background:none;padding:6px 14px;border-radius:8px;font:600 14px var(--body);color:var(--muted);cursor:pointer}
-  .gorunum button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
   .dolap{margin-top:12px;border-radius:22px;padding:10px;background:linear-gradient(90deg,#DCE4D6,#EEF2EA 40%,#E3EADC);border:2px solid #C9D3C1;position:relative}
   [data-theme="dark"] .dolap{background:linear-gradient(90deg,#1C2A20,#24362A 40%,#1E2D23);border-color:#2D4232}
   .dolap::after{content:"";position:absolute;right:-7px;top:26%;width:6px;height:22%;border-radius:4px;background:#B9C4B0}
@@ -494,128 +491,6 @@
   .ditem .dskt{position:absolute;top:-2px;right:4px;font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px;background:var(--tomato);color:#fff}
   .ditem .dskt.yakin{background:#F0A23A}
   .dbos{font-size:14px;color:var(--muted);padding:16px 6px;text-align:center}
-  /* --- Gerçekçi buzdolabı --- */
-  .dolap{margin-top:14px;background:none;border:0;padding:0 0 8px;border-radius:0}
-  [data-theme="dark"] .dolap{background:none}
-  .dolap::after{display:none}
-  .bdk{--celik1:#C9CED2;--celik2:#F3F5F6;--celik3:#DADFE2;position:relative;display:block;width:min(100%,300px);margin:0 auto;height:400px;border:0;padding:0;cursor:pointer;border-radius:26px;
-    background:linear-gradient(90deg,var(--celik1),var(--celik2) 28%,var(--celik3) 62%,#C2C8CC);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 18px 30px -18px rgba(0,0,0,.45);font-family:var(--body);color:#1E2A22;text-align:left;overflow:hidden}
-  .bdk::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.0) 0 2px,rgba(255,255,255,.18) 2px 3px,rgba(0,0,0,.025) 3px 5px);pointer-events:none}
-  [data-theme="dark"] .bdk{--celik1:#3A4147;--celik2:#5B646B;--celik3:#454D54;color:#EEF2EC}
-  .bdk-ust,.bdk-alt{position:absolute;left:0;right:0;display:block}
-  .bdk-ust{top:0;height:31%;border-bottom:3px solid rgba(0,0,0,.18);box-shadow:0 1px 0 rgba(255,255,255,.5)}
-  .bdk-alt{top:31%;bottom:0}
-  .bdk-kol{position:absolute;left:18px;width:10px;border-radius:6px;background:linear-gradient(90deg,#9AA1A6,#F7F8F9 45%,#B4BABE);box-shadow:2px 3px 6px rgba(0,0,0,.25)}
-  .bdk-ust .bdk-kol{bottom:16px;height:62px}
-  .bdk-alt .bdk-kol{top:16px;height:120px}
-  .bdk-ekran{position:absolute;right:18px;top:22px;display:flex;gap:10px;align-items:baseline;padding:8px 12px;border-radius:10px;background:linear-gradient(#141A1E,#232B31);box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.4)}
-  .bdk-ekran b{font:600 22px var(--head);color:#7FE3FF;text-shadow:0 0 8px rgba(127,227,255,.7)}
-  .bdk-ekran i{font-style:normal;font-size:13px;color:#7FE3FF;opacity:.7}
-  .bdk-not{position:absolute;right:26px;top:30px;width:132px;padding:14px 12px 16px;background:#FFF3A8;color:#3A3000;transform:rotate(3deg);box-shadow:0 8px 14px -8px rgba(0,0,0,.4);border-radius:2px 2px 14px 2px;font-family:var(--head)}
-  .bdk-not::before{content:"";position:absolute;left:50%;top:-8px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FF8A73,#C8452F);box-shadow:0 2px 3px rgba(0,0,0,.3)}
-  .bdk-not b{display:block;font-size:20px;font-weight:600}
-  .bdk-not em{display:block;font-style:normal;font-size:14px;margin-top:4px;line-height:1.25}
-  .bdk-mg{position:absolute;display:grid;place-items:center;width:34px;height:40px;border-radius:8px;font:700 24px var(--head);color:#fff;box-shadow:0 4px 6px -2px rgba(0,0,0,.35),inset 0 -3px 0 rgba(0,0,0,.15)}
-  .bdk-mg.m1{left:46px;top:150px;background:#3F6B2E;transform:rotate(-8deg)}
-  .bdk-mg.m2{left:86px;top:158px;background:#E2A23B;transform:rotate(5deg)}
-  .bdk-mg.m3{left:66px;top:198px;background:#C8452F;transform:rotate(-3deg)}
-  .bdk-ipucu{position:absolute;left:0;right:0;bottom:18px;text-align:center;font:600 14px var(--body);opacity:.75}
-  .bdk-ipucu::before{content:"👆 ";display:inline-block;animation:ipucu 1.6s ease-in-out infinite}
-  @keyframes ipucu{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  .bdk:active{filter:brightness(.97)}
-  .bdk-golge{display:block;width:min(86%,260px);height:16px;margin:-6px auto 0;border-radius:50%;background:radial-gradient(rgba(0,0,0,.28),transparent 70%)}
-
-  #buzdolabi{position:fixed;inset:0;z-index:96;overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
-    background:radial-gradient(120% 70% at 50% 0%,#F7F3EC,#E5DED2 70%);color:#1E2A22}
-  [data-theme="dark"] #buzdolabi{background:radial-gradient(120% 70% at 50% 0%,#2A2F2B,#151917 70%);color:#EEF2EC}
-  #buzdolabi[hidden]{display:none}
-  .bd-ust{display:flex;align-items:center;justify-content:space-between;max-width:460px;margin:0 auto 12px}
-  .bd-ust b{font:600 24px var(--head)}
-  .bd-ust small{margin-left:10px;font-size:15px;opacity:.7}
-  .bd-x{width:44px;height:44px;border-radius:14px;border:2px solid currentColor;background:none;color:inherit;font-size:18px;cursor:pointer;opacity:.8}
-  .bd-sahne{max-width:460px;margin:0 auto;perspective:1400px}
-  .bd-dolap{position:relative;display:grid;grid-template-columns:1fr 31%;gap:0;border-radius:22px;padding:10px 0 10px 10px;
-    background:linear-gradient(90deg,#BFC5C9,#E9ECEE 30%,#D5DADD);box-shadow:0 24px 40px -24px rgba(0,0,0,.6)}
-  [data-theme="dark"] .bd-dolap{background:linear-gradient(90deg,#3A4147,#59626A 30%,#454D54)}
-  .bd-kasa{display:flex;flex-direction:column;gap:8px;min-width:0}
-  .bd-dondurucu,.bd-ic,.bd-kiler{isolation:isolate}
-  .bd-dondurucu,.bd-ic{position:relative;border-radius:14px;padding:10px 8px 8px;
-    box-shadow:inset 12px 0 16px -12px rgba(0,0,0,.25),inset -12px 0 16px -12px rgba(0,0,0,.25),inset 0 -10px 16px -12px rgba(0,0,0,.2)}
-  .bd-dondurucu{background:linear-gradient(180deg,#F3FAFE,#DCEBF3);min-height:104px;padding-top:24px}
-  .bd-kirag{position:absolute;inset:0;border-radius:14px;pointer-events:none;
-    background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 78% 12%,rgba(255,255,255,.85) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 88%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 90% 70%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px),linear-gradient(180deg,rgba(255,255,255,.55),transparent 22%,transparent 80%,rgba(255,255,255,.5));
-    box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
-  .bd-ic{background:linear-gradient(180deg,#FFFFFF 0%,#F2F5F6 45%,#E6EBED 100%);padding-top:18px}
-  .bd-led{position:absolute;left:14%;right:14%;top:4px;height:6px;border-radius:6px;background:#fff;box-shadow:0 0 12px 4px rgba(255,255,255,.95),0 0 40px 18px rgba(214,240,255,.55)}
-  .bd-etiket{position:absolute;left:10px;top:6px;font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#5A7383;opacity:.85}
-  .bd-raf{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-around;gap:6px 2px;min-height:88px;padding:0 2px}
-  .bd-cam{position:relative;height:9px;margin:0 -8px 10px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(196,226,226,.7) 60%,rgba(140,185,182,.8));
-    box-shadow:0 1px 0 rgba(120,160,158,.6),0 7px 10px -4px rgba(0,0,0,.18)}
-  .bd-oge{position:relative;top:0;width:31%;min-width:0;border:0;background:none;padding:2px 0 4px;cursor:pointer;color:#1E2A22;font-family:var(--body);transition:top .12s ease}
-  .bd-oge:active{top:-3px}
-  .bd-oge.kucuk{width:31%}
-  .bd-res{position:relative;display:grid;place-items:center;width:64px;height:64px;margin:0 auto}
-  .bd-oge.kucuk .bd-res{width:54px;height:54px}
-  .bd-res .emo{width:80%;height:80%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18))}
-  .bd-res::after{content:"";position:absolute;left:14%;right:14%;bottom:-3px;height:8px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.22),transparent 70%);z-index:-1}
-  .bd-foto{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.07) contrast(1.08) saturate(1.08);
-    -webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);animation:belir .4s ease both}
-  .buzraf .bd-foto{filter:brightness(1.07) contrast(1.02) saturate(.75)}
-  .bd-harf{display:grid;place-items:center;width:44px;height:52px;border-radius:9px;font:700 26px var(--head);color:#fff;background:#5E8C3A;box-shadow:0 4px 6px -2px rgba(0,0,0,.3)}
-  .bd-ad{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;margin:5px auto 0;padding:2px 6px;width:max-content;border-radius:6px;background:rgba(255,255,255,.92);box-shadow:0 1px 2px rgba(0,0,0,.12);
-    font-size:12px;font-weight:700;line-height:1.2;overflow:hidden;text-align:center;overflow-wrap:anywhere;hyphens:auto}
-  .bd-skt{position:absolute;right:4px;top:-2px;z-index:2;padding:2px 6px;border-radius:7px;background:#C8452F;color:#fff;font-size:11px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.2)}
-  .bd-skt.sari{background:#E2A23B;color:#2A1D00}
-  .bd-sebzelik{position:relative;margin:0 -2px;padding-top:6px}
-  .bd-cekmece{position:absolute;left:0;right:0;bottom:0;height:58%;border-radius:4px 4px 12px 12px;pointer-events:none;
-    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(226,238,236,.78));-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
-    border-top:2px solid rgba(255,255,255,.95);box-shadow:inset 0 -6px 10px -6px rgba(0,0,0,.12),0 -1px 0 rgba(140,185,182,.6)}
-  .bd-cekmece i{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#6E8A88}
-  .bd-cekmece::after{content:"";position:absolute;left:38%;right:38%;bottom:24px;height:5px;border-radius:5px;background:rgba(110,138,136,.35)}
-  .sebzeraf{min-height:96px;padding-bottom:30px}
-  .sebzeraf .bd-ad{position:relative;z-index:1}
-  .bd-kapi{position:relative;margin:0 0 0 8px;border-radius:12px 18px 18px 12px;padding:14px 4px 10px;display:flex;flex-direction:column;justify-content:space-around;gap:8px;
-    background:linear-gradient(90deg,#E9EEF0,#FAFBFB 50%,#E3E8EA);box-shadow:inset 0 0 0 5px #D7DDE0,inset 6px 0 12px -6px rgba(0,0,0,.25);
-    transform-origin:left center;transform:rotateY(-14deg)}
-  .bd-kraf{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;min-height:84px;padding-bottom:4px}
-  .bd-kraf .bd-oge.kucuk{width:48%}.bd-kraf .bd-res{width:42px;height:42px}.bd-kraf .bd-ad{font-size:10px;padding:1px 3px;overflow-wrap:normal;word-break:keep-all;max-width:116%;margin-left:-8%;margin-right:-8%;position:relative}
-  .bd-kutu{position:absolute;left:-2px;right:-2px;bottom:0;height:40%;border-radius:3px 3px 8px 8px;pointer-events:none;
-    background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(214,232,236,.7));border-top:2px solid rgba(255,255,255,.95);box-shadow:0 4px 6px -4px rgba(0,0,0,.25)}
-  .bd-kraf .bd-ad{position:relative;z-index:1}
-  .bd-on{position:absolute;top:0;bottom:0;right:0;width:100%;border-radius:22px;pointer-events:none;z-index:5;
-    background:linear-gradient(90deg,#C9CED2,#F3F5F6 28%,#DADFE2 62%,#C2C8CC);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
-    transform-origin:right center;transform:rotateY(0deg);transition:transform .9s cubic-bezier(.3,.7,.2,1),opacity .35s ease .6s}
-  [data-theme="dark"] .bd-on{background:linear-gradient(90deg,#3A4147,#5B646B 28%,#454D54 62%,#3A4147)}
-  .bd-on .bdk-kol{top:46%;height:120px}
-  #buzdolabi.acik .bd-on{transform:rotateY(-96deg);opacity:0}
-  .bd-kapi,.bd-kasa{transition:filter .6s ease .2s}
-  #buzdolabi:not(.acik) .bd-kasa{filter:brightness(.6)}
-  .bd-bos{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:15px;color:#5A7383;font-weight:600;z-index:1}
-  .bd-kiler{position:relative;margin:22px auto 0;padding:24px 10px 0;border-radius:16px 16px 6px 6px;background:linear-gradient(180deg,#F6EFE2,#EADFCB);box-shadow:inset 0 8px 16px -10px rgba(0,0,0,.2)}
-  [data-theme="dark"] .bd-kiler{background:linear-gradient(180deg,#F1E9DA,#E2D5BF)}
-  .bd-kiler .bd-etiket{color:#7A6447}
-  .kilerraf{min-height:80px}
-  .bd-tahta{height:14px;margin:0 -10px;border-radius:3px;background:linear-gradient(180deg,#C79A63,#A57744 60%,#8A5F33);box-shadow:0 8px 12px -6px rgba(0,0,0,.4)}
-  .bd-kredi{max-width:460px;margin:14px auto 0;font-size:12px;opacity:.7;text-align:center}
-  .bd-kredi a{color:inherit}
-  .bd-detay{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:0 12px calc(12px + env(safe-area-inset-bottom));animation:yukari .25s ease both}
-  @keyframes yukari{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
-  .bd-dkart{position:relative;max-width:460px;margin:0 auto;display:grid;grid-template-columns:96px 1fr;gap:12px;padding:16px;border-radius:22px;background:#fff;color:#1E2A22;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
-  [data-theme="dark"] .bd-dkart{background:#1A281D;color:#EEF2EC}
-  .bd-dres{width:96px;height:96px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden}
-  .bd-dres .bd-foto,.bd-dres .emo{width:90%;height:90%}
-  .bd-dbilgi{display:flex;flex-direction:column;gap:4px;padding-right:36px}
-  .bd-dbilgi b{font:600 22px var(--head)}
-  .bd-dbilgi span{font-size:15px;opacity:.8}
-  .bd-dx{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:12px;border:0;background:rgba(0,0,0,.06);color:inherit;font-size:15px;cursor:pointer}
-  [data-theme="dark"] .bd-dx{background:rgba(255,255,255,.1)}
-  .bd-dbtn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
-  .bd-dbtn button{flex:1 1 40%;border:2px solid #D9E0D0;background:none;color:inherit;border-radius:12px;padding:12px 10px;font:600 15px var(--body);cursor:pointer}
-  .bd-dbtn .bd-ana{flex-basis:100%;border:0;background:#3F6B2E;color:#fff;font-family:var(--head);font-size:17px}
-  .bd-dbtn .bd-sil{color:#B23A26;border-color:#F0C9C1}
-  [data-theme="dark"] .bd-dbtn button{border-color:#2D4232}
-  [data-theme="dark"] .bd-dbtn .bd-ana{background:#8DB85A;color:#10180F}
-  @media (prefers-reduced-motion:reduce){.bd-on{transition:none}.bdk-ipucu::before{animation:none}}
   /* Kış: harflerde kar */
   .kis .mg{position:relative}
   .kis .mg::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;height:9px;border-radius:9px 9px 6px 6px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
@@ -757,6 +632,10 @@
   .quick button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;padding:6px 11px;border-radius:10px}
   .quick .qbas{width:100%;font:700 13px var(--body);color:var(--muted);margin-top:2px}
   .quick button.qdolap{border-style:dashed}
+  .quick .qduzen{border:0;background:none;padding:0 0 0 6px;font:700 13px var(--body);color:var(--primary);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .quick button.qsil{border-style:solid;border-color:#F0C9C1;color:#B23A26}
+  [data-theme="dark"] .quick button.qsil{border-color:#6B3A32;color:#F2A496}
+  .quick .qbil,[data-theme="dark"] .quick .qbil{width:100%;margin:4px 0 0;text-align:left;padding:6px 2px;font-size:14px;border:0;background:none}
   [data-theme="dark"] .quick button{background:var(--soft)}
   .mic{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line)}
   .add{background:var(--primary);color:var(--primary-ink)}
@@ -765,10 +644,6 @@
   input[type=text]{border-width:1.5px;border-color:#C3CFB6}
   [data-theme="dark"] input[type=text]{border-color:var(--line)}
   input[type=text]:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
-  /* Liste / Buzdolabı seçimi: tam genişlik, belirgin */
-  .gorunum{display:flex;width:100%;margin-top:16px;padding:4px;border-radius:14px;background:var(--soft);border:1.5px solid var(--line)}
-  .gorunum button{flex:1;padding:10px 8px;border-radius:10px;font:600 15px var(--body);color:var(--muted)}
-  .gorunum button.on{background:var(--primary);color:var(--primary-ink);box-shadow:0 2px 6px -2px rgba(0,0,0,.3)}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -850,12 +725,7 @@
       <input type="file" id="fisFile" accept="image/*" capture="environment" hidden>
       <p class="camnote" id="camNote"></p>
       <div class="acil" id="acilKutu" hidden></div>
-      <div class="gorunum" id="gorunum" role="group" aria-label="Görünüm">
-        <button type="button" class="on" data-g="liste">📋 Liste</button>
-        <button type="button" data-g="dolap">🧊 Buzdolabım</button>
-      </div>
       <div class="chips" id="chips"></div>
-      <div class="dolap" id="dolapGorunum" hidden></div>
       <div class="bilpanel" id="bilPanel" hidden>
         <p class="bilbaslik">🔔 Bozulmadan önce haber vereyim</p>
         <p class="bilacik">Son kullanma tarihi bugün ya da yarın olan ürünler için günde bir kez bildirim gelir. Hangi saatte?</p>
@@ -1039,15 +909,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="saatler" id="saatler" aria-live="polite"></div>
-<div id="buzdolabi" hidden role="dialog" aria-label="Buzdolabım">
-  <div class="bd-ust">
-    <div><b>Buzdolabım</b><small id="bdSay"></small></div>
-    <button type="button" class="bd-x" id="bdX" aria-label="Kapat">✕</button>
-  </div>
-  <div class="bd-sahne" id="bdSahne"></div>
-  <div class="bd-detay" id="bdDetay" hidden></div>
-  <p class="bd-kredi" id="bdKredi"></p>
-</div>
 <div id="yazdir" aria-hidden="true"></div>
 
 <button type="button" class="fab" id="asistanBtn" aria-label="Mutfak asistanı">
@@ -1124,7 +985,7 @@ const EN = {
   "Akşam: dolabına göre bir akşam yemeği önerelim.":"Evening: let's suggest a dinner from your fridge.","Sabah: dolabına göre bir kahvaltı önerelim.":"Morning: let's suggest a breakfast from your fridge.","Öğle: dolabına göre bir öğle yemeği önerelim.":"Noon: let's suggest a lunch from your fridge.","Gece: dolabına göre hafif bir atıştırmalık önerelim.":"Night: let's suggest a light snack from your fridge.",
   // Malzeme kartı
   "Elinde hangi malzemeler var?":"What ingredients do you have?","Hangi malzemelerle içecek yapalım?":"Which ingredients should we use for a drink?","Fotoğraf çek":"Take photo","Fiş tara":"Scan receipt","Barkod":"Barcode",
-  "Yakında bozulacak:":"Going off soon:","Bunlarla tarif bul":"Find recipes with these","🔔 Bozulmadan önce bana haber ver":"🔔 Remind me before they go off","📋 Liste":"📋 List","🧊 Buzdolabım":"🧊 My fridge","🧊 Dolabından:":"🧊 From your fridge:","Tümünü temizle":"Clear all",
+  "Yakında bozulacak:":"Going off soon:","Bunlarla tarif bul":"Find recipes with these","🔔 Bozulmadan önce bana haber ver":"🔔 Remind me before they go off","📋 Liste":"📋 List","🧊 Buzdolabım":"🧊 My fridge","🧊 Dolabından:":"🧊 From your fridge:","Düzenle":"Edit","🔔 Bozulmadan önce haber ver":"🔔 Remind me before things go off","Tümünü temizle":"Clear all",
   "Virgülle birden fazla yazabilirsin. Bir malzemeye dokunursan miktarını ve son kullanma tarihini ekleyebilirsin.":"Separate several with commas. Tap an ingredient to add its amount and expiry date.",
   "Miktar":"Amount","adet":"pcs","gram":"g","kg":"kg","ml":"ml","litre":"liter","paket":"pack","su bardağı":"cup","yemek kaşığı":"tbsp","Bugün":"Today","Yarın":"Tomorrow","3 gün":"3 days","1 hafta":"1 week","Tarih seç":"Pick a date","Tarihi kaldır":"Remove date","Ne zaman bozulur?":"When does it go off?",
   "Fotoğraf inceleniyor…":"Looking at the photo…","Birkaç saniye sürebilir, sayfadan çıkma.":"This can take a few seconds, don't leave the page.","Fotoğrafta malzeme göremedim. Daha yakından ve aydınlık çekmeyi dene.":"I couldn't see any ingredients. Try a closer, brighter photo.",
@@ -1411,12 +1272,15 @@ function renderChips(){
     return `<span class="chip"><button class="cname" data-edit="${i}" aria-label="${esc(x)}: miktar ve son kullanma tarihi">${esc(x)}${mk}${rozet}</button><button data-i="${i}" aria-label="Sil">✕</button></span>`;
   }).join("");
   renderAcil();
-  if (typeof renderDolap === "function") renderDolap();
   const dolaptan = dolap.filter(q => !ingredients.includes(q)).sort((a, b) => (kalanGun(a) ?? 999) - (kalanGun(b) ?? 999)).slice(0, 8);
   const hazir = QUICK.filter(q => !ingredients.includes(q) && !dolaptan.includes(q)).slice(0, Math.max(0, (mod === "icecek" ? 10 : 6) - dolaptan.length));
-  $("#quick").innerHTML = (dolaptan.length ? `<span class="qbas">🧊 Dolabından:</span>` : "") +
-    dolaptan.map(q => `<button data-q="${esc(q)}" class="qdolap">+ ${esc(q)}</button>`).join("") +
-    hazir.map(q => `<button data-q="${q}">+ ${q}</button>`).join("");
+  if (!dolaptan.length) qDuzen = false;
+  const bilLink = !bildirim && !acilListe().length && dolap.some(m => skt[m]);
+  $("#quick").innerHTML = (dolaptan.length ? `<span class="qbas">🧊 Dolabından: <button type="button" class="qduzen" data-qduzen>${qDuzen ? "Bitti" : "Düzenle"}</button></span>` : "") +
+    (qDuzen
+      ? dolaptan.map(q => `<button data-qsil="${esc(q)}" class="qdolap qsil" aria-label="${esc(q)} dolaptan çıkar">✕ ${esc(q)}</button>`).join("")
+      : dolaptan.map(q => `<button data-q="${esc(q)}" class="qdolap">+ ${esc(q)}</button>`).join("") + hazir.map(q => `<button data-q="${q}">+ ${q}</button>`).join("")) +
+    (bilLink && !qDuzen ? `<button type="button" class="bilsatir qbil" data-bilac>🔔 Bozulmadan önce haber ver <u>Aç</u></button>` : "");
   if (ingredients.length > 1) $("#chips").insertAdjacentHTML("beforeend", `<button class="clearall" data-clear>Tümünü temizle</button>`);
   $("#go").disabled = ingredients.length === 0;
   saveDolap();
@@ -1436,7 +1300,13 @@ $("#chips").addEventListener("click", e=>{
     renderChips();
   }
 });
-$("#quick").addEventListener("click", e=>{ if(e.target.dataset.q) addIng(e.target.dataset.q); });
+var qDuzen = false;
+$("#quick").addEventListener("click", e=>{
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.qduzen !== undefined) { qDuzen = !qDuzen; renderChips(); return; }
+  if (t.dataset.qsil) { const ad = t.dataset.qsil; dolap = dolap.filter(m => m !== ad); delete skt[ad]; delete miktar[ad]; saveSkt(); saveMiktar(); renderChips(); return; }
+  if (t.dataset.q) addIng(t.dataset.q);
+});
 let gizlendi = 0;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { gizlendi = Date.now(); return; }
@@ -1511,9 +1381,9 @@ async function api(yol, govde){
 
 // Yaklaşık maliyet (yapay zekânın market fiyatı tahmini); saçma değerleri göstermeyiz
 function maliyetHTML(m){
-  const t = Math.round(+(m && m.toplam)), k = Math.round(+(m && m.kisiBasi));
+  const t = Math.round(+(m && m.toplam));
   if (dil === "en" || !(t > 0 && t < 100000)) return "";
-  return `<p class="maliyet"><span aria-hidden="true">💰</span><span>Yaklaşık maliyet <b>${t.toLocaleString(YEREL)} ₺</b>${k > 0 && k <= t ? ` · kişi başı <b>${k.toLocaleString(YEREL)} ₺</b>` : ""}</span></p>`;
+  return `<p class="maliyet"><span aria-hidden="true">💰</span><span>Yaklaşık maliyet <b>${t.toLocaleString(YEREL)} ₺</b></span></p>`;
 }
 function besinKutusu(b){
   if (!b || !b.kalori) return "";
@@ -2723,176 +2593,6 @@ function kelimeEslesir(ad, anahtar){
 }
 function malzemeEmoji(ad){ const e = EMOJI_HARITA.find(([, ks]) => ks.some(k => kelimeEslesir(ad, k))); return e ? e[0] : ""; }
 
-// --- Sürpriz: Dolap görünümü ---
-var gorunum = "liste";
-try { gorunum = localStorage.getItem("gorunum") || "liste"; } catch(e) {}
-// --- Gerçekçi buzdolabı: raflar, dondurucu, sebzelik, kapak rafları ve kiler ---
-// Malzemelerin beyaz zeminli gerçek fotoğrafları "multiply" ile rafa kesilmiş gibi oturur; fotoğraf yoksa 3B çizim.
-const MALZEME_EN = {
-  "yumurta":"egg","süt":"milk bottle","ayran":"yogurt drink bottle","kefir":"kefir bottle","krema":"cream carton","beyaz peynir":"feta cheese","peynir":"feta cheese","kaşar":"yellow cheese block",
-  "lor":"cottage cheese","labne":"cream cheese","krem peynir":"cream cheese","hellim":"halloumi","mozzarella":"mozzarella","parmesan":"parmesan","tereyağı":"butter","tereyağ":"butter","margarin":"margarine",
-  "süzme":"greek yogurt","yoğurt":"yogurt bowl","domates":"tomato","kırmızı biber":"red bell pepper","biber":"green pepper","salatalık":"cucumber","hıyar":"cucumber","kabak":"zucchini","patlıcan":"eggplant",
-  "havuç":"carrot","patates":"potato","soğan":"onion","sarımsak":"garlic","limon":"lemon","elma":"apple","nar":"pomegranate","ayva":"quince","muz":"banana","çilek":"strawberry","böğürtlen":"blackberry",
-  "ahududu":"raspberry","portakal":"orange fruit","mandalina":"tangerine","greyfurt":"grapefruit","üzüm":"grapes","karpuz":"watermelon","kavun":"melon","kiraz":"cherries","vişne":"sour cherries","armut":"pear",
-  "şeftali":"peach","kayısı":"apricot","ananas":"pineapple","kivi":"kiwi","avokado":"avocado","mısır":"corn","brokoli":"broccoli","karnabahar":"cauliflower","ıspanak":"spinach","marul":"lettuce","lahana":"cabbage",
-  "pırasa":"leek","roka":"arugula","maydanoz":"parsley","dereotu":"dill","nane":"mint","kereviz":"celery","mantar":"mushroom","bezelye":"green peas","mercimek":"lentils","nohut":"chickpeas","fasulye":"beans",
-  "salça":"tomato paste","ketçap":"ketchup bottle","mayonez":"mayonnaise jar","hardal":"mustard jar","tavuk":"raw chicken","hindi":"turkey meat","kıyma":"minced meat","köfte":"meatballs","dana":"raw beef","kuzu":"lamb meat",
-  "et":"raw beef","balık":"fish","somon":"salmon fillet","ton":"canned tuna","karides":"shrimp","sucuk":"sausage","sosis":"sausages","salam":"salami","pastırma":"pastrami","jambon":"ham","ekmek":"bread loaf",
-  "lavaş":"flatbread","simit":"bagel","un":"flour","bulgur":"bulgur","yulaf":"oats","pirinç":"rice","makarna":"pasta","erişte":"noodles","zeytinyağı":"olive oil bottle","zeytin":"olives","bal":"honey jar",
-  "pekmez":"molasses","reçel":"jam jar","çikolata":"chocolate bar","kakao":"cocoa powder","şeker":"sugar","tuz":"salt","karabiber":"black pepper","kahve":"coffee beans","çay":"black tea","dondurma":"ice cream",
-  "buz":"ice cubes","soda":"soda bottle","kola":"cola can","meyve suyu":"juice bottle","maden suyu":"mineral water bottle","su":"water bottle","fındık":"hazelnuts","ceviz":"walnuts","badem":"almonds",
-  "fıstık":"peanuts","bisküvi":"biscuits","kek":"cake","ayçiçek yağı":"sunflower oil bottle","sıvı yağ":"cooking oil bottle","sirke":"vinegar bottle","tortilla":"tortilla","lavaş ekmeği":"flatbread"
-};
-const MALZEME_ANAHTAR = Object.keys(MALZEME_EN).sort((a, b) => b.length - a.length);
-function malzemeArama(ad){
-  const temiz = ad.toLocaleLowerCase("tr").replace(/\b(donmuş|dondurulmuş|taze|organik|yarım|bir|iki|üç)\b/g, " ").replace(/\s+/g, " ").trim();
-  const k = MALZEME_ANAHTAR.find(k => kelimeEslesir(temiz || ad, k));
-  return k ? { q: MALZEME_EN[k], dil: "en" } : { q: temiz || ad, dil: "tr" };
-}
-const mfBekleyen = {};
-function malzemeFoto(ad){
-  if (fotoKapali) return Promise.resolve(null);
-  const { q, dil } = malzemeArama(ad), k = `m|${dil}|${q}`;
-  if (fotoOnbellek[k] !== undefined) return Promise.resolve(fotoOnbellek[k]);
-  if (mfBekleyen[k]) return mfBekleyen[k];
-  return mfBekleyen[k] = (async () => {
-    try {
-      const d = await (await fetch(`/api/sef?islem=foto&tur=malzeme&dil=${dil}&q=${encodeURIComponent(q)}`)).json();
-      if (d && d.anahtar === false) { fotoKapali = true; return null; }
-      if (!d || d.gecici) return null;
-      const f = d.url ? { url: d.url, kredi: d.kredi, link: d.link } : null;
-      fotoOnbellek[k] = f;
-      try { localStorage.setItem("fotolar", JSON.stringify(fotoOnbellek)); } catch(e) {}
-      return f;
-    } catch(e) { return null; } finally { delete mfBekleyen[k]; }
-  })();
-}
-const KAPAK = ["süt","ayran","kefir","soda","maden suyu","meyve suyu","kola","gazoz","ketçap","mayonez","hardal","sos","limon suyu","nar ekşisi","su","yumurta","salça"];
-const SEBZELIK = ["domates","biber","salatalık","hıyar","kabak","patlıcan","havuç","limon","elma","nar","ayva","çilek","böğürtlen","ahududu","portakal","mandalina","greyfurt","üzüm","karpuz","kavun","kiraz","vişne","armut","şeftali","kayısı","nektarin","ananas","kivi","avokado","mısır","brokoli","karnabahar","ıspanak","marul","lahana","pırasa","roka","maydanoz","dereotu","nane","pazı","semizotu","kereviz","mantar","bezelye","bakla","taze fasulye","enginar","bamya","erik","incir","dut"];
-const KILER = ["un","pirinç","makarna","erişte","spagetti","şehriye","bulgur","yulaf","irmik","nişasta","şeker","tuz","karabiber","baharat","kimyon","pul biber","sıvı yağ","zeytinyağı","ayçiçek yağı","sirke","çay","kahve","kakao","bisküvi","mercimek","nohut","fasulye","barbunya","konserve","bal","pekmez","fındık","ceviz","fıstık","badem","kaju","patates","soğan","sarımsak","muz","ekmek","lavaş","yufka","simit","galeta","kabartma tozu","vanilya","maya"];
-const SUT_URUNU = ["süt","peynir","kaşar","lor","labne","hellim","tereyağı","tereyağ","margarin","yoğurt","süzme","krema","kefir","mozzarella","parmesan"];
-const ET_URUNU = ["tavuk","hindi","et","kıyma","dana","kuzu","biftek","köfte","antrikot","kuşbaşı","balık","somon","levrek","çipura","hamsi","karides","kalamar","but","kanat"];
-const varMi = (ad, liste) => liste.some(k => kelimeEslesir(ad, k));
-function dolapYeri(ad){
-  if (varMi(ad, ["donmuş","dondurulmuş","dondurma","buz"])) return "buz";
-  if (varMi(ad, ["sebze","meyve"]) || (varMi(ad, SEBZELIK) && !varMi(ad, ["salça","suyu","reçel","konserve"]))) return "sebze";
-  if (varMi(ad, KAPAK)) return "kapak";
-  if (varMi(ad, KILER) && !varMi(ad, SUT_URUNU)) return "kiler";
-  return "raf";
-}
-function bdOge(ad, kucuk){
-  const i = dolap.indexOf(ad), g = kalanGun(ad), e = malzemeEmoji(ad);
-  const ciz = e ? emo(e) : `<span class="bd-harf">${esc(ad.charAt(0).toLocaleUpperCase("tr"))}</span>`;
-  const etiket = g !== null && g <= 3 ? `<span class="bd-skt ${g <= 1 ? "" : "sari"}">${esc(kalanMetin(g))}</span>` : "";
-  return `<button type="button" class="bd-oge${kucuk ? " kucuk" : ""}" data-bdi="${i}" aria-label="${esc(ad)}${g !== null ? ", " + esc(kalanMetin(g)) : ""}">${etiket}<span class="bd-res" data-mf="${esc(ad)}">${ciz}</span><span class="bd-ad">${esc(ad)}</span></button>`;
-}
-function bdGruplar(){
-  const sira = [...dolap].sort((a, b) => (kalanGun(a) ?? 999) - (kalanGun(b) ?? 999));
-  const g = { buz: [], raf: [], sebze: [], kapak: [], kiler: [] };
-  sira.forEach(a => g[dolapYeri(a)].push(a));
-  // Süt ürünleri üst rafta, et ve balık en altta (gerçek buzdolabındaki gibi)
-  const puan = a => varMi(a, SUT_URUNU) ? 0 : varMi(a, ET_URUNU) ? 2 : 1;
-  g.raf.sort((a, b) => puan(a) - puan(b));
-  return g;
-}
-function bolum(liste, n){ const out = []; for (let i = 0; i < liste.length; i += n) out.push(liste.slice(i, i + n)); return out; }
-// Sekmedeki kapalı buzdolabı
-function renderDolap(){
-  const kutu = $("#dolapGorunum"); if (!kutu) return;
-  const dolapMi = gorunum === "dolap";
-  kutu.hidden = !dolapMi; $("#chips").hidden = dolapMi;
-  document.querySelectorAll("#gorunum button").forEach(b => b.classList.toggle("on", b.dataset.g === gorunum));
-  if (!dolapMi) return;
-  const acil = acilListe().length, n = dolap.length;
-  kutu.innerHTML = `<button type="button" class="bdk" id="bdAc" aria-label="Buzdolabını aç">
-      <span class="bdk-ust"><span class="bdk-ekran"><b>4°</b><i>−18°</i></span><span class="bdk-kol"></span></span>
-      <span class="bdk-alt"><span class="bdk-kol"></span>
-        <span class="bdk-not"><b>${n ? `${n} ürün` : "Dolabın boş"}</b>${acil ? `<em>${acil} tanesi bozulmak üzere</em>` : n ? `<em>Hepsi taze 👌</em>` : `<em>Yukarıdan malzeme ekle</em>`}</span>
-        <span class="bdk-mg m1">D</span><span class="bdk-mg m2">N</span><span class="bdk-mg m3">V</span>
-        <span class="bdk-ipucu">Kapağı açmak için dokun</span>
-      </span>
-    </button><span class="bdk-golge" aria-hidden="true"></span>
-    <button type="button" class="bilsatir" data-bilac>${bildirim ? `🔔 Bildirim açık · her gün ${String(bildirim.saat).padStart(2, "0")}:00 <u>Değiştir</u>` : `🔔 Bozulmadan önce haber ver <u>Aç</u>`}</button>`;
-}
-// Tam ekran: kapağı açılmış gerçekçi buzdolabı
-function bdCiz(){
-  const g = bdGruplar(), n = dolap.length;
-  $("#bdSay").textContent = n ? `${n} ürün` : "";
-  const raflar = bolum(g.raf, 3); while (raflar.length < 2) raflar.push([]);
-  const kapakRaf = bolum(g.kapak, 2); while (kapakRaf.length < 3) kapakRaf.push([]);
-  const bos = !n ? `<p class="bd-bos">Dolabın boş.<br>Malzeme ekleyince raflara yerleşir.</p>` : "";
-  $("#bdSahne").innerHTML = `
-    <div class="bd-dolap">
-      <div class="bd-kasa">
-        <div class="bd-dondurucu"><span class="bd-etiket">Dondurucu · −18°</span>
-          <div class="bd-raf buzraf">${g.buz.map(a => bdOge(a)).join("")}</div><span class="bd-kirag" aria-hidden="true"></span></div>
-        <div class="bd-ic"><span class="bd-led" aria-hidden="true"></span>${bos}
-          ${raflar.map(r => `<div class="bd-raf">${r.map(a => bdOge(a)).join("")}</div><div class="bd-cam" aria-hidden="true"></div>`).join("")}
-          <div class="bd-sebzelik"><div class="bd-raf sebzeraf">${g.sebze.map(a => bdOge(a, true)).join("")}</div><span class="bd-cekmece" aria-hidden="true"><i>Sebzelik</i></span></div>
-        </div>
-      </div>
-      <div class="bd-kapi">
-        ${kapakRaf.map(r => `<div class="bd-kraf">${r.map(a => bdOge(a, true)).join("")}<span class="bd-kutu" aria-hidden="true"></span></div>`).join("")}
-      </div>
-      <div class="bd-on" aria-hidden="true"><span class="bdk-kol"></span></div>
-    </div>
-    ${g.kiler.length ? `<div class="bd-kiler"><span class="bd-etiket">Kiler</span><div class="bd-raf kilerraf">${g.kiler.map(a => bdOge(a, true)).join("")}</div><div class="bd-tahta" aria-hidden="true"></div></div>` : ""}`;
-  bdFotolar();
-}
-function bdFotolar(){
-  const krediler = new Map();
-  const kredi = () => { $("#bdKredi").innerHTML = krediler.size ? `Fotoğraflar: ${[...krediler].slice(0, 12).map(([ad, link]) => `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(ad)}</a>`).join(", ")}${krediler.size > 12 ? " ve diğerleri" : ""} · <a href="https://unsplash.com/?utm_source=dolapta_ne_var&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>` : ""; };
-  kredi();
-  document.querySelectorAll("#bdSahne [data-mf]").forEach(el => {
-    malzemeFoto(el.dataset.mf).then(f => {
-      if (!f || !el.isConnected) return;
-      const img = new Image(); img.alt = ""; img.className = "bd-foto"; img.decoding = "async";
-      img.onload = () => { el.innerHTML = ""; el.appendChild(img); el.classList.add("foto"); krediler.set(f.kredi, f.link); kredi(); };
-      img.src = f.url;
-    });
-  });
-}
-function bdAc(){
-  bdCiz(); $("#bdDetay").hidden = true;
-  const o = $("#buzdolabi"); o.hidden = false; document.body.style.overflow = "hidden";
-  o.classList.remove("acik"); void o.offsetWidth; requestAnimationFrame(() => o.classList.add("acik"));
-}
-function bdKapat(){ $("#buzdolabi").hidden = true; $("#buzdolabi").classList.remove("acik"); document.body.style.overflow = ""; renderDolap(); }
-function bdDetay(i){
-  const ad = dolap[i]; if (ad === undefined) return;
-  const g = kalanGun(ad), mk = miktarMetni(ad), d = $("#bdDetay");
-  const res = document.querySelector(`#bdSahne [data-bdi="${i}"] .bd-res`);
-  d.innerHTML = `<div class="bd-dkart">
-      <div class="bd-dres">${res ? res.innerHTML : ""}</div>
-      <div class="bd-dbilgi"><b>${esc(buyukHarf(ad))}</b>
-        <span>${g === null ? "Son kullanma tarihi girilmedi" : g < 0 ? "Son kullanma tarihi geçti" : g === 0 ? "Bugün tüketilmeli" : `Son kullanmaya ${g} gün var`}</span>
-        ${mk ? `<span>Miktar: ${esc(mk)}</span>` : ""}</div>
-      <button type="button" class="bd-dx" data-bdk aria-label="Kapat">✕</button>
-      <div class="bd-dbtn">
-        <button type="button" class="bd-ana" data-bdtarif="${i}">Bununla tarif bul</button>
-        <button type="button" data-bdduzen="${i}">Tarih ve miktar</button>
-        <button type="button" class="bd-sil" data-bdsil="${i}">Bitti, çıkar</button>
-      </div></div>`;
-  d.hidden = false;
-}
-$("#gorunum").addEventListener("click", e => {
-  const b = e.target.closest("[data-g]"); if (!b) return;
-  gorunum = b.dataset.g; try { localStorage.setItem("gorunum", gorunum); } catch(_) {}
-  renderDolap();
-});
-$("#dolapGorunum").addEventListener("click", e => { if (e.target.closest("#bdAc")) bdAc(); });
-$("#bdX").addEventListener("click", bdKapat);
-$("#buzdolabi").addEventListener("click", e => {
-  const oge = e.target.closest("[data-bdi]"); if (oge) return bdDetay(+oge.dataset.bdi);
-  if (e.target.closest("[data-bdk]")) { $("#bdDetay").hidden = true; return; }
-  const t = e.target.closest("[data-bdtarif]");
-  if (t) { const ad = dolap[+t.dataset.bdtarif]; bdKapat(); tarifAra([], [ad]); $("#results").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-  const du = e.target.closest("[data-bdduzen]");
-  if (du) { const ad = dolap[+du.dataset.bdduzen]; bdKapat(); sktAc(ad); $("#sktPanel").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  const si = e.target.closest("[data-bdsil]");
-  if (si) { const ad = dolap[+si.dataset.bdsil]; dolap.splice(+si.dataset.bdsil, 1); ingredients = ingredients.filter(m => m !== ad); delete skt[ad]; delete miktar[ad]; saveDolap(); saveSkt(); saveMiktar(); renderChips(); $("#bdDetay").hidden = true; bdCiz(); toast(`<span>${esc(ad)} dolaptan çıkarıldı</span>`); }
-});
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#buzdolabi").hidden) bdKapat(); });
 
 // --- Kış: harflerde kar, açılışta kar yağışı ---
 (function(){
@@ -3201,14 +2901,14 @@ $("#bilAc").addEventListener("click", async () => {
   const btn = $("#bilAc"), not = $("#bilNot"); btn.disabled = true; not.className = "bilnot"; not.textContent = "Açılıyor…";
   try {
     await bildirimAc(bilSaatSecili);
-    $("#bilPanel").hidden = true; renderAcil(); renderDolap();
+    $("#bilPanel").hidden = true; renderAcil(); renderChips();
     toast(`<span>🔔 Tamam! Bozulmak üzere olan ürünler için her gün ${String(bilSaatSecili).padStart(2, "0")}:00'de haber vereceğim.</span>`);
   } catch(err) { not.className = "bilnot err"; not.textContent = err.message; }
   btn.disabled = false;
 });
 $("#bilKapat").addEventListener("click", async () => {
   if (bildirim) { await bildirimKapat(); toast("<span>Bildirim kapatıldı.</span>"); }
-  $("#bilPanel").hidden = true; renderAcil(); renderDolap();
+  $("#bilPanel").hidden = true; renderAcil(); renderChips();
 });
 // Bildirime dokununca: bozulacaklarla tarif ara
 function acilAc(){
