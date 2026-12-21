@@ -28,7 +28,13 @@ const ALETLER = {
 export function tercihKurallari(tercih, { kisiSatiri = true } = {}) {
   const diyet = (Array.isArray(tercih?.diyet) ? tercih.diyet : []).filter(d => DIYETLER[d]);
   const kisi = Math.min(12, Math.max(1, parseInt(tercih?.kisi) || 2));
-  const sure = [15, 30, 60].includes(+tercih?.sure) ? +tercih.sure : 0;
+  const sure = [10, 15, 20, 30, 60].includes(+tercih?.sure) ? +tercih.sure : 0;
+  const ZORLUK = {
+    kolay: "Zorluk: KOLAY. Yeni başlayan biri bile yapabilsin: az adım (en fazla 6), az malzeme, bıçak ve ocak kullanımı az, özel teknik yok. \"zorluk\" alanı \"Kolay\" olsun.",
+    orta: "Zorluk: ORTA. Biraz mutfak deneyimi isteyen, ev yemeği düzeyinde tarifler. \"zorluk\" alanı \"Orta\" olsun.",
+    usta: "Zorluk: USTA. Kendini geliştirmek isteyen biri için daha iddialı tarifler: hamur açma, özel teknikler, katmanlı tatlar olabilir. Adımları yine açık ve anlaşılır yaz. \"zorluk\" alanı \"Usta\" olsun."
+  };
+  const zorluk = ZORLUK[tercih?.zorluk] || "";
   const aletler = (Array.isArray(tercih?.aletler) ? tercih.aletler : []).filter(a => ALETLER[a]);
   return [
     aletler.length ? `Kullanıcının mutfağında SADECE şu pişirme aletleri var: ${aletler.map(a => ALETLER[a]).join(", ")}. Tarifler yalnızca bunlarla yapılabilsin; listede olmayan aleti (ör. fırın yoksa fırın) KULLANMA.${aletler.includes("airfryer") ? " Uygun olduğunda Airfryer'ı tercih et ve sıcaklık/süreyi Airfryer'a göre ver." : ""}` : "",
@@ -36,7 +42,8 @@ export function tercihKurallari(tercih, { kisiSatiri = true } = {}) {
     tercih?.ekonomik ? "Ekonomik ol: ucuz, kolay bulunan malzemelerle doyurucu tarifler öner; pahalı malzemelerden (et, peynir çeşitleri, kuruyemiş) kaçın ya da az kullan." : "",
     kisiSatiri ? `Malzeme miktarları ${kisi} kişilik olsun.` : "",
     diyet.length ? `Diyet kuralları, KESİNLİKLE uy: ${diyet.map(d => DIYETLER[d]).join("; ")}. Bu kurallara uymayan malzemeleri kullanma.` : "",
-    sure ? `Her tarifin toplam hazırlama ve pişirme süresi en fazla ${sure} dakika olsun.` : ""
+    sure ? `Her tarifin toplam hazırlama ve pişirme süresi en fazla ${sure} dakika olsun; "sure" alanı bunu aşmasın.` : "",
+    zorluk
   ].filter(Boolean).join("\n");
 }
 

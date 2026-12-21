@@ -27,13 +27,17 @@ async function handler(req, res) {
   const sinir = sinirKontrol(req, "tarif", 30, 6);
   if (sinir) return res.status(429).json({ hata: sinir });
 
-  const { malzemeler, tur, tercih, haric, begen, begenme, oncelikli } = req.body || {};
+  const { malzemeler, tur, tercih, haric, begen, begenme, oncelikli, ara, tek } = req.body || {};
+  if (typeof ara === "string" && ara.trim()) return tarifBul(req, res, ara, malzemeler, tercih);
   if (!Array.isArray(malzemeler) || malzemeler.length === 0 || malzemeler.length > 30) {
     return res.status(400).json({ hata: "Malzeme listesi geçersiz." });
   }
   const temiz = temizListe(malzemeler).join(", ");
   const icecek = tur === "içecek" || !!ICECEKLER[tur];
-  const istek = OGUNLER[tur]
+  const tekMi = !!tek && malzemeler.length === 1;
+  const istek = tekMi
+    ? `Kullanıcının elinde SADECE "${temiz}" var. "${temiz}" her tarifin ana malzemesi olsun. Bunun dışında yalnızca her evde bulunan temel malzemeleri (tuz, karabiber, pul biber, yağ, tereyağı, un, şeker, su, salça, sirke, limon, temel baharatlar) kullan; başka malzeme gerekiyorsa en fazla 2 tane olsun ve "eksik_malzemeler" listesine yaz. Birbirinden çok farklı TAM 3 tarif öner (farklı pişirme yöntemleri ve farklı öğünler; ${OGUNLER[tur] ? `hepsi şu kategoriden: ${tur}` : "örneğin biri kahvaltılık, biri ana yemek ya da atıştırmalık, biri farklı bir fikir"}).`
+    : OGUNLER[tur]
     ? `İstenen kategori: ${tur} → ${OGUNLER[tur]}. 4 tarifin hepsi bu kategoriden olsun.`
     : "4 tarif farklı kategorilerden olsun: 1 kahvaltı, 1 öğle ya da akşam yemeği, 1 tuzlu atıştırmalık, 1 tatlı.";
   const onceki = temizListe(haric, 20);
@@ -60,7 +64,7 @@ ${KALITE}
 ${zevkNotu(begen, begenme)}
 ${acil.length ? `Şu malzemelerin son kullanma tarihi yaklaşıyor, bozulmadan değerlendirilmeli: ${acil.join(", ")}. Her tarifte bunlardan EN AZ birini mutlaka kullan.` : ""}
 ${onceki.length ? `Bu tarifleri daha önce önerdin, bunlardan FARKLI tarifler öner: ${onceki.join(", ")}.` : ""}
-Bu malzemelerle yapılabilecek 4 tarif öner. Kısa ve öz yaz.
+${tekMi ? "3" : "Bu malzemelerle yapılabilecek 4"} tarif öner. Kısa ve öz yaz.
 Tuz, yağ, su, karabiber, salça gibi temel mutfak malzemelerini her evde var say.
 SADECE geçerli bir JSON dizisi döndür. Her öğe şu alanlara sahip olsun:
 ${TARIF_SEMASI}
@@ -69,6 +73,27 @@ Hepsi Türkçe olsun.`;
   try {
     const tarifler = await geminiGuvenli({ parts: [{ text: prompt }], temperature: onceki.length ? 1.0 : 0.9 }, { dogrula: s => Array.isArray(s) && s.length > 0 && s.every(t => t && t.ad && Array.isArray(t.adimlar) && t.adimlar.length) });
     return res.status(200).json({ tarifler: Array.isArray(tarifler) ? tarifler : [] });
+  } catch (e) {
+    return hataCevabi(res, e);
+  }
+}
+
+// "Bunu nasıl yaparım?": adı verilen yemeğin tarifi; evde olmayanlar eksik listesine
+async function tarifBul(req, res, ara, malzemeler, tercih) {
+  const ad = String(ara).replace(/[\u0000-\u001f<>{}]/g, " ").trim().slice(0, 80);
+  if (ad.length < 2) return res.status(400).json({ hata: "Hangi yemeği aradığını yaz." });
+  const evde = temizListe(Array.isArray(malzemeler) ? malzemeler : [], 30);
+  const prompt = `Sen deneyimli bir Türk ev aşçısısın. Kullanıcı şu yemeğin tarifini istiyor: "${ad}".
+Bu, gerçekten var olan bilinen bir yemekse onun en bilinen, ev usulü tarifini ver. Yazım hatası varsa en yakın bilinen yemeği seç. Yemek değilse ya da uygunsuz bir şeyse, adı "ad" olan ve buna en yakın bilinen bir yemeğin tarifini ver.
+${evde.length ? `Kullanıcının evinde şunlar var: ${evde.join(", ")}. Tarifte gereken ama bu listede OLMAYAN malzemeleri "eksik_malzemeler" listesine yaz (tuz, karabiber, yağ ve su hariç; en fazla 10).` : `Kullanıcının evinde ne olduğunu bilmiyoruz. Tarifteki ana malzemeleri (tuz, karabiber, yağ ve su hariç) "eksik_malzemeler" listesine yaz (en fazla 10), alışveriş listesine ekleyebilsin.`}
+${tercihKurallari(tercih)}
+${KALITE}
+SADECE 1 öğeli geçerli bir JSON dizisi döndür. Öğe şu alanlara sahip olsun:
+${TARIF_SEMASI}
+Hepsi Türkçe olsun.`;
+  try {
+    const tarifler = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.4 }, { dogrula: s => Array.isArray(s) && s.length > 0 && s[0] && s[0].ad && Array.isArray(s[0].adimlar) && s[0].adimlar.length });
+    return res.status(200).json({ tarifler: tarifler.slice(0, 1) });
   } catch (e) {
     return hataCevabi(res, e);
   }
