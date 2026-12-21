@@ -364,6 +364,8 @@ SADECE şu JSON nesnesini döndür: {"ad": string, "emoji": tek emoji, "kisa": e
         "pazar kahvaltısı": "Pazar kahvaltısı sofrası: 1 sıcak yumurtalı yemek (menemen, sucuklu yumurta gibi), 1 hamur işi (pişi, gözleme, börek), 1 soğuk tabak ya da ezme, 1 tatlı ya da reçel/içecek",
         "doğum günü": "Doğum günü sofrası: 1 doğum günü pastası ya da kek, 2 tuzlu atıştırmalık (ör. mini sandviç, poğaça, börek), 1 alkolsüz içecek",
         "iftar": "İftar sofrası: 1 çorba, 1 ana yemek, 1 yan yemek (pilav, salata ya da zeytinyağlı), 1 hafif tatlı",
+        "sevgililer günü": "Sevgililer Günü için iki kişilik romantik sofra havasında: 1 başlangıç, 1 özel ana yemek, 1 yan yemek ya da salata, 1 çikolatalı ya da çilekli tatlı",
+        "anneler günü": "Anneler Günü sofrası (anneye sürpriz): 1 güzel kahvaltılık ya da başlangıç, 1 ana yemek, 1 yan yemek ya da salata, 1 sevimli tatlı; çocukların büyüklerle birlikte yapabileceği tarifler",
         "davet": "Misafir sofrası: 1 çorba ya da başlangıç, 1 ana yemek, 1 yan yemek (pilav, salata ya da zeytinyağlı), 1 tatlı"
       };
       const ozel = OZEL[b.ozel] ? b.ozel : "davet";
