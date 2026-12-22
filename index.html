@@ -1004,6 +1004,44 @@
   .sktalt label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
   .skttamam{width:100%;margin-top:14px}
   #cook .cooketiket[hidden]{display:none}
+
+  /* Diyet takibi */
+  .takipbas{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .takipgun{font-size:13.5px;color:var(--muted)}
+  .alis{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .alis:first-child{border-top:0}
+  .alisikon{font-size:24px;width:32px;text-align:center}
+  .alisorta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .alisorta b{font:600 15.5px var(--body)}
+  .alisorta small{font-size:13px;color:var(--muted)}
+  .aliscizgi{height:6px;border-radius:6px;background:var(--bordo-acik,#F8E9E6);overflow:hidden}
+  .aliscizgi i{display:block;height:100%;background:var(--primary);border-radius:6px;transition:width .3s}
+  .alis.tamam .aliscizgi i{background:#4C8A4F}
+  .alis.tamam small{color:#3E7A41;font-weight:600}
+  .alis .ab{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--bordo-cizgi,#EFD3CD);background:var(--bordo-acik,#F8E9E6);color:var(--primary);font:700 20px var(--body);cursor:pointer;flex:none}
+  .alis .ab.arti{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .kilosatir{display:flex;align-items:center;gap:8px}
+  .kilosatir input{width:110px;height:44px;padding:0 12px;font:600 17px var(--body);border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
+  .kilosatir span{color:var(--muted)}
+  .kilosatir .tolist{margin-left:auto}
+  .kilograf{margin-top:12px}
+  .kilofark{margin:0 0 6px;font:600 15px var(--body);color:var(--ink)}.kilofark small{font-weight:400;color:var(--muted)}
+  .kilosvg{width:100%;height:auto;display:block}
+  .kgrid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+  .kcizgi{fill:none;stroke:var(--primary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .knokta{fill:var(--primary);stroke:var(--card);stroke-width:2}
+  .kiloetiket{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .takipnot{margin:12px 0 0;font-size:14px;color:var(--muted);line-height:1.45}
+  .haftatakip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .hgun{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .hgun small{font-size:12px;color:var(--muted)}
+  .hgun.bugun small{color:var(--primary);font-weight:700}
+  .hnokta{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--body);background:var(--soft);border:1.5px solid var(--line);color:var(--muted)}
+  .hnokta.s1{background:#F8E9E6;border-color:#EFD3CD;color:#8E2A2A}
+  .hnokta.s2{background:#E9B9AF;border-color:#E9B9AF;color:#5E1A1A}
+  .hnokta.s3{background:#8E2A2A;border-color:#8E2A2A;color:#fff}
+  .haciklama{grid-column:1/-1;margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+  [data-theme="dark"] .hnokta.s1{background:#3A2320;color:#F2C9C0}[data-theme="dark"] .hnokta.s2{background:#7A3A33;color:#fff}[data-theme="dark"] .hnokta.s3{background:#B8453F;color:#fff}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1148,7 +1186,7 @@
         <p class="sktbolum">Ne kadar var?</p>
         <div class="adimci">
           <button type="button" class="ab" id="mikAz" aria-label="Azalt">−</button>
-          <input type="number" id="mikSayi" min="0" step="0.5" inputmode="decimal" placeholder="0" aria-label="Miktar">
+          <input type="text" id="mikSayi" inputmode="decimal" maxlength="7" placeholder="0" aria-label="Miktar">
           <button type="button" class="ab" id="mikCok" aria-label="Artır">+</button>
           <select id="mikBirim" aria-label="Birim">
             <option>adet</option><option>gram</option><option>kg</option><option>ml</option><option>litre</option><option>paket</option><option>su bardağı</option><option>yemek kaşığı</option>
@@ -1263,7 +1301,7 @@
         <div class="dfgrid">
           <label>Yaşın<input type="number" id="dYas" min="8" max="99" inputmode="numeric" placeholder="örn. 25"></label>
           <label>Boyun (cm)<input type="number" id="dBoy" min="100" max="230" inputmode="numeric" placeholder="örn. 165"></label>
-          <label>Kilon (kg)<input type="number" id="dKilo" min="25" max="250" inputmode="decimal" placeholder="örn. 70"></label>
+          <label>Kilon (kg)<input type="text" id="dKilo" inputmode="decimal" maxlength="6" placeholder="örn. 70"></label>
           <label>Cinsiyet<select id="dCins"><option value="k">Kadın</option><option value="e">Erkek</option></select></label>
         </div>
         <p class="plabel">Hedefin ne?</p>
@@ -1292,6 +1330,18 @@
       <p class="diyetbilgi" id="diyetBilgi" hidden></p>
       <button class="go" id="diyetGo" type="button" style="margin-top:12px">Programımı hazırla</button>
       <p class="diyetnot">Bu program genel bir öneridir, tıbbi tavsiye değildir. Bir hastalığın varsa, hamileysen ya da ilaç kullanıyorsan önce doktoruna danış.</p>
+    </div>
+    <div class="card takipkart" id="takipKart">
+      <div class="takipbas"><label class="t" style="margin:0">📊 Bugünkü takibim</label><span class="takipgun" id="takipGun"></span></div>
+      <div class="aliskanlik" id="aliskanlik"></div>
+      <div class="kilokutu" id="kiloKutu">
+        <p class="sktbolum" style="margin-top:16px">Bugünkü kilon (isteğe bağlı)</p>
+        <div class="kilosatir"><input type="text" id="kiloGir" inputmode="decimal" maxlength="6" placeholder="örn. 70,5" aria-label="Kilo (kg)"><span>kg</span><button type="button" class="tolist" id="kiloKaydet">Kaydet</button></div>
+        <div class="kilograf" id="kiloGraf"></div>
+      </div>
+      <p class="takipnot" id="takipGenc" hidden>Büyüme çağında kilo her hafta değişir, bu normal. Burada kiloyu değil, seni güçlü yapan alışkanlıkları takip ediyoruz. 💪</p>
+      <p class="sktbolum" style="margin-top:16px">Bu hafta</p>
+      <div class="haftatakip" id="haftaTakip"></div>
     </div>
     <div id="diyetOut"></div>
 
@@ -2102,8 +2152,28 @@ try { Object.assign(fotoOnbellek, JSON.parse(localStorage.getItem("fotolar") || 
 function fotoHTML(r){
   const f = r.foto;
   if (f.kendi) return `<img src="${esc(f.url)}" alt="${esc(r.ad)}" loading="lazy"><figcaption>Senin fotoğrafın</figcaption>`;
+  if (f.uygulama) return `<img src="${esc(f.url)}" alt="${esc(r.ad)}" loading="lazy">`;
   const kaynak = f.kaynak || "Pexels", kaynakLink = f.kaynakLink || "https://www.pexels.com";
   return `<img src="${esc(f.url)}" alt="${esc(r.ad)}" loading="lazy" style="background:${esc(f.renk || "var(--soft)")}"><figcaption>Temsili fotoğraf: <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.kredi)}</a>, <a href="${esc(kaynakLink)}" target="_blank" rel="noopener">${esc(kaynak)}</a></figcaption>`;
+}
+// --- Uygulamanın kendi fotoğrafları (/foto/ klasörü) ---
+// Her satır: [yemek adında geçmesi gereken kelimeler, dosya adı]. Daha özel olanlar üstte.
+// Yeni fotoğraf eklenince buraya bir satır eklemek yeterli.
+const KENDI_FOTO = [
+];
+const trSade = a => String(a || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
+function kendiFoto(ad){
+  const a = trSade(ad); if (!a) return null;
+  for (const [kelimeler, dosya] of KENDI_FOTO) {
+    if (kelimeler.split(" ").every(k => a.includes(k))) { const url = "/foto/" + dosya; return { url, kucuk: url, uygulama: true }; }
+  }
+  return null;
+}
+// Sıra: uygulamanın kendi fotoğrafı → kullanıcının albümü → internetten (Unsplash)
+async function fotoBul(ad, arama){
+  const k = kendiFoto(ad); if (k) return k;
+  const a = typeof albumFotosu === "function" ? await albumFotosu(ad) : null; if (a) return a;
+  return fotoAl(arama || ad);
 }
 // Bir arama ifadesi için fotoğraf getirir; sonuç telefonda saklanır (geçici hatalar saklanmaz)
 const fotoBekleyen = {};
@@ -2135,8 +2205,7 @@ async function fotoYukle(el, list){
   const idx = +el.dataset.idx, r = list[idx];
   if (!r || r.foto !== undefined && r.foto !== null && r.foto.url) return;
   // Önce kendi albümünde bu yemeğin fotoğrafı var mı? Varsa her zaman o gösterilir.
-  let f = await albumFotosu(r.ad);
-  if (!f) f = await fotoAl(r.gorsel || r.ad);
+  let f = await fotoBul(r.ad, r.gorsel || r.ad);
   // Bulunamazsa aynı yemeğin daha sade adıyla dene (başka bir yemeğin fotoğrafını asla gösterme)
   if (!f && r.gorsel) { const sade = String(r.gorsel).split(/\s+/).slice(0, 2).join(" "); if (sade && sade !== r.gorsel) f = await fotoAl(sade); }
   if (!f) { const m = el.querySelector(".remoji.bekle"); if (m) m.classList.add("bos"); return; }
@@ -2379,7 +2448,7 @@ async function gununTarifi(){
     bindCards(govde.querySelector(".dailyac"), liste);
     const v = govde.querySelector(".vitrin"), ac = govde.querySelector(".dailyac");
     v.addEventListener("click", () => { ac.hidden = !ac.hidden; kutu.classList.toggle("acik", !ac.hidden); v.setAttribute("aria-expanded", String(!ac.hidden)); if (!ac.hidden) setTimeout(() => ac.scrollIntoView({ behavior: "smooth", block: "start" }), 60); });
-    fotoAl(t.gorsel || t.ad).then(f => {
+    fotoBul(t.ad, t.gorsel || t.ad).then(f => {
       if (!f || !v.isConnected) return;
       const img = new Image(); img.className = "vfoto"; img.alt = ""; img.onload = () => { img.classList.add("hazir"); v.classList.add("fotolu"); const e = v.querySelector(".vemoji"); if (e) e.remove(); };
       img.src = f.url || f.kucuk; v.prepend(img);
@@ -2688,7 +2757,7 @@ const KESFET = [
 ];
 function renderKesfet(){
   $("#kesfet").innerHTML = KESFET.map((k, i) => `<button type="button" class="kt" data-k="${i}"><span>${esc(k.ad)}</span></button>`).join("");
-  KESFET.forEach((k, i) => fotoAl(k.q).then(f => {
+  KESFET.forEach((k, i) => fotoBul("keşfet " + k.ad, k.q).then(f => {
     const b = document.querySelector(`#kesfet [data-k="${i}"]`); if (!f || !b) return;
     const img = new Image(); img.className = "kf"; img.alt = "";
     img.onload = () => { b.prepend(img); b.classList.add("fotolu"); };
@@ -2930,7 +2999,7 @@ function renderMenu(){
       <button class="cookbtn" id="menuShop" type="button" style="margin-top:14px">🛒 Alışveriş listesine ekle</button></div>` : "");
   out.querySelectorAll(".mrow").forEach(async row => {
     const o = menu.gunler[+row.dataset.g][row.dataset.o];
-    const f = (o.tarif && o.tarif.foto) || await fotoAl(o.gorsel || o.ad);
+    const f = (o.tarif && o.tarif.foto) || await fotoBul(o.ad, o.gorsel || o.ad);
     const me = row.querySelector(".me"); if (!me || !row.isConnected) return;
     if (f && f.kucuk) { me.classList.remove("bekle"); me.innerHTML = `<img class="mfoto" src="${esc(f.kucuk)}" alt="" loading="lazy">`; }
     else me.classList.add("bos");
@@ -3038,7 +3107,7 @@ function renderDiyet(){
     (diyetPlan.alisveris.length ? `<div class="card"><label class="t">Bu hafta alınacaklar</label><p class="miss" style="color:var(--muted);font-weight:600">${esc(diyetPlan.alisveris.join(", "))}</p><button class="cookbtn" id="diyetShop" type="button" style="margin-top:14px">🛒 Alışveriş listesine ekle</button></div>` : "");
   out.querySelectorAll(".drow").forEach(async row => {
     const o = diyetPlan.gunler[+row.dataset.g].ogunler[+row.dataset.k];
-    const f = (o.tarif && o.tarif.foto) || await fotoAl(o.gorsel || o.ad);
+    const f = (o.tarif && o.tarif.foto) || await fotoBul(o.ad, o.gorsel || o.ad);
     const me = row.querySelector(".me"); if (!me || !row.isConnected) return;
     if (f && f.kucuk) { me.classList.remove("bekle"); me.innerHTML = `<img class="mfoto" src="${esc(f.kucuk)}" alt="" loading="lazy">`; } else me.classList.add("bos");
   });
@@ -3078,6 +3147,72 @@ $("#diyetGo").addEventListener("click", async () => {
   btn.disabled = false;
 });
 diyetFormuDoldur(); diyetHesapla(); renderDiyet(); if (diyetPlan) $("#diyetGo").textContent = "Yeni program hazırla";
+
+
+// --- Diyet takibi: su, sebze-meyve, hareket (+ yetişkinler için kilo). Sadece bu telefonda saklanır. ---
+const ALISKANLIK = [
+  { k: "su", ad: "Su", birim: "bardak", hedef: 8, adim: 1, ikon: "💧" },
+  { k: "sebze", ad: "Sebze ve meyve", birim: "porsiyon", hedef: 5, adim: 1, ikon: "🥦" },
+  { k: "hareket", ad: "Hareket", birim: "dakika", hedef: 30, adim: 10, ikon: "🚶" },
+];
+let takip = {}; try { takip = JSON.parse(localStorage.getItem("diyetTakip") || "{}"); } catch(e) {}
+const saveTakip = () => { try { const anah = Object.keys(takip).sort(); anah.slice(0, Math.max(0, anah.length - 120)).forEach(a => delete takip[a]); localStorage.setItem("diyetTakip", JSON.stringify(takip)); } catch(e) {} };
+const bugunAnahtar = () => tarihYaz(bugunTarih());
+const takipGenc = () => { const y = +$("#dYas").value || +(diyetVeri && diyetVeri.yas) || 0; return y > 0 && y < 18; };
+function renderTakip(){
+  const a = bugunAnahtar(), g = takip[a] || {};
+  $("#takipGun").textContent = bugunTarih().toLocaleDateString(YEREL, { weekday: "long", day: "numeric", month: "long" });
+  $("#aliskanlik").innerHTML = ALISKANLIK.map(h => {
+    const v = g[h.k] || 0, oran = Math.min(1, v / h.hedef), tamam = v >= h.hedef;
+    return `<div class="alis ${tamam ? "tamam" : ""}"><span class="alisikon" aria-hidden="true">${h.ikon}</span>
+      <div class="alisorta"><b>${h.ad}</b><small>${v} / ${h.hedef} ${h.birim}${tamam ? " ✓" : ""}</small><span class="aliscizgi"><i style="width:${Math.round(oran * 100)}%"></i></span></div>
+      <button type="button" class="ab" data-alis="${h.k}" data-yon="-1" aria-label="${h.ad} azalt">−</button><button type="button" class="ab arti" data-alis="${h.k}" data-yon="1" aria-label="${h.ad} artır">+</button></div>`;
+  }).join("");
+  const genc = takipGenc();
+  $("#kiloKutu").hidden = genc; $("#takipGenc").hidden = !genc;
+  if (!genc) { $("#kiloGir").value = g.kilo ? String(g.kilo).replace(".", ",") : ""; renderKiloGraf(); }
+  // Haftalık özet: her gün için kaç hedef tuttu
+  const gunler = [];
+  for (let i = 6; i >= 0; i--) { const d = bugunTarih(); d.setDate(d.getDate() - i); gunler.push(d); }
+  $("#haftaTakip").innerHTML = gunler.map(d => {
+    const v = takip[tarihYaz(d)] || {}, n = ALISKANLIK.filter(h => (v[h.k] || 0) >= h.hedef).length;
+    const bugun = tarihYaz(d) === a;
+    return `<div class="hgun ${bugun ? "bugun" : ""}"><span class="hnokta s${n}" title="${n}/3 hedef">${n ? n : ""}</span><small>${d.toLocaleDateString(YEREL, { weekday: "short" }).slice(0, 3)}</small></div>`;
+  }).join("") + `<p class="haciklama">Her daire o gün tuttuğun hedef sayısı (en fazla 3).</p>`;
+}
+function renderKiloGraf(){
+  const k = $("#kiloGraf");
+  const noktalar = Object.keys(takip).sort().filter(a => takip[a].kilo > 0).slice(-30).map(a => ({ a, v: takip[a].kilo }));
+  if (noktalar.length < 2) { k.innerHTML = noktalar.length ? `<p class="takipnot">Birkaç gün daha yazınca burada grafiğin çıkacak.</p>` : ""; return; }
+  const W = 320, H = 120, P = 8, min = Math.min(...noktalar.map(n => n.v)), max = Math.max(...noktalar.map(n => n.v)), ara = Math.max(1, max - min);
+  const x = i => P + i * (W - 2 * P) / (noktalar.length - 1), y = v => P + (max - v) * (H - 2 * P) / ara;
+  const yol = noktalar.map((n, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(n.v).toFixed(1)}`).join(" ");
+  const ilk = noktalar[0], son = noktalar[noktalar.length - 1], fark = Math.round((son.v - ilk.v) * 10) / 10;
+  const tarihK = a => new Date(a + "T00:00:00").toLocaleDateString(YEREL, { day: "numeric", month: "short" });
+  k.innerHTML = `<p class="kilofark">${fark === 0 ? "Aynı kaldı" : (fark < 0 ? `${String(-fark).replace(".", ",")} kg verdin` : `${String(fark).replace(".", ",")} kg aldın`)} <small>(${tarihK(ilk.a)} – ${tarihK(son.a)})</small></p>
+    <svg viewBox="0 0 ${W} ${H}" class="kilosvg" role="img" aria-label="Kilo grafiği: ${String(ilk.v).replace(".", ",")} kg'dan ${String(son.v).replace(".", ",")} kg'a">
+      <line x1="${P}" x2="${W - P}" y1="${y(max).toFixed(1)}" y2="${y(max).toFixed(1)}" class="kgrid"/><line x1="${P}" x2="${W - P}" y1="${y(min).toFixed(1)}" y2="${y(min).toFixed(1)}" class="kgrid"/>
+      <path d="${yol}" class="kcizgi"/>
+      ${noktalar.map((n, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(n.v).toFixed(1)}" r="${i === noktalar.length - 1 ? 5 : 3.5}" class="knokta"><title>${tarihK(n.a)}: ${String(n.v).replace(".", ",")} kg</title></circle>`).join("")}
+    </svg>
+    <div class="kiloetiket"><span>${String(ilk.v).replace(".", ",")} kg</span><span>${String(son.v).replace(".", ",")} kg</span></div>`;
+}
+$("#aliskanlik").addEventListener("click", e => {
+  const b = e.target.closest("[data-alis]"); if (!b) return;
+  const h = ALISKANLIK.find(x => x.k === b.dataset.alis), a = bugunAnahtar();
+  takip[a] = takip[a] || {};
+  const once = takip[a][h.k] || 0, yeni = Math.max(0, once + h.adim * +b.dataset.yon);
+  takip[a][h.k] = yeni; saveTakip(); renderTakip();
+  if (once < h.hedef && yeni >= h.hedef) toast(`<span>${h.ikon} <b>${h.ad}</b> hedefini tuttun!</span>`);
+});
+$("#kiloKaydet").addEventListener("click", () => {
+  const v = parseFloat(String($("#kiloGir").value).replace(",", "."));
+  if (!(v >= 25 && v <= 250)) { toast("<span>Kilonu kg olarak yaz, örn. 70,5</span>"); return; }
+  const a = bugunAnahtar(); takip[a] = takip[a] || {}; takip[a].kilo = Math.round(v * 10) / 10; saveTakip(); renderTakip();
+  toast("<span>✓ Bugünkü kilon kaydedildi</span>");
+});
+$("#dYas").addEventListener("input", renderTakip);
+renderTakip();
 
 // --- Gece modu ---
 (function(){
@@ -3529,7 +3664,7 @@ function aCiz(){
   $("#aHizli").hidden = aSohbet.length > 0;
   c.querySelectorAll(".akart").forEach(async b => {
     const o = aSohbet[+b.dataset.m].oneriler[+b.dataset.k];
-    const f = await fotoAl(o.gorsel || o.ad);
+    const f = await fotoBul(o.ad, o.gorsel || o.ad);
     if (f && f.kucuk && b.isConnected) b.querySelector(".ak").innerHTML = `<img src="${esc(f.kucuk)}" alt="" loading="lazy">`;
   });
   c.scrollTop = c.scrollHeight;
