@@ -83,12 +83,24 @@ Hepsi Türkçe olsun.`;
 // Kurallar: fotoğraf Unsplash adresinden gösterilir, fotoğrafçı ve Unsplash bağlantılı olarak belirtilir.
 const UTM = "utm_source=dolapta_ne_var&utm_medium=referral";
 async function unsplashFotosu(q, key) {
-  const r = await fetch(`https://api.unsplash.com/search/photos?per_page=1&orientation=landscape&content_filter=high&query=${encodeURIComponent(q + " food")}`, {
+  const r = await fetch(`https://api.unsplash.com/search/photos?per_page=12&orientation=landscape&content_filter=high&query=${encodeURIComponent(q + " food")}`, {
     headers: { Authorization: `Client-ID ${key}`, "Accept-Version": "v1" }, signal: AbortSignal.timeout(8000)
   });
   if (!r.ok) { console.error("Unsplash hatası:", r.status); return { hata: true }; }
-  const p = (await r.json())?.results?.[0];
-  if (!p) return null;
+  const sonuclar = (await r.json())?.results || [];
+  if (!sonuclar.length) return null;
+  // İlk sonuç her zaman en uygun değil: açıklaması aranan yemeğe en çok benzeyen fotoğrafı seç
+  const ONEMSIZ = new Set(["food", "dish", "with", "and", "the", "in", "on", "of", "a", "bowl", "plate", "homemade", "turkish", "traditional"]);
+  const kelimeler = q.toLowerCase().split(/\s+/).filter(w => w.length > 2 && !ONEMSIZ.has(w));
+  const puanla = (p, sira) => {
+    const metin = [p.alt_description, p.description, ...(p.tags || []).map(t => t.title)].filter(Boolean).join(" ").toLowerCase();
+    let puan = 0;
+    kelimeler.forEach((w, i) => { if (metin.includes(w)) puan += i < 2 ? 3 : 2; });
+    if (/\b(person|woman|man|people|hand|hands|restaurant interior|menu|market|shop)\b/.test(metin)) puan -= 2;
+    const oran = p.width / p.height; if (oran > 1.2 && oran < 1.8) puan += 1;
+    return puan - sira * 0.15; // eşitlikte Unsplash'in sırası
+  };
+  const p = sonuclar.map((x, i) => ({ x, puan: puanla(x, i) })).sort((a, b) => b.puan - a.puan)[0].x;
   return { url: p.urls.regular, kucuk: p.urls.small, kredi: p.user?.name || "Unsplash", link: `${p.user?.links?.html || "https://unsplash.com"}?${UTM}`, kaynak: "Unsplash", kaynakLink: `https://unsplash.com/?${UTM}`, renk: p.color };
 }
 
