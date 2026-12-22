@@ -138,11 +138,18 @@ async function yemekFotosu(req, res) {
       const denemeler = [...new Set([q, sade, sade.split(" ").slice(0, 2).join(" "), sade.split(" ").slice(-2).join(" ")])].filter(x => x.length > 2);
       let f = null;
       for (const d of denemeler.slice(0, 3)) { f = await unsplashFotosu(d, uKey); if (f) break; }
-      if (f && f.hata) { res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null, gecici: true }); }
-      // Aynı yemek için bir hafta tekrar sorma (Unsplash'in saatlik sınırını korur)
-      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800");
-      return res.status(200).json(f || { url: null });
-    } catch (e) { console.error(e); res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null, gecici: true }); }
+      if (f && !f.hata) {
+        // Aynı yemek için bir hafta tekrar sorma (Unsplash'in saatlik sınırını korur)
+        res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800");
+        return res.status(200).json(f);
+      }
+      // Unsplash sınırı dolduysa ya da bulamadıysa Pexels'e geç (anahtar varsa)
+      if (!key) {
+        if (f && f.hata) { res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null, gecici: true }); }
+        res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800");
+        return res.status(200).json({ url: null });
+      }
+    } catch (e) { console.error(e); if (!key) { res.setHeader("Cache-Control", "no-store"); return res.status(200).json({ url: null, gecici: true }); } }
   }
   if (!q || !key) {
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=600");
