@@ -1,5 +1,5 @@
 // Şef servisi: tarif hakkında soru, tarifi değiştirme, haftalık menü, menüden tam tarif
-// POST { islem: "sor" | "degistir" | "menu" | "menuYemek" | "detay" | "sofra" | "asistan" | "neyesem" | "parti", ... }
+// POST { islem: "sor" | "degistir" | "menu" | "diyet" | "menuYemek" | "detay" | "sofra" | "asistan" | "neyesem" | "parti", ... }
 // GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
 // GET  ?islem=tarif&id=ab12cd34  → paylaşılan tarif (POST islem "paylas" ile kaydedilir)
 // GET  ?islem=anahtar  → bildirim için genel anahtar
@@ -101,6 +101,8 @@ async function unsplashFotosu(q, key) {
     return puan - sira * 0.15; // eşitlikte Unsplash'in sırası
   };
   const p = sonuclar.map((x, i) => ({ x, puan: puanla(x, i) })).sort((a, b) => b.puan - a.puan)[0].x;
+  // Unsplash kuralı: kullanılan fotoğraf için "download" adresine haber ver (fotoğraf depoda saklandığı için her fotoğrafta bir kez olur)
+  if (p.links?.download_location) fetch(p.links.download_location, { headers: { Authorization: `Client-ID ${key}`, "Accept-Version": "v1" }, signal: AbortSignal.timeout(4000) }).catch(() => {});
   return { url: p.urls.regular, kucuk: p.urls.small, kredi: p.user?.name || "Unsplash", link: `${p.user?.links?.html || "https://unsplash.com"}?${UTM}`, kaynak: "Unsplash", kaynakLink: `https://unsplash.com/?${UTM}`, renk: p.color };
 }
 
@@ -422,6 +424,38 @@ Hepsi Türkçe olsun.`;
       return res.status(200).json({ sofra: { plan: metinListesi(sofra.plan), tarifler: gecerliTarifler(sofra.tarifler), ozel } });
     }
 
+    if (b.islem === "diyet") {
+      const sinir = sinirKontrol(req, "menu", 6, 2);
+      if (sinir) return res.status(429).json({ hata: sinir });
+      const metin = (x, n = 120) => String(x ?? "").replace(/[\u0000-\u001f<>{}]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+      const yas = Math.round(Number(b.yas)) || 0;
+      const genc = yas > 0 && yas < 18;
+      const HEDEF = { ver: "kilo vermek", koru: "kilosunu korumak", saglikli: "daha sağlıklı beslenmek", al: "sağlıklı kilo almak" };
+      let hedef = HEDEF[b.hedef] ? b.hedef : "saglikli";
+      if (genc && (hedef === "ver" || hedef === "al")) hedef = "saglikli"; // 18 yaş altına kalori kısıtlaması yok
+      const kalori = genc ? 0 : Math.min(3500, Math.max(hedef === "ver" ? 1500 : 1600, Math.round(Number(b.kalori) || 0)));
+      const ara = Math.min(2, Math.max(0, Math.round(Number(b.ara) || 0)));
+      const ogunler = ["Kahvaltı", ...(ara >= 1 ? ["Ara öğün"] : []), "Öğle", ...(ara >= 2 ? ["İkindi"] : []), "Akşam"];
+      const prompt = `Sen deneyimli, gerçekçi ve sıcak bir diyetisyensin. Bir kişi için Pazartesiden Pazara 7 günlük beslenme programı hazırla.
+Kişinin hedefi: ${HEDEF[hedef]}.
+${genc ? `Bu kişi ${yas} yaşında, yani büyüme çağında. Kesinlikle kalori kısıtlaması YAPMA, aç bırakma, "diyet" kelimesini kullanma. Dengeli, büyümeyi destekleyen, protein, kalsiyum, sebze-meyve ve tam tahıl içeren, abur cubur yerine sağlıklı atıştırmalıklar öneren bir program yaz. Kalori sayısı yazma; "kalori" alanlarını 0 yap.` : `Günlük hedef yaklaşık ${kalori} kcal. Her öğünün yaklaşık kalorisini yaz; günün toplamı hedefe ±100 kcal yakın olsun. Çok düşük kalorili, şok ya da tek tip diyet önerme.`}
+Her gün şu öğünler olsun: ${ogunler.join(", ")}.
+${metin(b.sevdikleri) ? `Sevdiği yiyecekler: ${metin(b.sevdikleri)}. Bunlara sık yer ver.` : ""}
+${metin(b.sevmedikleri) ? `Sevmediği / yemediği yiyecekler: ${metin(b.sevmedikleri)}. Bunları ASLA kullanma.` : ""}
+${metin(b.alerji) ? `Alerjisi / hassasiyeti: ${metin(b.alerji)}. Bunları içeren hiçbir şey önerme.` : ""}
+${tercihKurallari(b.tercih)}
+Türk mutfağına uygun, evde kolayca yapılan, uygun fiyatlı yemekler seç. Porsiyonu ölçüyle yaz (örn. "2 yemek kaşığı bulgur pilavı", "1 kase mercimek çorbası"). Günler birbirini tekrar etmesin.
+Ayrıca 4 kısa ve pratik ipucu (su, uyku, hareket, yavaş yemek gibi) ve hafta için alınacak temel malzemeler listesi (en fazla 20) yaz.
+SADECE şu JSON nesnesini döndür:
+{"gunler":[{"gun":"Pazartesi","ogunler":[{"ogun":"Kahvaltı","ad":yemeğin adı,"porsiyon":ölçülü kısa açıklama (en fazla 12 kelime),"kalori":sayı,"gorsel":fotoğraf aramak için İngilizce 3-5 kelime}]}],"ipuclari":[string],"alisveris":[string]}
+Hepsi Türkçe olsun (gorsel hariç).`;
+      const plan = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.8, maxTokens: 7000 }, { dogrula: m => !!(m && Array.isArray(m.gunler) && m.gunler.length >= 5 && m.gunler.every(g => Array.isArray(g.ogunler) && g.ogunler.length)) });
+      plan.gunler = plan.gunler.slice(0, 7).map(g => ({ gun: metin(g.gun, 12), ogunler: g.ogunler.slice(0, 5).map(o => ({ ogun: metin(o.ogun, 20), ad: metin(o.ad, 70), porsiyon: metin(o.porsiyon, 140), kalori: genc ? 0 : Math.max(0, Math.round(Number(o.kalori) || 0)), gorsel: metin(o.gorsel, 60) })).filter(o => o.ad) }));
+      plan.ipuclari = (Array.isArray(plan.ipuclari) ? plan.ipuclari : []).map(x => metin(x, 160)).filter(Boolean).slice(0, 5);
+      plan.alisveris = (Array.isArray(plan.alisveris) ? plan.alisveris : []).map(x => metin(x, 40)).filter(Boolean).slice(0, 20);
+      plan.genc = genc; plan.kalori = kalori; plan.hedef = hedef;
+      return res.status(200).json({ plan });
+    }
     if (b.islem === "detay") {
       const sinir = sinirKontrol(req, "tarif", 30, 6);
       if (sinir) return res.status(429).json({ hata: sinir });
