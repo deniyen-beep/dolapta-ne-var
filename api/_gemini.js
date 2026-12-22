@@ -167,6 +167,81 @@ export async function geminiGuvenli(ayar, { dogrula, sure = 52000 } = {}) {
   throw sonHata || new Hata(502, "Yapay zekâ şu an cevap veremedi. Birazdan tekrar dene.");
 }
 
+
+// --- Akışlı (streaming) cevap: JSON dizisindeki her nesneyi tamamlanır tamamlanmaz verir ---
+// Böylece ilk tarif 2-4 saniyede ekrana gelir; diğerleri yazıldıkça arkasından akar.
+export function diziAyiklayici(){
+  let tampon = "", konum = 0, derinlik = 0, dizgi = false, kacis = false, basla = -1, dizide = false;
+  return parca => {
+    tampon += parca; const cikti = [];
+    for (; konum < tampon.length; konum++) {
+      const c = tampon[konum];
+      if (dizgi) { if (kacis) kacis = false; else if (c === "\\") kacis = true; else if (c === '"') dizgi = false; continue; }
+      if (c === '"') { dizgi = true; continue; }
+      if (!dizide) { if (c === "[") { dizide = true; derinlik = 0; } continue; }
+      if (c === "{") { if (derinlik === 0) basla = konum; derinlik++; }
+      else if (c === "}") { derinlik--; if (derinlik === 0 && basla >= 0) { try { cikti.push(JSON.parse(tampon.slice(basla, konum + 1))); } catch {} basla = -1; } }
+    }
+    return cikti;
+  };
+}
+async function akisBaglan(model, parts, temperature, maxTokens, bitis){
+  const apiKey = process.env.GEMINI_API_KEY;
+  const sor = dusunme => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    signal: AbortSignal.timeout(Math.max(1000, bitis - Date.now())),
+    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: {
+      responseMimeType: "application/json", temperature, maxOutputTokens: maxTokens,
+      ...(dusunme === 0 ? { thinkingConfig: { thinkingLevel: "minimal" } } : dusunme === 1 ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+    } })
+  });
+  let r = await sor(0);
+  if (r.status === 400) r = await sor(1);
+  if (r.status === 400) r = await sor(2);
+  return r;
+}
+// Her geçerli nesne için yaz(nesne) çağırır; kaç nesne yazıldığını döndürür.
+export async function geminiAkis({ parts, temperature = 0.9, maxTokens = 4096 }, { dogrula, yaz, sure = 52000, enFazla = 10 } = {}) {
+  if (dilBaglam.getStore() === "en") parts = [...parts, { text: EN_NOTU }];
+  const ana = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+  const modeller = [...new Set([ana, "gemini-flash-latest", "gemini-2.5-flash-lite"])];
+  const bitis = Date.now() + sure;
+  let yazilan = 0, sonHata = null;
+  for (const model of modeller) {
+    if (yazilan > 0 || bitis - Date.now() < 9000) break;
+    try {
+      const r = await akisBaglan(model, parts, temperature, maxTokens, bitis);
+      if (!r.ok || !r.body) { sonHata = new Hata(r.status === 429 ? 429 : 502, r.status === 429 ? "Çok fazla istek geldi, biraz bekleyip tekrar dene." : "Yapay zekâ şu an cevap veremedi. Birazdan tekrar dene."); console.error("Gemini akış hatası:", model, r.status); continue; }
+      const ayikla = diziAyiklayici(), cozucu = new TextDecoder();
+      let sse = "";
+      for await (const parca of r.body) {
+        sse += cozucu.decode(parca, { stream: true });
+        let i;
+        while ((i = sse.indexOf("\n")) >= 0) {
+          const satir = sse.slice(0, i).trim(); sse = sse.slice(i + 1);
+          if (!satir.startsWith("data:")) continue;
+          let veri; try { veri = JSON.parse(satir.slice(5)); } catch { continue; }
+          const metin = (veri?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("");
+          for (const n of ayikla(metin)) {
+            if (yazilan >= enFazla) continue;
+            if (dogrula && !dogrula(n)) continue;
+            yaz(n); yazilan++;
+          }
+        }
+      }
+      if (yazilan > 0) return yazilan;
+      sonHata = new Hata(502, "Yapay zekânın cevabı eksik geldi, tekrar dene.");
+    } catch (e) {
+      if (yazilan > 0) return yazilan; // yarıda kesildiyse gelenler yeter
+      sonHata = e && (e.name === "TimeoutError" || e.name === "AbortError") ? new Hata(504, "Çok uzun sürdü, lütfen tekrar dene.") : e;
+      console.error("Gemini akış denemesi başarısız:", model, e && e.message);
+    }
+  }
+  if (yazilan > 0) return yazilan;
+  throw sonHata || new Hata(502, "Yapay zekâ şu an cevap veremedi. Birazdan tekrar dene.");
+}
+
 // Ortak hata cevabı
 export function hataCevabi(res, e) {
   if (e instanceof Hata) return res.status(e.status).json({ hata: e.message });

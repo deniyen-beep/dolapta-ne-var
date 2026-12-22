@@ -902,6 +902,19 @@
   [data-theme="dark"] .icalerjen{background:var(--bal);color:var(--bal-ink)}
   .icnot{margin:12px 0;font-size:12.5px;color:var(--muted);text-align:center}
   .icbos{text-align:center;padding:6px 4px}.icbos p{margin:0 0 10px;color:var(--muted)}.icbos p b{color:var(--ink)}
+
+  /* Fotoğraf gelene kadar emoji yerine sıcak bir yükleniyor efekti */
+  .remoji.bekle{background:linear-gradient(100deg,#F6E7DF 30%,#FCF3EE 50%,#F6E7DF 70%);background-size:220% 100%;animation:parilti 1.3s linear infinite}
+  .remoji.bekle.bos{animation:none;background:linear-gradient(150deg,#F6D5CE,#FBDDB4)}
+  [data-theme="dark"] .remoji.bekle{background:linear-gradient(100deg,#2E201C 30%,#3A2A25 50%,#2E201C 70%);background-size:220% 100%}
+  @keyframes parilti{from{background-position:120% 0}to{background-position:-120% 0}}
+  @media (prefers-reduced-motion: reduce){.remoji.bekle{animation:none}}
+
+  .akisbekle{display:flex;align-items:center;gap:10px;justify-content:center;padding:14px;color:var(--muted);font-size:14.5px}
+  .spin.kucuk{width:20px;height:20px;border-width:3px;margin:0}
+  .akisyeni{animation:akisgel .35s ease both}
+  @keyframes akisgel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.akisyeni{animation:none}}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1324,7 +1337,7 @@ const EN = {
   "Virgülle birden fazla yazabilirsin. Bir malzemeye dokunursan miktarını ve son kullanma tarihini ekleyebilirsin.":"Separate several with commas. Tap an ingredient to add its amount and expiry date.",
   "Miktar":"Amount","adet":"pcs","gram":"g","kg":"kg","ml":"ml","litre":"liter","paket":"pack","su bardağı":"cup","yemek kaşığı":"tbsp","Bugün":"Today","Yarın":"Tomorrow","3 gün":"3 days","1 hafta":"1 week","Tarih seç":"Pick a date","Tarihi kaldır":"Remove date","Ne zaman bozulur?":"When does it go off?",
   "Fotoğraf inceleniyor…":"Looking at the photo…","Birkaç saniye sürebilir, sayfadan çıkma.":"This can take a few seconds, don't leave the page.","Fotoğrafta malzeme göremedim. Daha yakından ve aydınlık çekmeyi dene.":"I couldn't see any ingredients. Try a closer, brighter photo.",
-  "Fiş okunuyor, 10-20 saniye sürebilir. Sayfadan çıkma.":"Reading the receipt, this can take 10-20 seconds. Don't leave the page.","Fişte yiyecek bulamadım. Fişi düz bir yere koyup yakından, aydınlıkta çekmeyi dene.":"I couldn't find any food on the receipt. Lay it flat and take a close, bright photo.",
+  "Fiş okunuyor, birkaç saniye sürer.":"Reading the receipt, this can take 10-20 seconds. Don't leave the page.","Fişte yiyecek bulamadım. Fişi düz bir yere koyup yakından, aydınlıkta çekmeyi dene.":"I couldn't find any food on the receipt. Lay it flat and take a close, bright photo.",
   "Barkod okunuyor":"Reading barcode","Ürün aranıyor. Birkaç saniye sürer.":"Looking up the product. This takes a few seconds.","Barkod okunamadı. Barkodu yakından, düz ve aydınlık çek ya da malzemeyi yazarak ekle.":"Couldn't read the barcode. Take a close, straight, bright photo or type the ingredient.",
   "Bir şey duyamadım.":"I didn't hear anything.","Bu tarayıcıda sesle ekleme çalışmıyor.":"Voice input doesn't work in this browser.","Mikrofon başlatılamadı.":"Couldn't start the microphone.","Duyamadım, tekrar dene.":"I couldn't hear you, try again.",
   "Dinliyorum… malzemeleri söyle (ör. yumurta, domates ve peynir). Bitince 🎤'e tekrar bas.":"Listening… say your ingredients (e.g. eggs, tomatoes and cheese). Tap 🎤 again when done.",
@@ -1695,6 +1708,40 @@ const SHARE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const UYARLA = [["kolay","Daha kolay"],["saglikli","Daha sağlıklı"],["firinsiz","Fırınsız"],["hizli","Daha hızlı"],["vejetaryen","Vejetaryen"]];
 
 // Sunucuya istek: bağlantı koparsa bir kez daha dener, hata mesajını Türkçe verir
+// Akışlı API: sunucu her nesneyi ayrı satırda (NDJSON) gönderir; her tarif için birim(t) çağrılır.
+// Sunucu akış desteklemiyorsa normal JSON cevabını da anlar.
+async function apiAkis(yol, govde, birim){
+  const istek = () => fetch(yol, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(dil === "en" ? { ...govde, dil } : govde) });
+  let r;
+  try { r = await istek(); }
+  catch(_) { try { r = await istek(); } catch(_) { throw new Error("Bağlantı koptu. İnternetini kontrol et ve tekrar dene."); } }
+  const tur = r.headers.get("content-type") || "";
+  if (!tur.includes("ndjson") || !r.body) {
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.hata || `Sunucu hatası (${r.status}). Biraz sonra tekrar dene.`);
+    (d.tarifler || []).forEach(birim);
+    return d.tarifler || [];
+  }
+  const okuyucu = r.body.getReader(), cozucu = new TextDecoder(), hepsi = [];
+  let tampon = "", hata = null;
+  const satirIsle = satir => {
+    if (!satir.trim()) return;
+    let o; try { o = JSON.parse(satir); } catch(_) { return; }
+    if (o.tarif) { hepsi.push(o.tarif); birim(o.tarif); }
+    else if (o.hata) hata = o.hata;
+  };
+  try {
+    for (;;) {
+      const { value, done } = await okuyucu.read();
+      if (done) break;
+      tampon += cozucu.decode(value, { stream: true });
+      let i; while ((i = tampon.indexOf("\n")) >= 0) { satirIsle(tampon.slice(0, i)); tampon = tampon.slice(i + 1); }
+    }
+    satirIsle(tampon);
+  } catch(_) { if (!hepsi.length) throw new Error("Bağlantı koptu. İnternetini kontrol et ve tekrar dene."); }
+  if (!hepsi.length && hata) throw new Error(hata);
+  return hepsi;
+}
 async function api(yol, govde){
   const istek = () => fetch(yol, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(dil === "en" ? { ...govde, dil } : govde) });
   let r;
@@ -1736,7 +1783,7 @@ function recipeCard(r, idx, src, acik){
   const ogunKod = ({"kahvaltı":"kahvalti","öğle yemeği":"ogle","akşam yemeği":"aksam","atıştırmalık":"atistirmalik","tatlı":"tatli","içecek":"icecek"})[String(r.ogun||"").toLocaleLowerCase("tr")] || (kind==="s"?"tatli":"");
   return `<div class="card recipe ${acik?"open":""}" data-src="${src}" data-idx="${idx}" data-ogun="${ogunKod}">
     <div class="rhead">
-      <div class="remoji">${r.foto && r.foto.kucuk ? `<img class="rkucuk" src="${esc(r.foto.kucuk)}" alt="" loading="lazy">` : emo(r.emoji||"🍽️")}</div>
+      <div class="remoji${r.foto && r.foto.kucuk ? "" : " bekle"}">${r.foto && r.foto.kucuk ? `<img class="rkucuk" src="${esc(r.foto.kucuk)}" alt="" loading="lazy">` : ""}</div>
       <div style="flex:1;min-width:0">
         <div class="rtitle">${esc(r.ad)}</div>
         ${kokenHTML(r)}
@@ -1907,16 +1954,28 @@ async function fotoAl(arama){
   })();
   return fotoBekleyen[q];
 }
+function yedekFotoSorgu(r){
+  const o = String(r.ogun || "").toLocaleLowerCase("tr"), t = String(r.tur || "").toLocaleLowerCase("tr");
+  const k = n => (KESFET[n] && KESFET[n].q) || "home cooked meal";
+  if (o.includes("içecek")) return k(5);
+  if (o.includes("kahvaltı")) return k(0);
+  if (o.includes("tatlı") || t === "tatlı") return k(3);
+  if (o.includes("atıştırma")) return k(4);
+  if (o.includes("öğle")) return k(1);
+  return k(2);
+}
 async function fotoYukle(el, list){
   if (fotoKapali) return;
   const idx = +el.dataset.idx, r = list[idx];
   if (!r || r.foto !== undefined && r.foto !== null && r.foto.url) return;
-  const f = await fotoAl(r.gorsel || r.ad);
-  if (!f) return;
+  let f = await fotoAl(r.gorsel || r.ad);
+  // Bulunamazsa yemeğin türüne uygun bir fotoğraf (Keşfet fotoğrafları telefonda saklı olduğu için hemen gelir)
+  if (!f) f = await fotoAl(yedekFotoSorgu(r));
+  if (!f) { const m = el.querySelector(".remoji.bekle"); if (m) m.classList.add("bos"); return; }
   r.foto = f;
   const fv = favs.find(x => x.ad === r.ad); if (fv && !fv.foto) { fv.foto = f; saveFavs(); }
   if (!el.isConnected) return;
-  const m = el.querySelector(".remoji"); if (m) m.innerHTML = `<img class="rkucuk" src="${esc(f.kucuk)}" alt="" loading="lazy">`;
+  const m = el.querySelector(".remoji"); if (m) { m.classList.remove("bekle"); m.innerHTML = `<img class="rkucuk" src="${esc(f.kucuk)}" alt="" loading="lazy">`; }
   const fig = el.querySelector(".rfoto"); if (fig) { fig.innerHTML = fotoHTML(r); fig.hidden = false; }
 }
 
@@ -2220,15 +2279,39 @@ async function tarifAra(haric, oncelikli){
   if (!document.body.classList.contains("bulucu-acik")) bulucuAc(true);
   const res = $("#results"), btn = $("#go");
   btn.disabled = true;
-  const yukleme = `<div class="status"><div class="spin"></div><p>Tarifler hazırlanıyor<br><small>10-30 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
+  const yukleme = `<div class="status"><div class="spin"></div><p>Tarifler hazırlanıyor<br><small>İlk tarif birkaç saniyede gelir.</small></p></div>`;
   if (haric && haric.length) { $("#more").outerHTML = yukleme; } else { res.innerHTML = yukleme; }
   try {
-    const data = await api("/api/tarif", { malzemeler: malzemeListesi(oncelikli && oncelikli.length), tek: mod === "yemek" && ingredients.length === 1 && !(oncelikli && oncelikli.length), tur: type, tercih: prefs, haric: haric || [], oncelikli: oncelikli || [], ...zevk() });
-    if(!Array.isArray(data.tarifler) || !data.tarifler.length) throw new Error("Tarif bulunamadı, başka malzemelerle dene.");
-    lastRecipes = data.tarifler;
+    const govde = { malzemeler: malzemeListesi(oncelikli && oncelikli.length), tek: mod === "yemek" && ingredients.length === 1 && !(oncelikli && oncelikli.length), tur: type, tercih: prefs, haric: haric || [], oncelikli: oncelikli || [], ...zevk() };
+    // Akışlı: her tarif yazılır yazılmaz ekrana gelir
+    const gelen = [];
+    let kutu = null;
+    const tarifler = await apiAkis("/api/tarif", { ...govde, akis: true }, t => {
+      if (!kutu) {
+        const st = res.querySelector(".status");
+        const html = `<div id="akisKutu"><p class="lead">Tarifler geliyor…</p><div class="akisliste"></div><div class="akisbekle"><div class="spin kucuk"></div><span>Diğer tarifler yazılıyor…</span></div></div>`;
+        if (st) st.outerHTML = html; else res.innerHTML = html;
+        kutu = $("#akisKutu");
+        setTimeout(() => { const y = kutu.getBoundingClientRect().top; if (y > innerHeight * .6 || y < 0) kutu.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
+      }
+      gelen.push(t);
+      const liste = kutu.querySelector(".akisliste"), gecici = document.createElement("div");
+      gecici.innerHTML = recipeCard(t, gelen.length - 1, "find");
+      const kart = gecici.firstElementChild; kart.classList.add("akisyeni"); liste.appendChild(kart);
+      bindCard(kart, gelen); fotoYukle(kart, gelen);
+    });
+    if(!Array.isArray(tarifler) || !tarifler.length) throw new Error("Tarif bulunamadı, başka malzemelerle dene.");
+    lastRecipes = tarifler;
     gecmis.unshift({ t: Date.now(), malzemeler: [...ingredients], tur: type, tarifler: lastRecipes });
     gecmis = gecmis.slice(0, 10); aktifGecmis = 0; saveGecmis(); renderGecmis();
-    sonuclariGoster();
+    if (kutu && !(haric && haric.length) && kutu.isConnected) {
+      // Kartları yeniden çizmeden bitir: açık kart kapanmasın
+      lastRecipes = gelen;
+      kutu.querySelector(".lead").textContent = `${gelen.length} tarif buldum`;
+      const b = kutu.querySelector(".akisbekle"); if (b) b.remove();
+      kutu.insertAdjacentHTML("beforeend", `<button class="ghost wide" id="more" type="button">↻ Başka tarifler öner</button>`);
+      $("#more").addEventListener("click", () => tarifAra(lastRecipes.map(x=>x.ad)));
+    } else sonuclariGoster();
     olay("arama", oncelikli && oncelikli.length ? "israf" : "");
     if (haric && haric.length) res.scrollIntoView({ behavior:"smooth", block:"start" });
   } catch(e) {
@@ -2907,9 +2990,9 @@ $("#icFile").addEventListener("change", async e => {
   if (!file) return;
   const ic = $("#icIc");
   $("#icSonuc").hidden = false;
-  ic.innerHTML = `<div class="status"><div class="spin"></div><p>İçindekiler okunuyor<br><small>10-20 saniye sürer.</small></p></div>`;
+  ic.innerHTML = `<div class="status"><div class="spin"></div><p>İçindekiler okunuyor<br><small>Birkaç saniye sürer.</small></p></div>`;
   try {
-    const resim = await kucult(file, 1600);
+    const resim = await kucult(file, 1400);
     const d = await api("/api/malzeme", { tur: "icindekiler", resim, dil });
     if (d.okunamadi) {
       ic.innerHTML = `<div class="icbos"><p><b>Yazıyı okuyamadım.</b></p><p>Paketin arkasındaki <b>İçindekiler</b> yazısını yakından, ışıkta ve net çek.</p><button class="go" type="button" id="icTekrar">📷 Tekrar çek</button></div>`;
@@ -3619,7 +3702,7 @@ function kucult(file, max = 1280){
       c.width = Math.round(img.width * o); c.height = Math.round(img.height * o);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(img.src);
-      ok(c.toDataURL("image/jpeg", 0.82));
+      ok(c.toDataURL("image/jpeg", 0.8));
     };
     img.onerror = () => no(new Error("Fotoğraf açılamadı."));
     img.src = URL.createObjectURL(file);
@@ -3634,7 +3717,7 @@ $("#camFile").addEventListener("change", async e => {
   btn.disabled = true; yazi.textContent = "Fotoğraf inceleniyor…";
   note.className = "camnote"; note.textContent = "Birkaç saniye sürebilir, sayfadan çıkma.";
   try {
-    const resim = await kucult(file);
+    const resim = await kucult(file, 1024);
     const r = await fetch("/api/malzeme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ resim, dil }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.hata || "Fotoğraf okunamadı, tekrar dene.");
@@ -3661,9 +3744,9 @@ $("#fisFile").addEventListener("change", async e => {
   if (!file) return;
   const btn = $("#fis"), note = $("#camNote"), yazi = btn.querySelector("span");
   btn.disabled = true; yazi.textContent = "Okunuyor…";
-  note.className = "camnote"; note.textContent = "Fiş okunuyor, 10-20 saniye sürebilir. Sayfadan çıkma.";
+  note.className = "camnote"; note.textContent = "Fiş okunuyor, birkaç saniye sürer.";
   try {
-    const resim = await kucult(file, 2000);
+    const resim = await kucult(file, 1600);
     const r = await fetch("/api/malzeme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tur: "fis", resim, dil }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.hata || "Fiş okunamadı, tekrar dene.");

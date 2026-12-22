@@ -1,5 +1,5 @@
 import { sinirKontrol } from "./_limit.js";
-import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE, zevkNotu , dilIle } from "./_gemini.js";
+import { geminiGuvenli, geminiAkis, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE, zevkNotu , dilIle } from "./_gemini.js";
 
 const OGUNLER = {
   "kahvaltı": "kahvaltılık tarifler (ör. menemen, omlet, pankek, gözleme, kahvaltılık börek, yumurtalı ekmek)",
@@ -70,8 +70,25 @@ SADECE geçerli bir JSON dizisi döndür. Her öğe şu alanlara sahip olsun:
 ${TARIF_SEMASI}
 Hepsi Türkçe olsun.`;
 
+  const tekDogru = t => t && t.ad && Array.isArray(t.adimlar) && t.adimlar.length;
+  const sicaklik = onceki.length ? 1.0 : 0.9;
+  // Akışlı mod: her tarif yazılır yazılmaz bir satır olarak gönderilir (NDJSON)
+  if (req.body?.akis) {
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("X-Accel-Buffering", "no");
+    const yaz = o => res.write(JSON.stringify(o) + "\n");
+    try {
+      await geminiAkis({ parts: [{ text: prompt }], temperature: sicaklik }, { dogrula: tekDogru, yaz: t => yaz({ tarif: t }), enFazla: tekMi ? 3 : 4 });
+      yaz({ bitti: true });
+    } catch (e) {
+      yaz({ hata: (e && e.status && e.message) || "Yapay zekâ şu an cevap veremedi. Birazdan tekrar dene." });
+    }
+    return res.end();
+  }
   try {
-    const tarifler = await geminiGuvenli({ parts: [{ text: prompt }], temperature: onceki.length ? 1.0 : 0.9 }, { dogrula: s => Array.isArray(s) && s.length > 0 && s.every(t => t && t.ad && Array.isArray(t.adimlar) && t.adimlar.length) });
+    const tarifler = await geminiGuvenli({ parts: [{ text: prompt }], temperature: sicaklik }, { dogrula: s => Array.isArray(s) && s.length > 0 && s.every(tekDogru) });
     return res.status(200).json({ tarifler: Array.isArray(tarifler) ? tarifler : [] });
   } catch (e) {
     return hataCevabi(res, e);
