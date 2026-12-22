@@ -915,6 +915,28 @@
   .akisyeni{animation:akisgel .35s ease both}
   @keyframes akisgel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion: reduce){.akisyeni{animation:none}}
+
+  /* Fotoğrafla ekleme seçenekleri: her biri ne işe yarıyor açıkça yazsın */
+  .ekleyol{margin:14px 2px 6px;font:600 14px var(--body);color:var(--muted)}
+  .addrow{display:flex;flex-direction:column;gap:8px;margin-top:0}
+  .addrow .cam{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:1px;align-items:center;justify-items:start;text-align:left;padding:10px 14px;border-radius:16px;flex:none}
+  .addrow .cam svg{grid-row:1 / span 2;width:44px;height:44px;padding:10px;border-radius:12px;background:#FFFFFF;color:var(--primary)}
+  [data-theme="dark"] .addrow .cam svg{background:var(--card)}
+  .addrow .cam span{font:600 15.5px/1.2 var(--head);color:var(--primary)}
+  .addrow .cam small{font:400 13px/1.3 var(--body);color:var(--muted)}
+
+  /* Fotoğrafın tamamı görünsün (kırpılmasın) */
+  .rfoto{aspect-ratio:auto;max-height:none}
+  .rfoto img{height:auto;max-height:420px;object-fit:contain;background:var(--soft)}
+  .remoji .rkucuk{object-position:center}
+
+  .aramic{flex:none;width:36px;height:36px;margin-right:-8px;border:0;border-radius:50%;background:none;color:var(--primary);display:grid;place-items:center;cursor:pointer}
+  .aramic svg{width:21px;height:21px}
+  .aramic.dinliyor{background:var(--primary);color:#fff;animation:nabiz 1.1s ease infinite}
+  @keyframes nabiz{0%,100%{box-shadow:0 0 0 0 rgba(142,42,42,.45)}50%{box-shadow:0 0 0 8px rgba(142,42,42,0)}}
+  #cook #cookDinle{background:#FFF4EF;color:#7A1F1F;border-color:#FFF4EF;font-weight:700}
+  #cook #cookDinle.dinliyor{animation:nabiz 1.1s ease infinite}
+  .cookipucu{align-self:center;font-size:13px;color:#FFE1D3;opacity:.9}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -963,6 +985,7 @@
       <label class="arain">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
         <input type="search" id="araIn" placeholder="Tarif ara…" maxlength="80" autocomplete="off" enterkeyhint="search" aria-label="Tarif ara">
+        <button type="button" class="aramic" id="araMic" aria-label="Sesle ara" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
       </label>
       <button type="button" class="arakam" id="araKam" aria-label="Fotoğrafla malzeme ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
     </form>
@@ -1022,18 +1045,22 @@
         </button>
         <button class="add" type="submit" aria-label="Ekle">+</button>
       </form>
+      <p class="ekleyol">Ya da fotoğrafla ekle:</p>
       <div class="addrow">
         <button class="cam" id="cam" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>
-          <span>Fotoğraf çek</span>
+          <span>Dolabını çek</span>
+          <small>Buzdolabının fotoğrafından malzemeleri bulurum</small>
         </button>
         <button class="cam" id="fis" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>
-          <span>Fiş tara</span>
+          <span>Market fişini tara</span>
+          <small>Fişteki yiyecekleri listene eklerim</small>
         </button>
         <button class="cam" id="barkod" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2"/><path d="M7.5 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8"/></svg>
-          <span>Barkod</span>
+          <span>Barkod okut</span>
+          <small>Paketteki çizgili kodu çek, ürünü bulurum</small>
         </button>
       </div>
       <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
@@ -1210,7 +1237,7 @@
   <div class="top"><b id="cookAd"></b><button class="x" id="cookX" aria-label="Kapat">✕</button></div>
   <div class="sesrow">
     <button type="button" class="sesbtn" id="cookSes" aria-pressed="false">🔊 Sesli oku</button>
-    <button type="button" class="sesbtn" id="cookDinle" aria-pressed="false" hidden>🙌 Eller serbest</button>
+    <button type="button" class="sesbtn" id="cookDinle" aria-pressed="false" hidden>🎙️ Sesli komut</button>
   </div>
   <div class="bar"><i id="cookBar"></i></div>
   <div class="mid">
@@ -1323,7 +1350,7 @@ var dil = (() => { try { const d = localStorage.getItem("dil"); if (d === "tr" |
 const YEREL = dil === "en" ? "en-GB" : "tr-TR";
 const EN = {
   // Başlık, sekmeler, genel
-  "Ne pişirelim?":"What shall we cook?","İçindekileri tara":"Scan ingredients","Paketin arkasını çek, sağlıklı mı öğren":"Snap the back of the pack, see if it's healthy","İçindekiler":"Ingredients","👩‍🍳 Yapmaya başla":"👩‍🍳 Start cooking","👩‍🍳 Bütün sofrayı yapmaya başla":"👩‍🍳 Cook the whole table","Bütün yemekleri doğru sırayla, adım adım yaptırırım.":"I'll guide you through every dish in the right order.","Sağlıksız":"Unhealthy","Dikkat":"Caution","İyi":"Good","Bu bir yapay zekâ özetidir; tıbbi tavsiye değildir.":"This is an AI summary, not medical advice.","📷 Başka ürün tara":"📷 Scan another product","📷 Tekrar çek":"📷 Retake","Ne içelim?":"What shall we drink?","Günaydın!":"Good morning!","Merhaba!":"Hello!","İyi akşamlar!":"Good evening!","İyi geceler!":"Good night!","Bugün ne pişireceğini birlikte keşfedelim ✨":"Let's find out what to cook today ✨","Tarif ara…":"Search recipes…","Haftalık Planım":"My weekly plan","Alışveriş Listem":"My shopping list","Liste boş":"List is empty","7 günlük menü":"7-day menu","Keşfet":"Discover","Tümünü gör":"See all","Ana Sayfa":"Home","Tarifler":"Recipes","Planlar":"Plans","Bugünün Tarifi":"Today's recipe","Tatlılar":"Desserts","Atıştırmalık":"Snacks","İçecekler":"Drinks","Öğle Yemeği":"Lunch","Akşam Yemeği":"Dinner","Malzeme ekle":"Add ingredients","Dolabında ne varsa, yaratıcılık sende.":"Whatever's in your fridge, the creativity is yours.","Fotoğrafla ara":"Search by photo","Bildirimler":"Notifications",
+  "Ne pişirelim?":"What shall we cook?","Ya da fotoğrafla ekle:":"Or add with a photo:","Dolabını çek":"Snap your fridge","Buzdolabının fotoğrafından malzemeleri bulurum":"I'll find ingredients in a photo of your fridge","Market fişini tara":"Scan a receipt","Fişteki yiyecekleri listene eklerim":"I'll add the food on your receipt","Barkod okut":"Scan a barcode","Paketteki çizgili kodu çek, ürünü bulurum":"Snap the striped code on the pack, I'll find it","İçindekileri tara":"Scan ingredients","Paketin arkasını çek, sağlıklı mı öğren":"Snap the back of the pack, see if it's healthy","İçindekiler":"Ingredients","👩‍🍳 Yapmaya başla":"👩‍🍳 Start cooking","👩‍🍳 Bütün sofrayı yapmaya başla":"👩‍🍳 Cook the whole table","Bütün yemekleri doğru sırayla, adım adım yaptırırım.":"I'll guide you through every dish in the right order.","Sağlıksız":"Unhealthy","Dikkat":"Caution","İyi":"Good","Bu bir yapay zekâ özetidir; tıbbi tavsiye değildir.":"This is an AI summary, not medical advice.","📷 Başka ürün tara":"📷 Scan another product","📷 Tekrar çek":"📷 Retake","Ne içelim?":"What shall we drink?","Günaydın!":"Good morning!","Merhaba!":"Hello!","İyi akşamlar!":"Good evening!","İyi geceler!":"Good night!","Bugün ne pişireceğini birlikte keşfedelim ✨":"Let's find out what to cook today ✨","Tarif ara…":"Search recipes…","Haftalık Planım":"My weekly plan","Alışveriş Listem":"My shopping list","Liste boş":"List is empty","7 günlük menü":"7-day menu","Keşfet":"Discover","Tümünü gör":"See all","Ana Sayfa":"Home","Tarifler":"Recipes","Planlar":"Plans","Bugünün Tarifi":"Today's recipe","Tatlılar":"Desserts","Atıştırmalık":"Snacks","İçecekler":"Drinks","Öğle Yemeği":"Lunch","Akşam Yemeği":"Dinner","Malzeme ekle":"Add ingredients","Dolabında ne varsa, yaratıcılık sende.":"Whatever's in your fridge, the creativity is yours.","Fotoğrafla ara":"Search by photo","Bildirimler":"Notifications",
   "Mutfağım":"My kitchen","Elindeki malzemeleri yaz, ne pişireceğini bul.":"Type what you have, find out what to cook.","📲 Uygulamayı telefonuna yükle":"📲 Install the app on your phone",
   "Yemek":"Food","İçecek":"Drinks","Menü":"Menu","Defterim":"My book","Alışveriş":"Shopping","✕":"✕","Kapat":"Close","Kaydet":"Save","Sil":"Delete","Gönder":"Send","Paylaş":"Share","Temizle":"Clear","Vazgeç":"Cancel","Aç":"Open","Atla":"Skip","İleri":"Next","Başlayalım":"Let's start","Şimdi değil":"Not now","Yeniden":"Again","Küçült":"Minimize","Açılıyor…":"Opening…","Hazırlanıyor…":"Preparing…","Okunuyor…":"Reading…",
   "Gizlilik politikası":"Privacy policy","Emojiler: Microsoft Fluent Emoji (MIT lisansı)":"Emoji: Microsoft Fluent Emoji (MIT license)",
@@ -1355,7 +1382,7 @@ const EN = {
   "Şefe sor":"Ask the chef","Bu tarifle ilgili ne merak ediyorsan sor: malzeme yerine ne koyarım, fırın yerine tava olur mu…":"Ask anything about this recipe: what can I swap, can I use a pan instead of the oven…","Şef yazıyor…":"Chef is typing…","Şef tarifi uyarlıyor…":"The chef is adapting the recipe…","✓ Tarif uyarlandı.":"✓ Recipe adapted.",
   "Tarifi yazdır":"Print recipe","Görseli paylaş":"Share image","Hikâyede paylaş":"Share to story","Metni paylaş":"Share text","Senin fotoğrafın":"Your photo","Temsili fotoğraf:":"Illustrative photo:","Türk mutfağı":"Turkish cuisine",
   // Pişirme modu
-  "🔈 Sesli oku":"🔈 Read aloud","🔊 Sesli okuma açık":"🔊 Reading aloud","🙌 Eller serbest":"🙌 Hands-free","🎤 Dinliyorum… (kapat)":"🎤 Listening… (stop)","Önceki":"Previous","Sonraki adım":"Next step","Bitirdim":"I'm done","Ekran açık kalacak ☀︎":"Screen will stay on ☀︎",
+  "🔈 Sesli oku":"🔈 Read aloud","🔊 Sesli okuma açık":"🔊 Reading aloud","🎙️ Sesli komut":"🎙️ Voice control","🙌 Eller serbest":"🙌 Hands-free","🎤 Dinliyorum… (kapat)":"🎤 Listening… (stop)","Önceki":"Previous","Sonraki adım":"Next step","Bitirdim":"I'm done","Ekran açık kalacak ☀︎":"Screen will stay on ☀︎",
   "kalan süre":"time left","Süre doldu!":"Time's up!","Sonraki adıma geçebilirsin":"You can move to the next step","Tamam":"OK","İptal":"Cancel","+1 dk":"+1 min","Süre doldu":"Time's up","Doldu":"Done",
   "Telefona dokunmadan söyle: “sonraki”, “önceki”, “tekrar”, “malzemeler”, “zamanlayıcı”, “kaç dakika kaldı”, “bir dakika ekle”.":"Say it without touching: “next”, “back”, “repeat”, “ingredients”, “timer”, “how long left”, “add a minute”.",
   "✓ Sonraki adım":"✓ Next step","✓ Önceki adım":"✓ Previous step","Mikrofon izni yok. Ayarlardan izin verince tekrar dene.":"No microphone permission. Allow it in Settings and try again.",
@@ -2665,7 +2692,8 @@ const cookAnahtar = (i = cook && cook.i) => cook ? `${cook.r.ad}#${i}` : "";
 function pisir(r){
   if (!(r.adimlar||[]).length) return;
   document.querySelectorAll(".sheet").forEach(x => { x.hidden = true; });
-  cook = { r, i: 0 }; $("#cook").hidden = false; document.body.classList.add("pisiriyor"); cookGoster(); document.body.style.overflow = "hidden"; ekranAcik();
+  cook = { r, i: 0 }; $("#cook").hidden = false;
+  try { if (SR2 && !localStorage.getItem("sesliIpucu") && !$("#cookIpucu")) $("#cookDinle").insertAdjacentHTML("afterend", `<span class="cookipucu" id="cookIpucu">☝️ Elin hamurluysa dokun, sesle yönet</span>`); } catch(_) {} document.body.classList.add("pisiriyor"); cookGoster(); document.body.style.overflow = "hidden"; ekranAcik();
 }
 function cookKapat(){
   zamanlayiciDurdur(); sesDurdur(); dinlemeDurdur(); cook = null; $("#cook").hidden = true; document.body.classList.remove("pisiriyor"); document.body.style.overflow = ""; saatCiz();
@@ -2843,7 +2871,7 @@ function oku(metin){
 function sesDurdur(){ try { window.speechSynthesis && speechSynthesis.cancel(); } catch(e) {} }
 function sesDugmeleri(){
   const b = $("#cookSes"); b.setAttribute("aria-pressed", sesli); b.textContent = sesli ? "🔊 Sesli okuma açık" : "🔈 Sesli oku";
-  const d = $("#cookDinle"); d.setAttribute("aria-pressed", dinlemeAcik); d.classList.toggle("dinliyor", dinlemeAcik); d.textContent = dinlemeAcik ? "🎤 Dinliyorum… (kapat)" : "🙌 Eller serbest";
+  const d = $("#cookDinle"); d.setAttribute("aria-pressed", dinlemeAcik); d.classList.toggle("dinliyor", dinlemeAcik); d.textContent = dinlemeAcik ? "🎤 Dinliyorum… (kapat)" : "🎙️ Sesli komut";
 }
 if (!("speechSynthesis" in window)) $("#cookSes").hidden = true;
 $("#cookSes").addEventListener("click", () => {
@@ -2882,6 +2910,7 @@ $("#cookDinle").addEventListener("click", () => {
   if (!sesli && "speechSynthesis" in window) { sesli = true; try { localStorage.setItem("sesli", "1"); } catch(_) {} }
   sesDugmeleri();
   $("#cookDinleNot").textContent = "Telefona dokunmadan söyle: “sonraki”, “önceki”, “tekrar”, “malzemeler”, “zamanlayıcı”, “kaç dakika kaldı”, “bir dakika ekle”.";
+  try { localStorage.setItem("sesliIpucu", "1"); } catch(_) {} const ip = $("#cookIpucu"); if (ip) ip.remove();
   if (cook && sesli) oku(`Eller serbest açık. Adım ${cook.i+1}. ${cook.r.adimlar[cook.i]}`); else dinlemeBaslat();
 });
 sesDugmeleri();
@@ -2915,7 +2944,7 @@ $("#barkodFile").addEventListener("change", async e => {
     note.textContent = vardi ? `${d.malzeme} zaten listende.` : `“${d.malzeme}” eklendi${d.urun ? ` (${d.urun})` : ""}. Son kullanma tarihini eklemek için üstüne dokun.`;
     olay("foto");
   } catch(err) { note.className = "camnote err"; note.textContent = err.message; }
-  btn.disabled = false; yazi.textContent = "Barkod";
+  btn.disabled = false; yazi.textContent = "Barkod okut";
 });
 
 // --- Misafir sofrası ---
@@ -2980,6 +3009,25 @@ $("#sofraGo").addEventListener("click", async () => {
   btn.disabled = false;
 });
 
+
+
+// --- Ana sayfada sesle tarif arama ---
+(function(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $("#araMic");
+  if (!SR || !b) return;
+  b.hidden = false;
+  let d = null;
+  b.addEventListener("click", e => {
+    e.preventDefault();
+    if (d) { try { d.abort(); } catch(_) {} return; }
+    d = new SR(); d.lang = dil === "en" ? "en-US" : "tr-TR"; d.interimResults = true;
+    b.classList.add("dinliyor"); $("#araIn").placeholder = "Dinliyorum… yemeğin adını söyle";
+    d.onresult = ev => { const r = ev.results[ev.results.length - 1]; $("#araIn").value = r[0].transcript; if (r.isFinal) { try { d.stop(); } catch(_) {} } };
+    d.onend = () => { b.classList.remove("dinliyor"); $("#araIn").placeholder = "Tarif ara…"; d = null; if ($("#araIn").value.trim()) $("#araForm").requestSubmit(); };
+    d.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") toast("<span>Mikrofon izni yok. Ayarlar › Safari › Mikrofon'dan izin ver.</span>"); };
+    try { d.start(); } catch(_) { b.classList.remove("dinliyor"); d = null; }
+  });
+})();
 
 // --- İçindekileri tara: paket arkasının fotoğrafından kısa sağlık özeti ---
 $("#icTara").addEventListener("click", () => $("#icFile").click());
@@ -3733,7 +3781,7 @@ $("#camFile").addEventListener("change", async e => {
   } catch (err) {
     note.className = "camnote err"; note.textContent = err.message || "Bağlantı hatası, tekrar dene.";
   }
-  btn.disabled = false; yazi.textContent = "Fotoğraf çek";
+  btn.disabled = false; yazi.textContent = "Dolabını çek";
 });
 
 // --- Market fişi: alınan yiyecekler miktarı ve tahmini son kullanma tarihiyle dolaba girer ---
@@ -3774,7 +3822,7 @@ $("#fisFile").addEventListener("change", async e => {
   } catch (err) {
     note.className = "camnote err"; note.textContent = err.message || "Bağlantı hatası, tekrar dene.";
   }
-  btn.disabled = false; yazi.textContent = "Fiş tara";
+  btn.disabled = false; yazi.textContent = "Market fişini tara";
 });
 
 // --- Giriş ekranı: dokununca ya da 2,6 sn sonra kaybolur ---
