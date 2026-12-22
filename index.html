@@ -937,6 +937,31 @@
   #cook #cookDinle{background:#FFF4EF;color:#7A1F1F;border-color:#FFF4EF;font-weight:700}
   #cook #cookDinle.dinliyor{animation:nabiz 1.1s ease infinite}
   .cookipucu{align-self:center;font-size:13px;color:#FFE1D3;opacity:.9}
+
+  .me.bekle{background:linear-gradient(100deg,#F6E7DF 30%,#FCF3EE 50%,#F6E7DF 70%);background-size:220% 100%;animation:parilti 1.3s linear infinite}
+  .me.bekle.bos{animation:none;background:linear-gradient(150deg,#F6D5CE,#FBDDB4)}
+  [data-theme="dark"] .me.bekle{background:linear-gradient(100deg,#2E201C 30%,#3A2A25 50%,#2E201C 70%);background-size:220% 100%}
+  .mutfakalt{margin:22px 0 0;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5}
+  .mutfakalt a{color:var(--muted)}
+  .mrow .me.bekle{width:46px;height:46px;border-radius:12px;flex:none}
+
+  /* Diyet planım */
+  .diyetform{margin:0 0 4px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--soft)}
+  .diyetform summary{cursor:pointer;font:600 15.5px var(--head);color:var(--primary);list-style:none}
+  .diyetform summary::-webkit-details-marker{display:none}
+  .diyetform summary span{font:400 13px var(--body);color:var(--muted)}
+  .dfgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+  .diyetform label{display:flex;flex-direction:column;gap:5px;font:600 13.5px var(--body);color:var(--ink)}
+  .diyetform input,.diyetform select{width:100%;min-width:0;height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:400 16px var(--body)}
+  .diyetform .dfuzun{margin-top:12px}
+  .diyetform .plabel{margin:14px 0 8px}
+  .diyetbilgi{margin:12px 0 0;padding:11px 13px;border-radius:14px;background:#EEF5EC;color:#2F5130;font-size:14.5px;line-height:1.45}
+  .diyetbilgi.uyari{background:#FDF0DC;color:#6A3A0C}
+  [data-theme="dark"] .diyetbilgi{background:#22301F;color:#CFE6C8}[data-theme="dark"] .diyetbilgi.uyari{background:var(--bal);color:var(--bal-ink)}
+  .diyetnot{margin:10px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+  .dtoplam{float:right;font:600 13px var(--body);color:var(--muted);margin-top:3px}
+  .dipucu{margin:0;padding-left:20px;line-height:1.5}.dipucu li{margin:4px 0}
+  .drow{width:100%}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1184,6 +1209,46 @@
     </div>
     <div id="sofraOut"></div>
 
+    <div class="card diyetkart" id="diyetKart">
+      <label class="t">🥗 Diyet planım</label>
+      <p class="hint" style="margin:0 0 12px">Formu doldur, sana özel 7 günlük beslenme programı hazırlayayım. Sevmediklerini hiç koymam.</p>
+      <details class="diyetform" id="diyetForm" open>
+        <summary>Bilgilerim <span id="diyetOzet"></span></summary>
+        <div class="dfgrid">
+          <label>Yaşın<input type="number" id="dYas" min="8" max="99" inputmode="numeric" placeholder="örn. 25"></label>
+          <label>Boyun (cm)<input type="number" id="dBoy" min="100" max="230" inputmode="numeric" placeholder="örn. 165"></label>
+          <label>Kilon (kg)<input type="number" id="dKilo" min="25" max="250" inputmode="decimal" placeholder="örn. 70"></label>
+          <label>Cinsiyet<select id="dCins"><option value="k">Kadın</option><option value="e">Erkek</option></select></label>
+        </div>
+        <p class="plabel">Hedefin ne?</p>
+        <div class="opts" id="dHedef">
+          <button type="button" class="opt" data-v="ver">Kilo vermek</button>
+          <button type="button" class="opt" data-v="koru">Kilomu korumak</button>
+          <button type="button" class="opt on" data-v="saglikli">Sağlıklı beslenmek</button>
+          <button type="button" class="opt" data-v="al">Kilo almak</button>
+        </div>
+        <p class="plabel">Gün içinde ne kadar hareketlisin?</p>
+        <div class="opts" id="dHareket">
+          <button type="button" class="opt" data-v="1.2">Az (genelde oturuyorum)</button>
+          <button type="button" class="opt on" data-v="1.4">Orta (yürüyorum)</button>
+          <button type="button" class="opt" data-v="1.6">Çok (spor yapıyorum)</button>
+        </div>
+        <p class="plabel">Ara öğün</p>
+        <div class="opts" id="dAra">
+          <button type="button" class="opt" data-v="0">İstemem</button>
+          <button type="button" class="opt on" data-v="1">1 tane</button>
+          <button type="button" class="opt" data-v="2">2 tane</button>
+        </div>
+        <label class="dfuzun">Sevdiğin yiyecekler<input type="text" id="dSev" maxlength="120" placeholder="örn. tavuk, yoğurt, mercimek, muz"></label>
+        <label class="dfuzun">Sevmediğin / yemediğin şeyler<input type="text" id="dSevme" maxlength="120" placeholder="örn. patlıcan, balık, bamya"></label>
+        <label class="dfuzun">Alerjin var mı?<input type="text" id="dAlerji" maxlength="80" placeholder="örn. fındık, laktoz (yoksa boş bırak)"></label>
+      </details>
+      <p class="diyetbilgi" id="diyetBilgi" hidden></p>
+      <button class="go" id="diyetGo" type="button" style="margin-top:12px">Programımı hazırla</button>
+      <p class="diyetnot">Bu program genel bir öneridir, tıbbi tavsiye değildir. Bir hastalığın varsa, hamileysen ya da ilaç kullanıyorsan önce doktoruna danış.</p>
+    </div>
+    <div id="diyetOut"></div>
+
     <div class="card">
       <label class="t">Haftalık plan</label>
       <p class="hint" style="margin:0 0 14px" id="menuAcik">Dolabına ve tercihlerine göre 7 günlük kahvaltı, öğle ve akşam planı. Beğenmediğin yemeği değiştirebilirsin.</p>
@@ -1227,10 +1292,6 @@
     </div>
   </section>
 
-  <footer class="alt">
-    <a href="/gizlilik.html">Gizlilik politikası</a>
-    <span>Emojiler: Microsoft Fluent Emoji (MIT lisansı)</span>
-  </footer>
 </div>
 
 <div id="cook" hidden role="dialog" aria-label="Pişirme modu">
@@ -1266,6 +1327,7 @@
     <div class="album" id="album"></div>
     <p class="plabel" style="margin-top:22px">Rozetler <span id="rozetSay" style="font-weight:400;color:var(--muted)"></span></p>
     <div class="rozetgrid" id="rozetGrid"></div>
+    <p class="mutfakalt"><a href="/gizlilik.html">Gizlilik politikası</a> · Emojiler: Microsoft Fluent Emoji (MIT lisansı) · Fotoğraflar: Unsplash</p>
   </div>
 </div>
 <div class="albumbak" id="albumBak" hidden role="dialog" aria-label="Fotoğraf"></div>
@@ -1984,23 +2046,13 @@ async function fotoAl(arama){
   })();
   return fotoBekleyen[q];
 }
-function yedekFotoSorgu(r){
-  const o = String(r.ogun || "").toLocaleLowerCase("tr"), t = String(r.tur || "").toLocaleLowerCase("tr");
-  const k = n => (KESFET[n] && KESFET[n].q) || "home cooked meal";
-  if (o.includes("içecek")) return k(5);
-  if (o.includes("kahvaltı")) return k(0);
-  if (o.includes("tatlı") || t === "tatlı") return k(3);
-  if (o.includes("atıştırma")) return k(4);
-  if (o.includes("öğle")) return k(1);
-  return k(2);
-}
 async function fotoYukle(el, list){
   if (fotoKapali) return;
   const idx = +el.dataset.idx, r = list[idx];
   if (!r || r.foto !== undefined && r.foto !== null && r.foto.url) return;
   let f = await fotoAl(r.gorsel || r.ad);
-  // Bulunamazsa yemeğin türüne uygun bir fotoğraf (Keşfet fotoğrafları telefonda saklı olduğu için hemen gelir)
-  if (!f) f = await fotoAl(yedekFotoSorgu(r));
+  // Bulunamazsa aynı yemeğin daha sade adıyla dene (başka bir yemeğin fotoğrafını asla gösterme)
+  if (!f && r.gorsel) { const sade = String(r.gorsel).split(/\s+/).slice(0, 2).join(" "); if (sade && sade !== r.gorsel) f = await fotoAl(sade); }
   if (!f) { const m = el.querySelector(".remoji.bekle"); if (m) m.classList.add("bos"); return; }
   r.foto = f;
   const fv = favs.find(x => x.ad === r.ad); if (fv && !fv.foto) { fv.foto = f; saveFavs(); }
@@ -2766,7 +2818,7 @@ function ogunSatiri(o, g, tur){
   if (!o || !o.ad) return "";
   const etiket = tur === "kahvalti" ? (menu && menu.ramazan ? "Sahur" : "Kahvaltı") : tur === "ogle" ? "Öğle" : (menu && menu.ramazan ? "İftar" : "Akşam");
   return `<div class="mrowwrap"><button type="button" class="mrow" data-g="${g}" data-o="${tur}">
-    <span class="me">${emo(o.emoji||"🍽️")}</span>
+    <span class="me bekle"></span>
     <span class="mt"><small>${etiket}</small><b>${esc(o.ad)}</b>${o.kisa?`<em>${esc(o.kisa)}</em>`:""}</span>
     <span class="mx">›</span></button><button type="button" class="mswap" data-g="${g}" data-o="${tur}" aria-label="${esc(o.ad)} yerine başka yemek">${DEGISTIR_IKON}</button></div><div class="mdet" data-det="${g}-${tur}"></div>`;
 }
@@ -2783,7 +2835,9 @@ function renderMenu(){
   out.querySelectorAll(".mrow").forEach(async row => {
     const o = menu.gunler[+row.dataset.g][row.dataset.o];
     const f = (o.tarif && o.tarif.foto) || await fotoAl(o.gorsel || o.ad);
-    if (f && f.kucuk && row.isConnected) row.querySelector(".me").innerHTML = `<img class="mfoto" src="${esc(f.kucuk)}" alt="" loading="lazy">`;
+    const me = row.querySelector(".me"); if (!me || !row.isConnected) return;
+    if (f && f.kucuk) { me.classList.remove("bekle"); me.innerHTML = `<img class="mfoto" src="${esc(f.kucuk)}" alt="" loading="lazy">`; }
+    else me.classList.add("bos");
   });
   const ms = $("#menuShop");
   if (ms) ms.addEventListener("click", () => { const n = listeyeEkle(menu.alisveris, "Haftalık menü"); ms.textContent = n ? `✓ ${n} ürün eklendi` : "✓ Zaten listede"; ms.disabled = true; });
@@ -2830,6 +2884,104 @@ $("#menuGo").addEventListener("click", async () => {
   } catch(err) { out.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
   btn.disabled = false;
 });
+
+
+// --- Diyet planım: form → 7 günlük kişisel beslenme programı ---
+let diyetVeri = {}; try { diyetVeri = JSON.parse(localStorage.getItem("diyetForm") || "{}"); } catch(e) {}
+let diyetPlan = null; try { diyetPlan = JSON.parse(localStorage.getItem("diyetPlan") || "null"); } catch(e) {}
+const dSec = (id, v) => { document.querySelectorAll(`#${id} .opt`).forEach(b => b.classList.toggle("on", b.dataset.v === String(v))); };
+const dSecili = id => { const b = document.querySelector(`#${id} .opt.on`); return b ? b.dataset.v : ""; };
+["dHedef", "dHareket", "dAra"].forEach(id => $("#" + id).addEventListener("click", e => { const b = e.target.closest(".opt"); if (b) { dSec(id, b.dataset.v); diyetHesapla(); } }));
+function diyetFormuDoldur(){
+  const v = diyetVeri;
+  if (v.yas) $("#dYas").value = v.yas; if (v.boy) $("#dBoy").value = v.boy; if (v.kilo) $("#dKilo").value = v.kilo;
+  if (v.cins) $("#dCins").value = v.cins; if (v.hedef) dSec("dHedef", v.hedef); if (v.hareket) dSec("dHareket", v.hareket); if (v.ara !== undefined) dSec("dAra", v.ara);
+  $("#dSev").value = v.sev || ""; $("#dSevme").value = v.sevme || ""; $("#dAlerji").value = v.alerji || "";
+  if (v.yas && v.boy && v.kilo) $("#diyetForm").open = false;
+}
+function diyetOku(){
+  return { yas: +$("#dYas").value || 0, boy: +$("#dBoy").value || 0, kilo: +String($("#dKilo").value).replace(",", ".") || 0, cins: $("#dCins").value,
+    hedef: dSecili("dHedef"), hareket: +dSecili("dHareket") || 1.4, ara: +dSecili("dAra") || 0,
+    sev: $("#dSev").value.trim(), sevme: $("#dSevme").value.trim(), alerji: $("#dAlerji").value.trim() };
+}
+// Günlük enerji ihtiyacı (Mifflin-St Jeor) ve güvenli sınırlar
+function diyetHesapla(){
+  const v = diyetOku(), bilgi = $("#diyetBilgi");
+  let kalori = 0, mesaj = "", engel = false;
+  if (v.yas && v.yas < 18) {
+    mesaj = "18 yaşından küçük olduğun için kalori kısıtlaması yapmıyorum: büyürken vücudun enerjiye ihtiyaç duyar. Sana dengeli ve sağlıklı bir program hazırlarım. Kilonla ilgili bir hedefin varsa önce ailen ve aile hekiminle konuş. 💛";
+  } else if (v.yas && v.boy && v.kilo) {
+    const bki = v.kilo / Math.pow(v.boy / 100, 2);
+    const bmr = 10 * v.kilo + 6.25 * v.boy - 5 * v.yas + (v.cins === "e" ? 5 : -161);
+    const tdee = bmr * v.hareket;
+    if (v.hedef === "ver" && bki < 18.5) { engel = true; mesaj = `Vücut kitle indeksin ${bki.toFixed(1)}; bu zaten zayıf aralıkta. Kilo vermeni önermem, istersen "Sağlıklı beslenmek" ya da "Kilo almak" seç ve bir doktora danış.`; }
+    else {
+      kalori = v.hedef === "ver" ? Math.max(v.cins === "e" ? 1700 : 1500, tdee - 450) : v.hedef === "al" ? tdee + 300 : tdee;
+      kalori = Math.round(kalori / 50) * 50;
+      mesaj = `Günlük hedefin yaklaşık <b>${kalori} kcal</b>` + (v.hedef === "ver" ? " (haftada yaklaşık 0,5 kg, sağlıklı hızda)." : ".") + ` Vücut kitle indeksin: ${bki.toFixed(1)}.`;
+    }
+  }
+  bilgi.innerHTML = mesaj; bilgi.hidden = !mesaj; bilgi.classList.toggle("uyari", engel || (v.yas && v.yas < 18));
+  $("#diyetGo").disabled = engel;
+  const hedefAd = { ver: "Kilo vermek", koru: "Kilomu korumak", saglikli: "Sağlıklı beslenmek", al: "Kilo almak" }[v.hedef] || "";
+  $("#diyetOzet").textContent = v.yas && v.boy && v.kilo ? `· ${v.yas} yaş, ${v.boy} cm, ${v.kilo} kg · ${hedefAd}` : "";
+  return { v, kalori, engel };
+}
+["dYas", "dBoy", "dKilo", "dCins"].forEach(id => $("#" + id).addEventListener("input", diyetHesapla));
+function renderDiyet(){
+  const out = $("#diyetOut");
+  if (!diyetPlan || !Array.isArray(diyetPlan.gunler)) { out.innerHTML = ""; return; }
+  const bugun = GUNLER_TR[new Date().getDay()];
+  out.innerHTML = `<div class="card diyetust"><label class="t">Senin programın</label><p class="hint" style="margin:0">${diyetPlan.genc ? "Dengeli ve büyümeni destekleyen 7 günlük program." : `Günlük yaklaşık ${diyetPlan.kalori} kcal.`} Bir yemeğe dokun, tarifini açayım.</p></div>` +
+    diyetPlan.gunler.map((d, g) => {
+      const toplam = d.ogunler.reduce((t, o) => t + (o.kalori || 0), 0);
+      return `<div class="card day ${d.gun === bugun ? "bugun" : ""}"><p class="dname">${esc(d.gun)}${toplam ? `<span class="dtoplam">${toplam} kcal</span>` : ""}</p>` +
+        d.ogunler.map((o, k) => `<button type="button" class="mrow drow" data-g="${g}" data-k="${k}"><span class="me bekle"></span><span class="mt"><small>${esc(o.ogun)}${o.kalori ? ` · ${o.kalori} kcal` : ""}</small><b>${esc(o.ad)}</b>${o.porsiyon ? `<em>${esc(o.porsiyon)}</em>` : ""}</span><span class="mx">›</span></button><div class="mdet" data-ddet="${g}-${k}"></div>`).join("") + `</div>`;
+    }).join("") +
+    (diyetPlan.ipuclari.length ? `<div class="card"><label class="t">💡 İpuçları</label><ul class="dipucu">${diyetPlan.ipuclari.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "") +
+    (diyetPlan.alisveris.length ? `<div class="card"><label class="t">Bu hafta alınacaklar</label><p class="miss" style="color:var(--muted);font-weight:600">${esc(diyetPlan.alisveris.join(", "))}</p><button class="cookbtn" id="diyetShop" type="button" style="margin-top:14px">🛒 Alışveriş listesine ekle</button></div>` : "");
+  out.querySelectorAll(".drow").forEach(async row => {
+    const o = diyetPlan.gunler[+row.dataset.g].ogunler[+row.dataset.k];
+    const f = (o.tarif && o.tarif.foto) || await fotoAl(o.gorsel || o.ad);
+    const me = row.querySelector(".me"); if (!me || !row.isConnected) return;
+    if (f && f.kucuk) { me.classList.remove("bekle"); me.innerHTML = `<img class="mfoto" src="${esc(f.kucuk)}" alt="" loading="lazy">`; } else me.classList.add("bos");
+  });
+  const ds = $("#diyetShop");
+  if (ds) ds.addEventListener("click", () => { const n = listeyeEkle(diyetPlan.alisveris, "Diyet programı"); ds.textContent = n ? `✓ ${n} ürün eklendi` : "✓ Zaten listede"; ds.disabled = true; });
+}
+$("#diyetOut").addEventListener("click", async e => {
+  const b = e.target.closest(".drow"); if (!b) return;
+  const g = +b.dataset.g, k = +b.dataset.k, o = diyetPlan.gunler[g].ogunler[k], kutu = $(`[data-ddet="${g}-${k}"]`);
+  if (kutu.innerHTML) { kutu.innerHTML = ""; b.classList.remove("on"); return; }
+  b.classList.add("on");
+  const goster = () => { const liste = [o.tarif]; kutu.innerHTML = recipeCard(o.tarif, 0, "menu", true); bindCards(kutu, liste); };
+  if (o.tarif) return goster();
+  kutu.innerHTML = `<div class="status"><div class="spin"></div><p>Tarif hazırlanıyor</p></div>`;
+  try {
+    const d = await api("/api/sef", { islem: "detay", ad: o.ad + (o.porsiyon ? ` (${o.porsiyon})` : ""), malzemeler: malzemeListesi(), tercih: prefs });
+    if (!d.tarif || !d.tarif.ad) throw new Error("Tarif hazırlanamadı, tekrar dene.");
+    if (o.gorsel) d.tarif.gorsel = o.gorsel;
+    o.tarif = d.tarif; try { localStorage.setItem("diyetPlan", JSON.stringify(diyetPlan)); } catch(_) {} goster();
+  } catch(err) { kutu.innerHTML = `<div class="err">${esc(err.message)}</div>`; b.classList.remove("on"); }
+});
+$("#diyetGo").addEventListener("click", async () => {
+  const { v, kalori, engel } = diyetHesapla();
+  if (engel) return;
+  if (!v.yas || !v.boy || !v.kilo) { $("#diyetForm").open = true; toast("<span>Yaşını, boyunu ve kilonu yaz.</span>"); (!v.yas ? $("#dYas") : !v.boy ? $("#dBoy") : $("#dKilo")).focus(); return; }
+  diyetVeri = v; try { localStorage.setItem("diyetForm", JSON.stringify(v)); } catch(_) {}
+  const btn = $("#diyetGo"), out = $("#diyetOut");
+  btn.disabled = true; $("#diyetForm").open = false;
+  out.innerHTML = `<div class="status"><div class="spin"></div><p>Programın hazırlanıyor<br><small>20-30 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
+  out.scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    const d = await api("/api/sef", { islem: "diyet", yas: v.yas, hedef: v.hedef, kalori, ara: v.ara, sevdikleri: v.sev, sevmedikleri: v.sevme, alerji: v.alerji, tercih: prefs });
+    if (!d.plan || !Array.isArray(d.plan.gunler) || !d.plan.gunler.length) throw new Error("Program hazırlanamadı, tekrar dene.");
+    diyetPlan = d.plan; try { localStorage.setItem("diyetPlan", JSON.stringify(diyetPlan)); } catch(_) {}
+    renderDiyet(); btn.textContent = "Yeni program hazırla";
+  } catch(err) { out.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+  btn.disabled = false;
+});
+diyetFormuDoldur(); diyetHesapla(); renderDiyet(); if (diyetPlan) $("#diyetGo").textContent = "Yeni program hazırla";
 
 // --- Gece modu ---
 (function(){
