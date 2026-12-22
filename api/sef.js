@@ -148,8 +148,26 @@ async function yemekFotosu(req, res) {
       // Bulunamazsa aramayı sadeleştir: "turkish rice pudding sutlac" → "rice pudding sutlac" → "rice pudding"
       const sade = q.replace(/\b(turkish|traditional|homemade|classic|style|authentic)\b/gi, " ").replace(/\s+/g, " ").trim();
       const denemeler = [...new Set([q, sade, sade.split(" ").slice(0, 2).join(" "), sade.split(" ").slice(-2).join(" ")])].filter(x => x.length > 2);
+      // Önce kalıcı depoya bak: her fotoğraf Unsplash'ten bir kez istenir (saatlik 50 sınırı + her yayında silinen CDN önbelleği yüzünden)
+      const depoAnahtar = "foto:" + q.toLowerCase();
+      if (depoHazir()) {
+        try {
+          const kayit = await oku(depoAnahtar);
+          if (kayit) { res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800"); return res.status(200).json(kayit.url ? kayit : { url: null }); }
+        } catch (e) { console.error("Foto deposu okunamadı:", e.message); }
+      }
       let f = null;
       for (const d of denemeler.slice(0, 3)) { f = await unsplashFotosu(d, uKey); if (f) break; }
+      if (depoHazir() && (!f || !f.hata)) {
+        // Bulunanı 90 gün, bulunamayanı 7 gün sakla
+        try { await yaz(depoAnahtar, f || { url: null }, f ? 90 * 86400 : 7 * 86400); } catch (e) { console.error("Foto deposuna yazılamadı:", e.message); }
+      }
+      if (f && f.hata && depoHazir()) {
+        // Unsplash sınırı doldu: aynı yemeğin sade adıyla daha önce bulunmuş bir fotoğraf varsa onu ver
+        for (const d of denemeler.slice(1)) {
+          try { const k = await oku("foto:" + d.toLowerCase()); if (k && k.url) { res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=3600"); return res.status(200).json(k); } } catch (e) { break; }
+        }
+      }
       if (f && !f.hata) {
         // Aynı yemek için bir hafta tekrar sorma (Unsplash'in saatlik sınırını korur)
         res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800");
