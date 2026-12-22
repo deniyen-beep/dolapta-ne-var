@@ -876,6 +876,32 @@
   .altnav button.on{color:var(--primary)}
   [data-theme="dark"] .altnav button{color:color-mix(in srgb,var(--primary) 70%,#000000)}
   [data-theme="dark"] .altnav button.on{color:#F0B7A8}
+
+  #cook .cooketiket{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);font:600 14px/1.3 var(--body);color:#FFE9DC}
+  .sofranot{margin:8px 2px 0;font-size:14px;color:var(--muted);text-align:center}
+
+  /* İçindekileri tara */
+  .ictara{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:14px;border:1px solid #F3E3DA;border-radius:22px;background:linear-gradient(120deg,#FFFFFF,#FBEFE4);color:var(--ink);text-align:left;cursor:pointer;font-family:var(--body);box-shadow:0 10px 24px -18px rgba(92,22,22,.35)}
+  .ictara .icikon{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--bordo-acik);color:var(--primary)}
+  .ictara .icikon svg{width:26px;height:26px}
+  .ictara .icyazi{flex:1;min-width:0}.ictara b{display:block;font:600 16.5px/1.2 var(--head);color:var(--primary)}.ictara small{display:block;margin-top:3px;font-size:13.5px;color:var(--muted)}
+  .ictara .icok{color:var(--primary)}.ictara .icok svg{width:20px;height:20px}
+  [data-theme="dark"] .ictara{background:var(--card);border-color:var(--line)}
+  .icpuan{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:var(--soft)}
+  .icdaire{flex:none;width:66px;height:66px;border-radius:50%;display:flex;align-items:baseline;justify-content:center;padding-top:16px;color:#fff}
+  .icdaire b{font:700 28px/1 var(--head)}.icdaire small{font-size:12px;opacity:.85;margin-left:1px}
+  .icpuan.iyi .icdaire{background:#3E8E4E}.icpuan.dikkat .icdaire{background:#D98A1C}.icpuan.kotu .icdaire{background:#B83A2E}
+  .icurun{display:block;font:600 17px/1.2 var(--head);text-transform:capitalize}.icpuan p{margin:4px 0 0;font-size:14.5px;color:var(--muted);line-height:1.4}
+  .icsay{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}.icsay span{font:600 13px var(--body);padding:5px 10px;border-radius:999px;background:var(--soft)}
+  .icliste{list-style:none;margin:6px 0 0;padding:0}
+  .icliste li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .icliste li:last-child{border-bottom:0}
+  .icliste i{font-style:normal;font-size:15px;line-height:1.5}
+  .icliste b{display:block;font:600 15px/1.3 var(--body)}.icliste small{display:block;color:var(--muted);font-size:13.5px;line-height:1.35;margin-top:2px}
+  .icalerjen{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#FDF0DC;color:#6A3A0C;font-size:14px}
+  [data-theme="dark"] .icalerjen{background:var(--bal);color:var(--bal-ink)}
+  .icnot{margin:12px 0;font-size:12.5px;color:var(--muted);text-align:center}
+  .icbos{text-align:center;padding:6px 4px}.icbos p{margin:0 0 10px;color:var(--muted)}.icbos p b{color:var(--ink)}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -946,6 +972,13 @@
         <span><b>Alışveriş Listem</b><small id="kyAlis">Liste boş</small></span>
       </button>
     </div>
+
+    <button type="button" class="ictara" id="icTara">
+      <span class="icikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
+      <span class="icyazi"><b>İçindekileri tara</b><small>Paketin arkasını çek, sağlıklı mı öğren</small></span>
+      <span class="icok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+    </button>
+    <input type="file" id="icFile" accept="image/*" capture="environment" hidden>
 
     <div class="kesfet">
       <div class="kbas"><h2>Keşfet</h2><button type="button" class="linkbtn" id="kesfetTum">Tümünü gör</button></div>
@@ -1169,6 +1202,7 @@
   <div class="bar"><i id="cookBar"></i></div>
   <div class="mid">
     <p class="no" id="cookNo"></p>
+    <p class="cooketiket" id="cookEtiket" hidden></p>
     <p class="txt" id="cookTxt"></p>
     <button class="timer" id="cookTimer" hidden></button>
     <div class="buyuksaat" id="cookSaat" aria-live="polite"></div>
@@ -1178,6 +1212,12 @@
   <p class="wake" id="cookDinleNot"></p>
 </div>
 
+<div id="icSonuc" class="sheet" hidden role="dialog" aria-label="İçindekiler">
+  <div class="sheetin">
+    <div class="sheethead"><b>İçindekiler</b><button class="x" type="button" id="icX" aria-label="Kapat">✕</button></div>
+    <div id="icIc"></div>
+  </div>
+</div>
 <div id="rozetler" class="sheet" hidden role="dialog" aria-label="Mutfağım">
   <div class="sheetin">
     <div class="sheethead"><b>Mutfağım</b><button class="x" type="button" id="rozetX" aria-label="Kapat">✕</button></div>
@@ -1270,7 +1310,7 @@ var dil = (() => { try { const d = localStorage.getItem("dil"); if (d === "tr" |
 const YEREL = dil === "en" ? "en-GB" : "tr-TR";
 const EN = {
   // Başlık, sekmeler, genel
-  "Ne pişirelim?":"What shall we cook?","Ne içelim?":"What shall we drink?","Günaydın!":"Good morning!","Merhaba!":"Hello!","İyi akşamlar!":"Good evening!","İyi geceler!":"Good night!","Bugün ne pişireceğini birlikte keşfedelim ✨":"Let's find out what to cook today ✨","Tarif ara…":"Search recipes…","Haftalık Planım":"My weekly plan","Alışveriş Listem":"My shopping list","Liste boş":"List is empty","7 günlük menü":"7-day menu","Keşfet":"Discover","Tümünü gör":"See all","Ana Sayfa":"Home","Tarifler":"Recipes","Planlar":"Plans","Bugünün Tarifi":"Today's recipe","Tatlılar":"Desserts","Atıştırmalık":"Snacks","İçecekler":"Drinks","Öğle Yemeği":"Lunch","Akşam Yemeği":"Dinner","Malzeme ekle":"Add ingredients","Dolabında ne varsa, yaratıcılık sende.":"Whatever's in your fridge, the creativity is yours.","Fotoğrafla ara":"Search by photo","Bildirimler":"Notifications",
+  "Ne pişirelim?":"What shall we cook?","İçindekileri tara":"Scan ingredients","Paketin arkasını çek, sağlıklı mı öğren":"Snap the back of the pack, see if it's healthy","İçindekiler":"Ingredients","👩‍🍳 Yapmaya başla":"👩‍🍳 Start cooking","👩‍🍳 Bütün sofrayı yapmaya başla":"👩‍🍳 Cook the whole table","Bütün yemekleri doğru sırayla, adım adım yaptırırım.":"I'll guide you through every dish in the right order.","Sağlıksız":"Unhealthy","Dikkat":"Caution","İyi":"Good","Bu bir yapay zekâ özetidir; tıbbi tavsiye değildir.":"This is an AI summary, not medical advice.","📷 Başka ürün tara":"📷 Scan another product","📷 Tekrar çek":"📷 Retake","Ne içelim?":"What shall we drink?","Günaydın!":"Good morning!","Merhaba!":"Hello!","İyi akşamlar!":"Good evening!","İyi geceler!":"Good night!","Bugün ne pişireceğini birlikte keşfedelim ✨":"Let's find out what to cook today ✨","Tarif ara…":"Search recipes…","Haftalık Planım":"My weekly plan","Alışveriş Listem":"My shopping list","Liste boş":"List is empty","7 günlük menü":"7-day menu","Keşfet":"Discover","Tümünü gör":"See all","Ana Sayfa":"Home","Tarifler":"Recipes","Planlar":"Plans","Bugünün Tarifi":"Today's recipe","Tatlılar":"Desserts","Atıştırmalık":"Snacks","İçecekler":"Drinks","Öğle Yemeği":"Lunch","Akşam Yemeği":"Dinner","Malzeme ekle":"Add ingredients","Dolabında ne varsa, yaratıcılık sende.":"Whatever's in your fridge, the creativity is yours.","Fotoğrafla ara":"Search by photo","Bildirimler":"Notifications",
   "Mutfağım":"My kitchen","Elindeki malzemeleri yaz, ne pişireceğini bul.":"Type what you have, find out what to cook.","📲 Uygulamayı telefonuna yükle":"📲 Install the app on your phone",
   "Yemek":"Food","İçecek":"Drinks","Menü":"Menu","Defterim":"My book","Alışveriş":"Shopping","✕":"✕","Kapat":"Close","Kaydet":"Save","Sil":"Delete","Gönder":"Send","Paylaş":"Share","Temizle":"Clear","Vazgeç":"Cancel","Aç":"Open","Atla":"Skip","İleri":"Next","Başlayalım":"Let's start","Şimdi değil":"Not now","Yeniden":"Again","Küçült":"Minimize","Açılıyor…":"Opening…","Hazırlanıyor…":"Preparing…","Okunuyor…":"Reading…",
   "Gizlilik politikası":"Privacy policy","Emojiler: Microsoft Fluent Emoji (MIT lisansı)":"Emoji: Microsoft Fluent Emoji (MIT license)",
@@ -2520,6 +2560,7 @@ function cookGoster(){
   const { r, i } = cook, adim = r.adimlar || [];
   $("#cookAd").textContent = r.ad;
   $("#cookNo").textContent = `Adım ${i+1} / ${adim.length}`;
+  const et = $("#cookEtiket"); if (et) { et.textContent = (r.etiketler && r.etiketler[i]) || ""; et.hidden = !et.textContent; }
   $("#cookTxt").textContent = adim[i] || "";
   $("#cookBar").style.width = ((i+1) / adim.length * 100) + "%";
   $("#cookPrev").disabled = i === 0;
@@ -2550,7 +2591,7 @@ function cookKapat(){
 $("#cookX").addEventListener("click", cookKapat);
 $("#cookPrev").addEventListener("click", () => cookGeri());
 $("#cookNext").addEventListener("click", () => cookIleri());
-function cookIleri(){ if (!cook) return; if (cook.i < cook.r.adimlar.length - 1) { cook.i++; cookGoster(); } else { const r = cook.r; gunlugeYaz(r); olay("pisirme"); cookKapat(); dolapGuncelleAc(r); albumSorGoster(r); } }
+function cookIleri(){ if (!cook) return; if (cook.i < cook.r.adimlar.length - 1) { cook.i++; cookGoster(); } else { const r = cook.r; if (r.sofra) { olay("pisirme"); cookKapat(); toast("<span>🎉 Sofran hazır! Afiyet olsun.</span>"); return; } gunlugeYaz(r); olay("pisirme"); cookKapat(); dolapGuncelleAc(r); albumSorGoster(r); } }
 function cookGeri(){ if (cook && cook.i > 0) { cook.i--; cookGoster(); } }
 
 // --- Sesle malzeme ekleme ---
@@ -2808,12 +2849,36 @@ function renderSofra(){
   sofra.tarifler = sofra.tarifler.filter(t => t && t.ad);
   const eksik = [...new Set(sofra.tarifler.flatMap(t => t.eksik_malzemeler || []).filter(Boolean))];
   out.innerHTML = `<div class="card"><label class="t">${esc(sofra.kisi || "")} kişilik ${esc(OZEL_AD[sofra.ozel] || "sofran")}</label>
-      ${(sofra.plan || []).length ? `<p class="plabel">Hazırlık sırası</p><ol class="steps">${sofra.plan.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+      ${(sofra.plan || []).length ? `<p class="plabel">Hazırlık sırası</p><ol class="steps">${sofra.plan.map(x => `<li>${esc(String(x).replace(/^\s*\d+[.)]\s*/, ""))}</li>`).join("")}</ol>` : ""}
       ${eksik.length ? `<div class="missrow"><p class="miss">Alınacaklar: ${eksik.map(esc).join(", ")}</p><button class="tolist" id="sofraShop" type="button">🛒 Listeye ekle</button></div>` : ""}
-    </div>` + sofra.tarifler.map((t, i) => `<p class="lead">${esc(t.bolum || SOFRA_AD[i] || "")}</p>` + recipeCard(t, i, "sofra")).join("");
+      <button class="go" id="sofraBasla" type="button" style="margin-top:14px">👩‍🍳 Yapmaya başla</button>
+      <p class="sofranot">Bütün yemekleri doğru sırayla, adım adım yaptırırım.</p>
+    </div>` + sofra.tarifler.map((t, i) => `<p class="lead">${esc(t.bolum || SOFRA_AD[i] || "")}</p>` + recipeCard(t, i, "sofra")).join("") +
+    `<button class="go" id="sofraBasla2" type="button" style="margin-top:6px">👩‍🍳 Bütün sofrayı yapmaya başla</button>`;
   bindCards(out, sofra.tarifler);
+  ["#sofraBasla", "#sofraBasla2"].forEach(id => { const b = $(id); if (b) b.addEventListener("click", sofraPisir); });
   const sb = $("#sofraShop");
   if (sb) sb.addEventListener("click", () => { const n = listeyeEkle(eksik, "Misafir sofrası"); sb.textContent = n ? `✓ ${n} ürün eklendi` : "✓ Zaten listede"; sb.disabled = true; });
+}
+// Bütün sofrayı tek pişirme modunda, hazırlık sırasına göre adım adım yaptır
+function sofraPisir(){
+  if (!sofra || !sofra.tarifler) return;
+  const plan = (sofra.plan || []).map(x => String(x).toLocaleLowerCase("tr"));
+  const sira = t => {
+    const ad = String(t.ad || "").toLocaleLowerCase("tr"), ilk = ad.split(/\s+/).filter(w => w.length > 3);
+    let i = plan.findIndex(x => x.includes(ad));
+    if (i < 0) i = plan.findIndex(x => ilk.some(w => x.includes(w)));
+    return i < 0 ? 999 : i;
+  };
+  const sirali = sofra.tarifler.map((t, k) => ({ t, k, s: sira(t) })).filter(x => (x.t.adimlar || []).length)
+    .sort((a, b) => a.s - b.s || a.k - b.k);
+  const adimlar = [], etiketler = [];
+  sirali.forEach(({ t, k }) => (t.adimlar || []).forEach(a => {
+    adimlar.push(a); etiketler.push(`${t.emoji || "🍽️"} ${t.bolum || SOFRA_AD[k] || ""}: ${t.ad}`.replace(/\s+:/, ":"));
+  }));
+  if (!adimlar.length) return;
+  adimlar.push("Bütün yemekler hazır! Tabakları sofraya diz, afiyet olsun. 🎉"); etiketler.push("🍽️ Servis");
+  pisir({ ad: `${sofra.kisi || ""} kişilik ${OZEL_AD[sofra.ozel] || "sofra"}`.trim(), adimlar, etiketler, sofra: true });
 }
 $("#mSay").textContent = mKisi + " kişi";
 $("#mAz").addEventListener("click", () => { mKisi = Math.max(2, mKisi - 1); $("#mSay").textContent = mKisi + " kişi"; });
@@ -2830,6 +2895,41 @@ $("#sofraGo").addEventListener("click", async () => {
     out.scrollIntoView({ behavior:"smooth", block:"start" });
   } catch(err) { out.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
   btn.disabled = false;
+});
+
+
+// --- İçindekileri tara: paket arkasının fotoğrafından kısa sağlık özeti ---
+$("#icTara").addEventListener("click", () => $("#icFile").click());
+$("#icX").addEventListener("click", () => { $("#icSonuc").hidden = true; });
+$("#icSonuc").addEventListener("click", e => { if (e.target.id === "icSonuc") $("#icSonuc").hidden = true; });
+$("#icFile").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  const ic = $("#icIc");
+  $("#icSonuc").hidden = false;
+  ic.innerHTML = `<div class="status"><div class="spin"></div><p>İçindekiler okunuyor<br><small>10-20 saniye sürer.</small></p></div>`;
+  try {
+    const resim = await kucult(file, 1600);
+    const d = await api("/api/malzeme", { tur: "icindekiler", resim, dil });
+    if (d.okunamadi) {
+      ic.innerHTML = `<div class="icbos"><p><b>Yazıyı okuyamadım.</b></p><p>Paketin arkasındaki <b>İçindekiler</b> yazısını yakından, ışıkta ve net çek.</p><button class="go" type="button" id="icTekrar">📷 Tekrar çek</button></div>`;
+    } else {
+      const DUR = { kotu: { e: "🔴", ad: "Sağlıksız" }, dikkat: { e: "🟡", ad: "Dikkat" }, iyi: { e: "🟢", ad: "İyi" } };
+      const renk = d.puan >= 7 ? "iyi" : d.puan >= 4 ? "dikkat" : "kotu";
+      const say = k => d.maddeler.filter(x => x.durum === k).length;
+      ic.innerHTML = `<div class="icpuan ${renk}"><div class="icdaire"><b>${d.puan}</b><small>/10</small></div>
+          <div><b class="icurun">${esc(d.urun || "Bu ürün")}</b><p>${esc(d.ozet || "")}</p></div></div>
+        <div class="icsay">${["kotu", "dikkat", "iyi"].map(k => `<span class="${k}">${DUR[k].e} ${say(k)} ${DUR[k].ad}</span>`).join("")}</div>
+        <ul class="icliste">${d.maddeler.map(x => `<li class="${x.durum}"><i>${DUR[x.durum].e}</i><div><b>${esc(x.ad)}</b><small>${esc(x.neden)}</small></div></li>`).join("")}</ul>
+        ${d.alerjenler && d.alerjenler.length ? `<p class="icalerjen">⚠️ <b>Alerjenler:</b> ${d.alerjenler.map(esc).join(", ")}</p>` : ""}
+        <p class="icnot">Bu bir yapay zekâ özetidir; tıbbi tavsiye değildir.</p>
+        <button class="ghost wide" type="button" id="icTekrar">📷 Başka ürün tara</button>`;
+      olay("icindekiler");
+    }
+    const t = $("#icTekrar"); if (t) t.addEventListener("click", () => $("#icFile").click());
+  } catch(err) {
+    ic.innerHTML = `<div class="err">${esc(err.message || "Bir sorun oldu, tekrar dene.")}</div>`;
+  }
 });
 
 // --- Rozetler (bu telefonda) ---

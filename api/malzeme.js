@@ -1,6 +1,7 @@
 // Fotoğraftaki yiyecek malzemelerini tanır.
 // POST { resim: "data:image/jpeg;base64,..." }  →  { malzemeler: ["yumurta", "domates", ...] }
 // POST { tur: "fis", resim }  →  { urunler: [{ ad: "süt", sayi: 1, birim: "litre", gun: 5 }, ...] }  (market fişindeki yiyecekler)
+// POST { tur: "icindekiler", resim }  →  { urun, puan, ozet, maddeler: [{ ad, durum: "iyi"|"dikkat"|"kotu", neden }], alerjenler: [] }
 // POST { tur: "barkod", barkod: "869..." } ya da { tur: "barkod", resim }  →  { malzeme: "süt", urun: "Marka Yarım Yağlı Süt 1 L", barkod }
 import { sinirKontrol } from "./_limit.js";
 import { geminiGuvenli as gemini, hataCevabi , dilIle } from "./_gemini.js";
@@ -14,6 +15,7 @@ async function handler(req, res) {
   if (sinir) return res.status(429).json({ hata: sinir });
   if (req.body?.tur === "barkod") return barkodIsle(req, res);
   if (req.body?.tur === "fis") return fisIsle(req, res);
+  if (req.body?.tur === "icindekiler") return icindekilerIsle(req, res);
 
   const m = String(req.body?.resim || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m) return res.status(400).json({ hata: "Fotoğraf okunamadı, tekrar dene." });
@@ -113,6 +115,46 @@ SADECE JSON dizisi döndür, örn: [{"ad":"süt","sayi":1,"birim":"litre","gun":
       return { ad, sayi: sayi > 0 && sayi < 10000 ? Math.round(sayi * 100) / 100 : 1, birim, gun: gun > 0 && gun <= 1095 ? gun : null };
     }).filter(Boolean).slice(0, 40);
     return res.status(200).json({ urunler });
+  } catch (e) {
+    return hataCevabi(res, e);
+  }
+}
+
+// Ürün etiketindeki "İçindekiler" yazısını okuyup sade, kısa bir sağlık özeti çıkarır
+async function icindekilerIsle(req, res) {
+  const m = String(req.body?.resim || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) return res.status(400).json({ hata: "Fotoğraf okunamadı, tekrar dene." });
+  if (m[2].length > 3_500_000) return res.status(413).json({ hata: "Fotoğraf çok büyük." });
+  const prompt = `Bu fotoğraf bir gıda ürününün paketindeki "İçindekiler" (ingredients) yazısı. Yazıyı dikkatle oku.
+Sonra sıradan bir insanın uzun listeyi okumasına gerek kalmadan anlayacağı KISA bir değerlendirme yap.
+Kurallar:
+- "urun": paketten anlaşılıyorsa ürünün genel adı (markasız, örn. "çikolatalı gofret"), anlaşılmıyorsa "".
+- "maddeler": listedeki en önemli EN FAZLA 15 madde. Önce sağlıksız olanlar ("kotu"), sonra dikkat edilmesi gerekenler ("dikkat"), en son iyi olanlar ("iyi").
+  Su, tuz gibi önemsiz olanları sadece miktarı önemliyse yaz. E-kodlarını adıyla birlikte yaz (örn. "E621 (monosodyum glutamat)").
+  Her biri için "ad" (kısa) ve "neden": en fazla 12 kelimelik, basit, korkutmayan ama dürüst bir açıklama.
+  "kotu": şeker şurubu/glikoz-fruktoz şurubu, palm yağı, kısmen hidrojene yağ, trans yağ, fazla şeker, yapay tatlandırıcı ve tartışmalı katkılar gibi.
+  "dikkat": fazla tuz, aroma vericiler, renklendiriciler, koruyucular, emülgatörler gibi az tüketilmesi iyi olanlar.
+  "iyi": tam tahıl, süt, yumurta, sebze, meyve, kuruyemiş, lif gibi besleyici olanlar.
+- "puan": 1 (çok sağlıksız) ile 10 (çok sağlıklı) arası tam sayı.
+- "ozet": tek cümle, en fazla 20 kelime (örn. "Ara sıra yenebilir; şekeri ve palm yağı yüksek.").
+- "alerjenler": listede geçen alerjenler (gluten, süt, yumurta, fındık, yer fıstığı, soya, susam, balık gibi), yoksa boş dizi.
+Tıbbi teşhis koyma, uydurma bilgi yazma. Yazı okunmuyorsa ya da içindekiler listesi değilse {"okunamadi": true} döndür.
+SADECE JSON nesnesi döndür: {"urun":"","puan":5,"ozet":"","maddeler":[{"ad":"","durum":"kotu","neden":""}],"alerjenler":[]}`;
+  try {
+    const d = await gemini({
+      parts: [{ inline_data: { mime_type: m[1], data: m[2] } }, { text: prompt }],
+      temperature: 0.2, maxTokens: 3072, timeout: 50000
+    }, { dogrula: x => x && typeof x === "object" && !Array.isArray(x) });
+    if (!d || d.okunamadi) return res.status(200).json({ okunamadi: true });
+    const DURUM = ["kotu", "dikkat", "iyi"];
+    const kisa = (x, n) => String(x ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+    const maddeler = (Array.isArray(d.maddeler) ? d.maddeler : []).map(x => ({
+      ad: kisa(x?.ad, 60), durum: DURUM.includes(x?.durum) ? x.durum : "dikkat", neden: kisa(x?.neden, 140)
+    })).filter(x => x.ad).sort((a, b) => DURUM.indexOf(a.durum) - DURUM.indexOf(b.durum)).slice(0, 15);
+    if (!maddeler.length) return res.status(200).json({ okunamadi: true });
+    const puan = Math.min(10, Math.max(1, Math.round(Number(d.puan)) || 5));
+    const alerjenler = [...new Set((Array.isArray(d.alerjenler) ? d.alerjenler : []).map(x => kisa(x, 30)).filter(Boolean))].slice(0, 10);
+    return res.status(200).json({ urun: kisa(d.urun, 60), puan, ozet: kisa(d.ozet, 200), maddeler, alerjenler });
   } catch (e) {
     return hataCevabi(res, e);
   }
