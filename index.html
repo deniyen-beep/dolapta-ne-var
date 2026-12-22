@@ -1969,7 +1969,10 @@ async function fotoAl(arama){
   if (fotoBekleyen[q]) return fotoBekleyen[q];
   fotoBekleyen[q] = (async () => {
     try {
-      const d = await (await fetch("/api/sef?islem=foto&q=" + encodeURIComponent(q))).json();
+      // Sunucu o an yoğunsa (sınır doldu, bağlantı koptu) biraz bekleyip bir kez daha dene
+      const getir = async () => { try { const r = await fetch("/api/sef?islem=foto&q=" + encodeURIComponent(q)); if (!r.ok) return { gecici: true }; return await r.json(); } catch(_) { return { gecici: true }; } };
+      let d = await getir();
+      if (d && d.gecici) { await new Promise(ok => setTimeout(ok, 15000)); d = await getir(); }
       if (d && d.anahtar === false) { fotoKapali = true; return null; }
       if (d && d.gecici) return null;
       const f = d && d.url ? { url: d.url, kucuk: d.kucuk, kredi: d.kredi, link: d.link, kaynak: d.kaynak, kaynakLink: d.kaynakLink, renk: d.renk } : null;
