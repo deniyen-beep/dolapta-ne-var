@@ -1062,6 +1062,10 @@
   .kesfetalt{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;border:1.5px dashed var(--line);border-radius:18px;background:var(--card)}
   .kesfetalt b{display:block;font:600 16.5px var(--head)}
   .kesfetalt small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
+
+  /* Bozulma tarihi bölümü kaldırıldı */
+  #sktSoru,#sktOneri,#sktHizli,.sktpanel .sktalt,#acilKutu,.zilnokta{display:none!important}
+  .ictara.diyetgit .icikon{background:#E7F1E4;color:#3F7A3A}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1140,6 +1144,12 @@
       <span class="icok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
     <input type="file" id="icFile" accept="image/*" capture="environment" hidden>
+
+    <button type="button" class="ictara diyetgit" id="diyetGit">
+      <span class="icikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.1 2.4-.5 4.6-1.6 5.8-3.9"/></svg></span>
+      <span class="icyazi"><b>Diyet planım</b><small>Formu doldur, 7 günlük program hazırlayayım</small></span>
+      <span class="icok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+    </button>
 
     <div class="kesfet">
       <div class="kbas"><h2>Keşfet</h2><button type="button" class="linkbtn" id="kesfetTum">Tümünü gör</button></div>
@@ -1240,7 +1250,7 @@
         <button type="button" class="go skttamam" id="mikKaydet">Tamam</button>
       </div>
       <div class="quick" id="quick"></div>
-      <p class="hint">Virgülle birden fazla yazabilirsin. Bozulan ürünlere tahmini bir tarih koyuyorum. Değiştirmek için malzemeye dokun.</p>
+      <p class="hint">Virgülle birden fazla yazabilirsin. Miktarını yazmak için malzemeye dokun.</p>
     </div>
 
     <div class="card">
@@ -1779,12 +1789,13 @@ function esc(s){ return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 
 // --- Son kullanma tarihi (bu telefonda saklanır) ---
 let skt = {};
-try { skt = JSON.parse(localStorage.getItem("skt") || "{}"); } catch(e) {}
+// Bozulma tarihi özelliği kaldırıldı (kafa karıştırıyordu): eski kayıtlar temizlenir
+try { localStorage.removeItem("skt"); localStorage.removeItem("sktTahmin"); } catch(e) {}
 // Tarihi bir haftadan uzun süre önce geçmiş ürünleri unut
 try { const sinir = Date.now() - 7 * 86400000; let degisti = false; for (const k in skt) if (new Date(skt[k] + "T00:00:00") < sinir) { delete skt[k]; degisti = true; } if (degisti) localStorage.setItem("skt", JSON.stringify(skt)); } catch(e) {}
-const saveSkt = () => { try { localStorage.setItem("skt", JSON.stringify(skt)); } catch(e) {} bilSenk(); };
+const saveSkt = () => {};
 const bugunTarih = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
-function kalanGun(m){ if (!skt[m]) return null; return Math.round((new Date(skt[m] + "T00:00:00") - bugunTarih()) / 86400000); }
+function kalanGun(m){ return null; if (!skt[m]) return null; return Math.round((new Date(skt[m] + "T00:00:00") - bugunTarih()) / 86400000); }
 function kalanMetin(g){ return g < 0 ? "geçti" : g === 0 ? "bugün" : g === 1 ? "yarın" : `${g} gün`; }
 // Tarihi ya da miktarı kayıtlı ürünler + şu an seçili olanlar
 function kayitli(){ return [...new Set([...ingredients, ...Object.keys(skt), ...Object.keys(miktar)])]; }
@@ -1823,7 +1834,7 @@ const gunSonra = g => { const d = bugunTarih(); d.setDate(d.getDate() + g); retu
 let sktTahmin = {}; try { sktTahmin = JSON.parse(localStorage.getItem("sktTahmin") || "{}"); } catch(e) {}
 const saveTahmin = () => { try { localStorage.setItem("sktTahmin", JSON.stringify(sktTahmin)); } catch(e) {} };
 // Yeni eklenen bozulabilir ürüne otomatik tahmini tarih koy (kullanıcı istediği zaman değiştirir)
-function otomatikTarih(m){ if (skt[m]) return; const g = dayanmaTahmini(m); if (g === null) return; skt[m] = gunSonra(g); sktTahmin[m] = 1; }
+function otomatikTarih(m){ return; if (skt[m]) return; const g = dayanmaTahmini(m); if (g === null) return; skt[m] = gunSonra(g); sktTahmin[m] = 1; }
 
 function mikKaydetSessiz(){
   if (!sktSecili) return;
@@ -2592,9 +2603,14 @@ function kesfetKaydet(tur, liste){
   try { localStorage.setItem("kesfetGun", JSON.stringify(v)); } catch(e) {}
 }
 function kesfetAltHTML(){
-  return `<div class="kesfetalt"><div><b>Elinde başka malzeme var mı?</b><small>Ekle, dolabındakilerle yapabileceğin tarifleri bulayım.</small></div><button type="button" class="nybtn" data-kesfetmalz>Malzemelerimi ekle</button></div>`;
+  return ingredients.length
+    ? `<div class="kesfetalt"><div><b>Elindekilerle yapalım mı?</b><small>${esc(ingredients.slice(0, 4).join(", "))}${ingredients.length > 4 ? "…" : ""}</small></div><button type="button" class="nybtn" data-kesfetdolap>Bunlarla bul</button></div>`
+    : `<div class="kesfetalt"><div><b>Elinde başka malzeme var mı?</b><small>Ekle, dolabındakilerle yapabileceğin tarifleri bulayım.</small></div><button type="button" class="nybtn" data-kesfetmalz>Malzemelerimi ekle</button></div>`;
 }
-$("#results").addEventListener("click", e => { if (e.target.closest("[data-kesfetmalz]")) malzemeyeGit(); });
+$("#results").addEventListener("click", e => {
+  if (e.target.closest("[data-kesfetmalz]")) malzemeyeGit();
+  if (e.target.closest("[data-kesfetdolap]")) { tarifAra([]); setTimeout(() => $("#results").scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
+});
 function kesfetAc(k){
   const v = kesfetVeri(), hazir = v.gun === bugunAnahtar() && v.liste && v.liste[k.tur];
   if (hazir && hazir.length) { lastRecipes = hazir; aramaBaglam = { kesfet: k }; sonuclariGoster(); }
@@ -2879,8 +2895,7 @@ $("#kesfet").addEventListener("click", e => {
   bulucuAc(true);
   const t = document.querySelector(`#turler .type[data-type="${k.tur}"]`) || document.querySelector(`#turler .type[data-normal="${k.tur}"]`);
   if (t) t.click();
-  if (ingredients.length) { tarifAra([]); setTimeout(() => $("#results").scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
-  else kesfetAc(k);
+  kesfetAc(k);
 });
 $("#kesfetTum").addEventListener("click", () => { bulucuAc(true); setTimeout(() => $("#turler").scrollIntoView({ behavior: "smooth", block: "center" }), 60); });
 document.addEventListener("click", e => {
@@ -3549,6 +3564,11 @@ $("#sofraGo").addEventListener("click", async () => {
 
 // --- İçindekileri tara: paket arkasının fotoğrafından kısa sağlık özeti ---
 $("#icTara").addEventListener("click", () => $("#icFile").click());
+$("#diyetGit").addEventListener("click", () => {
+  document.querySelector('.tabs [data-tab="menu"]').click();
+  const f = $("#diyetForm"); if (f) f.open = true;
+  setTimeout(() => $("#diyetKart").scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+});
 $("#icX").addEventListener("click", () => { $("#icSonuc").hidden = true; });
 $("#icSonuc").addEventListener("click", e => { if (e.target.id === "icSonuc") $("#icSonuc").hidden = true; });
 $("#icFile").addEventListener("change", async e => {
@@ -3634,7 +3654,7 @@ const TANITIM_RESIM = [
   `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="66" r="36"/><path d="M60 66V44M60 66l14 10"/><path d="M50 18h20M60 18v12"/><path d="M92 36l6-6"/></svg>`
 ];
 const TANITIM = [
-  { emo:"🥕", b:"Dolabındakileri ekle", m:"Malzemeleri yaz, mikrofona söyle, fotoğrafını çek ya da barkodunu okut. Son kullanma tarihi eklersen bozulmadan önce hatırlatırız." },
+  { emo:"🥕", b:"Dolabındakileri ekle", m:"Malzemeleri yaz, mikrofona söyle, fotoğrafını çek ya da barkodunu okut." },
   { emo:"🍲", b:"Sana uygun tarifi bul", m:"Öğününü seç. Kişi sayısı, beslenme şeklin ve mutfak aletlerine göre tarifler gelsin." },
   { emo:"🍳", b:"Adım adım pişir", m:"Pişirme modunda adımlar büyük yazıyla ve istersen sesli okunur. Süre gereken adımda zamanlayıcı hazır." }
 ];
