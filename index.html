@@ -1066,6 +1066,23 @@
   /* Bozulma tarihi bölümü kaldırıldı */
   #sktSoru,#sktOneri,#sktHizli,.sktpanel .sktalt,#acilKutu,.zilnokta{display:none!important}
   .ictara.diyetgit .icikon{background:#E7F1E4;color:#3F7A3A}
+
+  /* Çift dokunuşta ekran büyümesin */
+  button,.ab,.opt,select,input,a,summary{touch-action:manipulation}
+  /* Hareket süresi seçici */
+  .surebtn{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--primary);border-radius:14px;padding:12px 14px;font:600 16px var(--head);cursor:pointer}
+  .suresec{margin:4px 0 10px;padding:14px;border-radius:16px;background:var(--soft,#FBF1EC)}
+  .suresec p{margin:0 0 10px;font-weight:600}
+  .suresec p small{font-weight:400;color:var(--muted)}
+  .surealan{display:flex;gap:10px}
+  .surealan label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+  .surealan select{height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 18px var(--body);padding:0 10px}
+  .sureal{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+  /* Sebze-meyve rehberi */
+  .sebzebilgi{margin:0 0 8px 46px;font-size:14.5px}
+  .sebzebilgi summary{color:var(--primary);font-weight:600;cursor:pointer;padding:4px 0}
+  .sebzebilgi ul{margin:6px 0 4px;padding-left:18px;color:var(--ink);line-height:1.55}
+  .yedeknot{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#EEF5EA;color:#2F5A2B;font-size:14.5px;line-height:1.45}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1975,10 +1992,30 @@ const UYARLA = [["kolay","Daha kolay"],["saglikli","Daha sağlıklı"],["firinsi
 // Akışlı API: sunucu her nesneyi ayrı satırda (NDJSON) gönderir; her tarif için birim(t) çağrılır.
 // Sunucu akış desteklemiyorsa normal JSON cevabını da anlar.
 // Genel akış okuyucu: her satırı cb'ye verir. Sunucu akış göndermezse düz JSON'u {json} olarak verir.
+// Zayıf internette (mobil veri, asansör, metro) isteği sessizce birkaç kez dener.
+const BAGLANTI_HATA = "İnternet bağlantın zayıf. Biraz sonra tekrar dene.";
+const bekle = ms => new Promise(o => setTimeout(o, ms));
+async function dayanikliFetch(yol, govde){
+  const body = JSON.stringify(dil === "en" ? { ...govde, dil } : govde);
+  let son = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await bekle(i * 1500);
+    if (navigator.onLine === false) await new Promise(o => { const t = setTimeout(o, 8000); addEventListener("online", () => { clearTimeout(t); setTimeout(o, 600); }, { once: true }); });
+    try {
+      const r = await fetch(yol, { method:"POST", headers:{ "Content-Type":"application/json" }, body });
+      if ([429, 500, 502, 503, 504].includes(r.status) && i < 2) { son = r; continue; }
+      return r;
+    } catch(_) { son = null; }
+  }
+  if (son) return son;
+  throw new Error(BAGLANTI_HATA);
+}
 async function akisOku(yol, govde, cb){
-  const istek = () => fetch(yol, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(dil === "en" ? { ...govde, dil } : govde) });
-  let r;
-  try { r = await istek(); } catch(_) { try { r = await istek(); } catch(_) { throw new Error("Bağlantı koptu. İnternetini kontrol et ve tekrar dene."); } }
+  try { const n = await akisOku1(yol, govde, cb); if (n) return n; } catch(e) { if (!e.yari) { await bekle(1200); return akisOku1(yol, govde, cb); } throw e; }
+  await bekle(1200); return akisOku1(yol, govde, cb);
+}
+async function akisOku1(yol, govde, cb){
+  const r = await dayanikliFetch(yol, govde);
   if (!(r.headers.get("content-type") || "").includes("ndjson") || !r.body) {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.hata || `Sunucu hatası (${r.status}). Biraz sonra tekrar dene.`);
@@ -1990,7 +2027,7 @@ async function akisOku(yol, govde, cb){
   try {
     for (;;) { const { value, done } = await okuyucu.read(); if (done) break; tampon += cozucu.decode(value, { stream: true }); let i; while ((i = tampon.indexOf("\n")) >= 0) { satir(tampon.slice(0, i)); tampon = tampon.slice(i + 1); } }
     satir(tampon);
-  } catch(_) { if (!n) throw new Error("Bağlantı koptu. İnternetini kontrol et ve tekrar dene."); }
+  } catch(_) { if (!n) throw new Error(BAGLANTI_HATA); }
   if (!n && hata) throw new Error(hata);
   return n;
 }
@@ -2002,10 +2039,11 @@ function acikKoruyarakCiz(out, ciz, anahtar){
 }
 const bekleSatiri = (n, top) => `<div class="status akisbekle"><div class="spin"></div><p>Diğer günler geliyor (${n}/${top})</p></div>`;
 async function apiAkis(yol, govde, birim){
-  const istek = () => fetch(yol, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(dil === "en" ? { ...govde, dil } : govde) });
-  let r;
-  try { r = await istek(); }
-  catch(_) { try { r = await istek(); } catch(_) { throw new Error("Bağlantı koptu. İnternetini kontrol et ve tekrar dene."); } }
+  try { const l = await apiAkis1(yol, govde, birim); if (l.length) return l; } catch(_) {}
+  await bekle(1200); return apiAkis1(yol, govde, birim);
+}
+async function apiAkis1(yol, govde, birim){
+  const r = await dayanikliFetch(yol, govde);
   const tur = r.headers.get("content-type") || "";
   if (!tur.includes("ndjson") || !r.body) {
     const d = await r.json().catch(() => ({}));
@@ -2029,24 +2067,13 @@ async function apiAkis(yol, govde, birim){
       let i; while ((i = tampon.indexOf("\n")) >= 0) { satirIsle(tampon.slice(0, i)); tampon = tampon.slice(i + 1); }
     }
     satirIsle(tampon);
-  } catch(_) { if (!hepsi.length) throw new Error("Bağlantı koptu. İnternetini kontrol et ve tekrar dene."); }
+  } catch(_) { if (!hepsi.length) throw new Error(BAGLANTI_HATA); }
   if (!hepsi.length && hata) throw new Error(hata);
   return hepsi;
 }
 async function api(yol, govde){
-  const istek = () => fetch(yol, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(dil === "en" ? { ...govde, dil } : govde) });
-  let r;
-  try { r = await istek(); }
-  catch(_) {
-    try { r = await istek(); }
-    catch(_) { throw new Error("Bağlantı koptu. İnternetini kontrol et; işlem sürerken uygulamadan çıkma ve tekrar dene."); }
-  }
+  let r = await dayanikliFetch(yol, govde);
   let d = await r.json().catch(()=>({}));
-  // Yapay zekâ geçici olarak yoğunsa kullanıcıya göstermeden bir kez daha dene
-  if ([502, 503, 504].includes(r.status)) {
-    await new Promise(ok => setTimeout(ok, 1500));
-    try { r = await istek(); d = await r.json().catch(()=>({})); } catch(_) {}
-  }
   if (!r.ok) throw new Error(d.hata || `Sunucu hatası (${r.status}). Biraz sonra tekrar dene.`);
   return d;
 }
@@ -2266,6 +2293,7 @@ async function fotoAl(arama){
       const getir = async () => { try { const r = await fetch("/api/sef?islem=foto&q=" + encodeURIComponent(q)); if (!r.ok) return { gecici: true }; return await r.json(); } catch(_) { return { gecici: true }; } };
       let d = await getir();
       if (d && d.gecici) { await new Promise(ok => setTimeout(ok, 15000)); d = await getir(); }
+      if (d && d.gecici) { await new Promise(ok => setTimeout(ok, 60000)); d = await getir(); }
       if (d && d.anahtar === false) { fotoKapali = true; return null; }
       if (d && d.gecici) return null;
       const f = d && d.url ? { url: d.url, kucuk: d.kucuk, kredi: d.kredi, link: d.link, kaynak: d.kaynak, kaynakLink: d.kaynakLink, renk: d.renk } : null;
@@ -3276,13 +3304,80 @@ $("#diyetGo").addEventListener("click", async () => {
       acikKoruyarakCiz(out, renderDiyet, anahtar);
       out.insertAdjacentHTML("beforeend", bekleSatiri(yeni.gunler.length, 7));
     });
-    if (json) { if (!json.plan || !Array.isArray(json.plan.gunler) || !json.plan.gunler.length) throw new Error("Program hazırlanamadı, tekrar dene."); diyetPlan = json.plan; }
-    if (!diyetPlan || !diyetPlan.gunler || !diyetPlan.gunler.length) throw new Error("Program hazırlanamadı, tekrar dene.");
-    try { localStorage.setItem("diyetPlan", JSON.stringify(diyetPlan)); } catch(_) {}
-    acikKoruyarakCiz(out, renderDiyet, anahtar); btn.textContent = "Yeni program hazırla";
-  } catch(err) { out.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+    if (json && json.plan && Array.isArray(json.plan.gunler) && json.plan.gunler.length) diyetPlan = json.plan;
+    else if (!yeni.gunler.length) throw new Error("bos");
+    // Yarıda kaldıysa eksik günleri hazır programdan tamamla
+    if (diyetPlan === yeni && yeni.gunler.length < 7) { const y = yedekDiyet(v, kalori); yeni.gunler.push(...y.gunler.slice(yeni.gunler.length)); if (!yeni.ipuclari.length) yeni.ipuclari = y.ipuclari; if (!yeni.alisveris.length) yeni.alisveris = y.alisveris; }
+  } catch(err) {
+    diyetPlan = yedekDiyet(v, kalori);
+  }
+  try { localStorage.setItem("diyetPlan", JSON.stringify(diyetPlan)); } catch(_) {}
+  renderDiyet(); btn.textContent = "Yeni program hazırla";
+  if (diyetPlan.yedek) out.insertAdjacentHTML("afterbegin", `<div class="yedeknot">İnternet zayıf olduğu için sana dengeli hazır bir program seçtim. İstersen biraz sonra <b>Yeni program hazırla</b>'ya basıp kişisel programını al.</div>`);
   btn.disabled = false;
 });
+
+// --- Hazır diyet programı: yapay zekâ ya da internet olmadığında kullanılır (sevmediklerin ve alerjilerin çıkarılır) ---
+const DIYET_HAVUZ = {
+  kahvalti: [
+    ["Peynirli omlet ve domates-salatalık", "2 yumurta, 1 dilim beyaz peynir, 1 dilim tam buğday ekmeği", "omelette breakfast", "yumurta peynir ekmek domates salatalık"],
+    ["Yulaf lapası, muz ve ceviz", "4 yemek kaşığı yulaf, 1 su bardağı süt, yarım muz, 2 ceviz", "oatmeal banana", "yulaf süt muz ceviz"],
+    ["Menemen ve tam buğday ekmeği", "2 yumurta, 1 domates, 1 biber, 1 dilim ekmek", "menemen", "yumurta domates biber ekmek"],
+    ["Haşlanmış yumurta, peynir ve zeytin", "1 yumurta, 1 dilim peynir, 5 zeytin, söğüş, 1 dilim ekmek", "boiled egg breakfast", "yumurta peynir zeytin ekmek"],
+    ["Yoğurtlu meyve kasesi", "1 kase yoğurt, 1 avuç meyve, 1 tatlı kaşığı bal, 1 yemek kaşığı yulaf", "yogurt fruit bowl", "yoğurt bal yulaf meyve"],
+    ["Lor peynirli tam buğday tost", "2 dilim tam buğday ekmeği, 2 yemek kaşığı lor, domates", "cheese toast", "ekmek peynir lor domates"],
+    ["Ispanaklı omlet", "2 yumurta, 1 avuç ıspanak, 1 dilim ekmek", "spinach omelette", "yumurta ıspanak ekmek"],
+  ],
+  ogle: [
+    ["Mercimek çorbası ve yoğurt", "1 kase çorba, 1 kase yoğurt, 1 dilim ekmek", "lentil soup", "mercimek yoğurt ekmek"],
+    ["Tavuklu bulgur salatası", "1 avuç ızgara tavuk, 4 yemek kaşığı bulgur, yeşillik", "chicken bulgur salad", "tavuk bulgur", 1],
+    ["Ton balıklı salata", "Yarım kutu ton balığı, mevsim yeşillikleri, 1 dilim ekmek", "tuna salad", "ton balığı balık ekmek", 1],
+    ["Zeytinyağlı taze fasulye ve yoğurt", "1 tabak taze fasulye, 1 kase yoğurt, 1 dilim ekmek", "green beans", "fasulye yoğurt ekmek"],
+    ["Nohutlu ıspanak ve bulgur pilavı", "1 tabak ıspanaklı nohut, 4 yemek kaşığı bulgur pilavı", "chickpea spinach", "nohut ıspanak bulgur"],
+    ["Izgara köfte ve çoban salatası", "4 köfte, 1 kase çoban salatası", "kofte salad", "kıyma et köfte domates", 1],
+    ["Sebzeli makarna", "1 tabak makarna, kabak, biber, domates sos", "vegetable pasta", "makarna kabak biber domates"],
+  ],
+  aksam: [
+    ["Fırında tavuk ve sebze", "1 parça tavuk, patates, havuç, kabak", "roast chicken vegetables", "tavuk patates havuç kabak", 1],
+    ["Izgara balık ve roka salatası", "1 parça balık, roka, limon", "grilled fish", "balık roka", 1],
+    ["Etli kuru fasulye ve bulgur pilavı", "1 tabak fasulye, 4 yemek kaşığı pilav, turşu", "white bean stew", "et fasulye bulgur", 1],
+    ["Kabak mücveri ve cacık", "3 mücver, 1 kase cacık", "zucchini fritters", "kabak yumurta un yoğurt"],
+    ["Mercimek köftesi ve salata", "6 mercimek köftesi, marul, nar ekşisi", "lentil balls", "mercimek bulgur marul"],
+    ["Tavuk sote ve bulgur pilavı", "1 tabak tavuk sote, 4 yemek kaşığı pilav", "chicken saute", "tavuk biber bulgur", 1],
+    ["Sebzeli türlü ve yoğurt", "1 tabak türlü, 1 kase yoğurt, 1 dilim ekmek", "vegetable stew", "patlıcan kabak biber patates yoğurt"],
+  ],
+  ara: [
+    ["1 elma ve 10 badem", "1 orta boy elma, 10 badem", "apple almonds", "elma badem"],
+    ["Yoğurt ve tarçın", "1 kase yoğurt, biraz tarçın", "yogurt", "yoğurt"],
+    ["Havuç çubukları ve humus", "1 havuç, 2 yemek kaşığı humus", "hummus carrots", "havuç nohut humus"],
+    ["Muz ve süt", "1 muz, 1 su bardağı süt", "banana milk", "muz süt"],
+    ["Kuru kayısı ve ceviz", "4 kuru kayısı, 2 ceviz", "dried apricots walnuts", "kayısı ceviz"],
+    ["Ayran ve leblebi", "1 bardak ayran, 1 avuç leblebi", "ayran", "ayran leblebi yoğurt"],
+    ["Mandalina ve fındık", "2 mandalina, 10 fındık", "tangerine hazelnut", "mandalina fındık"],
+  ],
+};
+function yedekDiyet(v, kalori){
+  const yasak = [v.sevme, v.alerji].join(",").toLocaleLowerCase("tr").split(/[,;\n]+/).map(x => x.trim()).filter(x => x.length > 1);
+  const vejetaryen = (prefs.diyet || []).some(d => /vejetaryen|vegan/i.test(d));
+  const uygun = l => { const u = l.filter(m => !(vejetaryen && m[4]) && !yasak.some(y => (m[0] + " " + m[3]).toLocaleLowerCase("tr").includes(y))); return u.length ? u : l.filter(m => !(vejetaryen && m[4])); };
+  const havuz = { kahvalti: uygun(DIYET_HAVUZ.kahvalti), ogle: uygun(DIYET_HAVUZ.ogle), aksam: uygun(DIYET_HAVUZ.aksam), ara: uygun(DIYET_HAVUZ.ara) };
+  const kaydir = Math.floor(Math.random() * 7), sec = (l, g) => l[(g + kaydir) % l.length];
+  const yap = (ogun, m) => ({ ogun, ad: m[0], porsiyon: m[1], kalori: 0, gorsel: m[2] });
+  const gunAd = ["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
+  const ara = +v.ara || 0, alinacak = new Set();
+  const gunler = gunAd.map((gun, g) => {
+    const ogunler = [yap("Kahvaltı", sec(havuz.kahvalti, g))];
+    if (ara >= 1) ogunler.push(yap("Ara öğün", sec(havuz.ara, g)));
+    ogunler.push(yap("Öğle", sec(havuz.ogle, g + 2)));
+    if (ara >= 2) ogunler.push(yap("İkindi", sec(havuz.ara, g + 3)));
+    ogunler.push(yap("Akşam", sec(havuz.aksam, g + 4)));
+    return { gun, ogunler };
+  });
+  gunler.forEach(d => d.ogunler.forEach(o => { const m = [...havuz.kahvalti, ...havuz.ogle, ...havuz.aksam, ...havuz.ara].find(x => x[0] === o.ad); if (m) m[3].split(" ").forEach(x => alinacak.add(x)); }));
+  return { gunler, yedek: true, genc: v.yas < 18, kalori: v.yas < 18 ? 0 : kalori, hedef: v.hedef,
+    ipuclari: ["Günde 8 bardak su içmeye çalış.", "Tabağının yarısı sebze ya da salata olsun.", "Akşam yemeğini yattan 2-3 saat önce bitir.", "Paketli atıştırmalık yerine meyve ya da kuruyemiş seç.", "Her gün en az 30 dakika yürü ya da oyna."],
+    alisveris: [...alinacak].slice(0, 20) };
+}
 diyetFormuDoldur(); diyetHesapla(); renderDiyet(); if (diyetPlan) $("#diyetGo").textContent = "Yeni program hazırla";
 
 
@@ -3290,7 +3385,7 @@ diyetFormuDoldur(); diyetHesapla(); renderDiyet(); if (diyetPlan) $("#diyetGo").
 const ALISKANLIK = [
   { k: "su", ad: "Su", birim: "bardak", hedef: 8, adim: 1, ikon: "💧" },
   { k: "sebze", ad: "Sebze ve meyve", birim: "porsiyon", hedef: 5, adim: 1, ikon: "🥦" },
-  { k: "hareket", ad: "Hareket", birim: "dakika", hedef: 30, adim: 10, ikon: "🚶" },
+  { k: "hareket", ad: "Hareket", birim: "dakika", hedef: 30, adim: 10, ikon: "🚶", enFazla: 300, secici: true },
 ];
 let takip = {}; try { takip = JSON.parse(localStorage.getItem("diyetTakip") || "{}"); } catch(e) {}
 const saveTakip = () => { try { const anah = Object.keys(takip).sort(); anah.slice(0, Math.max(0, anah.length - 120)).forEach(a => delete takip[a]); localStorage.setItem("diyetTakip", JSON.stringify(takip)); } catch(e) {} };
@@ -3302,8 +3397,23 @@ function renderTakip(){
   $("#aliskanlik").innerHTML = ALISKANLIK.map(h => {
     const v = g[h.k] || 0, oran = Math.min(1, v / h.hedef), tamam = v >= h.hedef;
     return `<div class="alis ${tamam ? "tamam" : ""}"><span class="alisikon" aria-hidden="true">${h.ikon}</span>
-      <div class="alisorta"><b>${h.ad}</b><small>${v} / ${h.hedef} ${h.birim}${tamam ? " ✓" : ""}</small><span class="aliscizgi"><i style="width:${Math.round(oran * 100)}%"></i></span></div>
-      <button type="button" class="ab" data-alis="${h.k}" data-yon="-1" aria-label="${h.ad} azalt">−</button><button type="button" class="ab arti" data-alis="${h.k}" data-yon="1" aria-label="${h.ad} artır">+</button></div>`;
+      <div class="alisorta"><b>${h.ad}</b><small>${h.secici ? `${v ? sureYaz(v) : "0 dk"} / ${h.hedef} dk` : `${v} / ${h.hedef} ${h.birim}`}${tamam ? " ✓" : ""}</small><span class="aliscizgi"><i style="width:${Math.round(oran * 100)}%"></i></span></div>
+      ${h.secici
+        ? `<button type="button" class="surebtn" data-sure="${h.k}">${v ? sureYaz(v) : "Süre seç"}</button>`
+        : `<button type="button" class="ab" data-alis="${h.k}" data-yon="-1" aria-label="${h.ad} azalt">−</button><button type="button" class="ab arti" data-alis="${h.k}" data-yon="1" aria-label="${h.ad} artır">+</button>`}</div>
+      ${h.secici ? `<div class="suresec" id="sureSec" hidden>
+        <p>Bugün ne kadar hareket ettin? <small>(yürüyüş, oyun, spor, dans…)</small></p>
+        <div class="surealan"><label>Saat<select id="sureSaat">${[0,1,2,3,4,5].map(x => `<option value="${x}" ${Math.floor(v / 60) === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+        <label>Dakika<select id="sureDk">${[0,5,10,15,20,25,30,35,40,45,50,55].map(x => `<option value="${x}" ${v % 60 === x ? "selected" : ""}>${x}</option>`).join("")}</select></label></div>
+        <div class="sureal"><button type="button" class="linkbtn" id="sureSifir">Sıfırla</button><button type="button" class="nybtn" id="sureKaydet">Kaydet</button></div>
+      </div>` : ""}
+      ${h.k === "sebze" ? `<details class="sebzebilgi"><summary>Hangi yemekler sayılır?</summary>
+        <ul><li><b>1 meyve</b> = 1 porsiyon (elma, portakal, mandalina, muz, armut)</li>
+        <li><b>1 kase salata</b> = 1 porsiyon (çoban salatası, mevsim salatası)</li>
+        <li><b>Yarım tabak sebze yemeği</b> = 1 porsiyon (taze fasulye, ıspanak, türlü, karnıyarık, kabak yemeği)</li>
+        <li><b>Söğüş</b> (domates, salatalık, biber) = 1 porsiyon</li>
+        <li><b>Mercimek, nohut, kuru fasulye</b> günde sadece 1 porsiyon sayılır</li>
+        <li><b>Patates ve meyve suyu sayılmaz</b></li></ul></details>` : ""}`;
   }).join("");
   const genc = takipGenc();
   $("#kiloKutu").hidden = genc; $("#takipGenc").hidden = !genc;
@@ -3334,7 +3444,17 @@ function renderKiloGraf(){
     </svg>
     <div class="kiloetiket"><span>${String(ilk.v).replace(".", ",")} kg</span><span>${String(son.v).replace(".", ",")} kg</span></div>`;
 }
+const sureYaz = dk => { const s = Math.floor(dk / 60), d = dk % 60; return s && d ? `${s} sa ${d} dk` : s ? `${s} saat` : `${d} dk`; };
 $("#aliskanlik").addEventListener("click", e => {
+  if (e.target.closest("[data-sure]")) { const k = $("#sureSec"); k.hidden = !k.hidden; return; }
+  if (e.target.closest("#sureKaydet") || e.target.closest("#sureSifir")) {
+    const h = ALISKANLIK.find(x => x.secici), a = bugunAnahtar(); takip[a] = takip[a] || {};
+    const once = takip[a][h.k] || 0;
+    const yeni = e.target.closest("#sureSifir") ? 0 : Math.min(h.enFazla, (+$("#sureSaat").value) * 60 + (+$("#sureDk").value));
+    takip[a][h.k] = yeni; saveTakip(); renderTakip();
+    if (once < h.hedef && yeni >= h.hedef) toast(`<span>${h.ikon} <b>${h.ad}</b> hedefini tuttun!</span>`);
+    return;
+  }
   const b = e.target.closest("[data-alis]"); if (!b) return;
   const h = ALISKANLIK.find(x => x.k === b.dataset.alis), a = bugunAnahtar();
   takip[a] = takip[a] || {};
