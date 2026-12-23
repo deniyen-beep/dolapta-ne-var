@@ -1042,6 +1042,9 @@
   .hnokta.s3{background:#8E2A2A;border-color:#8E2A2A;color:#fff}
   .haciklama{grid-column:1/-1;margin:6px 0 0;font-size:12.5px;color:var(--muted)}
   [data-theme="dark"] .hnokta.s1{background:#3A2320;color:#F2C9C0}[data-theme="dark"] .hnokta.s2{background:#7A3A33;color:#fff}[data-theme="dark"] .hnokta.s3{background:#B8453F;color:#fff}
+
+  .shop .shopust{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:0;padding:4px 2px 10px;font-size:14px;color:var(--muted)}
+  .shop .shopust b{color:var(--primary);font-size:14.5px}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1696,7 +1699,7 @@ const QUICK_ICECEK = ["donmuş muz","süt","buz","dondurma","çilek","yoğurt","
 let QUICK = QUICK_YEMEK;
 
 // --- 3 boyutlu yemek emojileri (Microsoft Fluent Emoji, MIT lisansı; /emoji klasöründe) ---
-const EMOJI_VAR = new Set("1f31f 1f32d 1f32e 1f32f 1f330 1f331 1f336-fe0f 1f33d 1f33e 1f33f 1f340 1f341 1f342 1f343 1f344 1f345 1f346 1f347 1f348 1f349 1f34a 1f34b 1f34c 1f34d 1f34e 1f34f 1f350 1f351 1f352 1f353 1f354 1f355 1f356 1f357 1f358 1f359 1f35a 1f35b 1f35c 1f35d 1f35e 1f35f 1f360 1f361 1f362 1f363 1f364 1f365 1f366 1f367 1f368 1f369 1f36a 1f36b 1f36c 1f36d 1f36e 1f36f 1f370 1f371 1f372 1f373 1f374 1f375 1f376 1f377 1f378 1f379 1f37a 1f37b 1f37c 1f37d-fe0f 1f37e 1f37f 1f382 1f383 1f3fa 1f41f 1f420 1f4c5 1f525 1f52a 1f6d2 1f90d 1f942 1f943 1f944 1f950 1f951 1f952 1f953 1f954 1f955 1f956 1f957 1f958 1f959 1f95a 1f95b 1f95c 1f95d 1f95e 1f95f 1f960 1f961 1f962 1f963 1f964 1f965 1f966 1f967 1f968 1f969 1f96a 1f96b 1f96c 1f96d 1f96e 1f96f 1f980 1f983 1f990 1f991 1f99e 1f9aa 1f9c0 1f9c1 1f9c2 1f9c3 1f9c4 1f9c5 1f9c6 1f9c7 1f9c8 1f9c9 1f9ca 1f9cb 1fad0 1fad1 1fad2 1fad3 1fad4 1fad5 1fad6 1fad7 1fad8 1fad9 1fada 1fadb 2615 2728 2764-fe0f 2b50".split(" "));
+const EMOJI_VAR = new Set("1f9fd 1f31f 1f32d 1f32e 1f32f 1f330 1f331 1f336-fe0f 1f33d 1f33e 1f33f 1f340 1f341 1f342 1f343 1f344 1f345 1f346 1f347 1f348 1f349 1f34a 1f34b 1f34c 1f34d 1f34e 1f34f 1f350 1f351 1f352 1f353 1f354 1f355 1f356 1f357 1f358 1f359 1f35a 1f35b 1f35c 1f35d 1f35e 1f35f 1f360 1f361 1f362 1f363 1f364 1f365 1f366 1f367 1f368 1f369 1f36a 1f36b 1f36c 1f36d 1f36e 1f36f 1f370 1f371 1f372 1f373 1f374 1f375 1f376 1f377 1f378 1f379 1f37a 1f37b 1f37c 1f37d-fe0f 1f37e 1f37f 1f382 1f383 1f3fa 1f41f 1f420 1f4c5 1f525 1f52a 1f6d2 1f90d 1f942 1f943 1f944 1f950 1f951 1f952 1f953 1f954 1f955 1f956 1f957 1f958 1f959 1f95a 1f95b 1f95c 1f95d 1f95e 1f95f 1f960 1f961 1f962 1f963 1f964 1f965 1f966 1f967 1f968 1f969 1f96a 1f96b 1f96c 1f96d 1f96e 1f96f 1f980 1f983 1f990 1f991 1f99e 1f9aa 1f9c0 1f9c1 1f9c2 1f9c3 1f9c4 1f9c5 1f9c6 1f9c7 1f9c8 1f9c9 1f9ca 1f9cb 1fad0 1fad1 1fad2 1fad3 1fad4 1fad5 1fad6 1fad7 1fad8 1fad9 1fada 1fadb 2615 2728 2764-fe0f 2b50".split(" "));
 function emojiAdresi(ch){
   if (!ch) return "";
   const kod = Array.from(String(ch).trim()).map(c => c.codePointAt(0).toString(16)).filter(h => h !== "fe0f" && h !== "200d");
@@ -1933,6 +1936,33 @@ const UYARLA = [["kolay","Daha kolay"],["saglikli","Daha sağlıklı"],["firinsi
 // Sunucuya istek: bağlantı koparsa bir kez daha dener, hata mesajını Türkçe verir
 // Akışlı API: sunucu her nesneyi ayrı satırda (NDJSON) gönderir; her tarif için birim(t) çağrılır.
 // Sunucu akış desteklemiyorsa normal JSON cevabını da anlar.
+// Genel akış okuyucu: her satırı cb'ye verir. Sunucu akış göndermezse düz JSON'u {json} olarak verir.
+async function akisOku(yol, govde, cb){
+  const istek = () => fetch(yol, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(dil === "en" ? { ...govde, dil } : govde) });
+  let r;
+  try { r = await istek(); } catch(_) { try { r = await istek(); } catch(_) { throw new Error("Bağlantı koptu. İnternetini kontrol et ve tekrar dene."); } }
+  if (!(r.headers.get("content-type") || "").includes("ndjson") || !r.body) {
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.hata || `Sunucu hatası (${r.status}). Biraz sonra tekrar dene.`);
+    cb({ json: d }); return 1;
+  }
+  const okuyucu = r.body.getReader(), cozucu = new TextDecoder();
+  let tampon = "", hata = null, n = 0;
+  const satir = t => { if (!t.trim()) return; let o; try { o = JSON.parse(t); } catch(_) { return; } if (o.hata) hata = o.hata; else if (!o.bitti) { n++; cb(o); } };
+  try {
+    for (;;) { const { value, done } = await okuyucu.read(); if (done) break; tampon += cozucu.decode(value, { stream: true }); let i; while ((i = tampon.indexOf("\n")) >= 0) { satir(tampon.slice(0, i)); tampon = tampon.slice(i + 1); } }
+    satir(tampon);
+  } catch(_) { if (!n) throw new Error("Bağlantı koptu. İnternetini kontrol et ve tekrar dene."); }
+  if (!n && hata) throw new Error(hata);
+  return n;
+}
+// Liste yeniden çizilirken açık olan tarifler kapanmasın
+function acikKoruyarakCiz(out, ciz, anahtar){
+  const acik = [...out.querySelectorAll(".mrow.on")].filter(b => { const d = b.closest(".mrowwrap") ? b.closest(".mrowwrap").nextElementSibling : b.nextElementSibling; return d && d.querySelector(".recipe"); }).map(anahtar);
+  ciz();
+  acik.forEach(sec => { const b = out.querySelector(sec); if (b) b.click(); });
+}
+const bekleSatiri = (n, top) => `<div class="status akisbekle"><div class="spin"></div><p>Diğer günler geliyor (${n}/${top})</p></div>`;
 async function apiAkis(yol, govde, birim){
   const istek = () => fetch(yol, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(dil === "en" ? { ...govde, dil } : govde) });
   let r;
@@ -2844,7 +2874,8 @@ function renderShop(){
   } else {
     const gruplar = {};
     shop.forEach((x, i) => { const r = reyonBul(x.ad); (gruplar[r] = gruplar[r] || []).push(i); });
-    ul.innerHTML = Object.keys(gruplar).map(Number).sort((a, b) => a - b).map(r => {
+    const alinan = shop.filter(x => x.ok).length;
+    ul.innerHTML = `<li class="shopust"><span>🧭 Marketteki sıraya göre dizildi</span><b>${alinan} / ${shop.length} alındı</b></li>` + Object.keys(gruplar).map(Number).sort((a, b) => a - b).map(r => {
       const [ad, e] = REYONLAR[r] || ["Diğer", "🛒"];
       const idx = gruplar[r].sort((a, b) => (shop[a].ok - shop[b].ok));
       return `<li class="reyon"><p>${emo(e)} ${esc(ad)} <small>${idx.filter(i => !shop[i].ok).length}</small></p></li>` + idx.map(i => { const x = shop[i]; return `<li class="${x.ok?"done":""}">
@@ -3039,12 +3070,24 @@ $("#menuOut").addEventListener("click", async e => {
 $("#menuGo").addEventListener("click", async () => {
   const btn = $("#menuGo"), out = $("#menuOut");
   btn.disabled = true;
-  out.innerHTML = `<div class="status"><div class="spin"></div><p>Haftalık menü hazırlanıyor<br><small>20-40 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
+  out.innerHTML = `<div class="status"><div class="spin"></div><p>Haftalık menü hazırlanıyor<br><small>İlk gün birkaç saniyede gelir, diğerleri arkasından.</small></p></div>`;
   try {
     $("#haftaSerit").hidden = true;
-    const d = await api("/api/sef", { islem:"menu", malzemeler: malzemeListesi(), tercih: prefs, ramazan: !!prefs.ramazan });
-    if (!d.menu || !Array.isArray(d.menu.gunler) || !d.menu.gunler.length) throw new Error("Menü hazırlanamadı, tekrar dene.");
-    menu = d.menu; saveMenu(); renderMenu(); olay("menu");
+    const yeni = { gunler: [], alisveris: [], ramazan: !!prefs.ramazan };
+    const anahtar = b => `.mrow[data-g="${b.dataset.g}"][data-o="${b.dataset.o}"]`;
+    let json = null;
+    await akisOku("/api/sef", { islem:"menu", akis:true, malzemeler: malzemeListesi(), tercih: prefs, ramazan: !!prefs.ramazan }, o => {
+      if (o.json) { json = o.json; return; }
+      if (o.alisveris) { yeni.alisveris = o.alisveris; return; }
+      if (!o.gun || yeni.gunler.length >= 7) return;
+      yeni.gunler.push(o.gun); menu = yeni;
+      acikKoruyarakCiz(out, renderMenu, anahtar);
+      out.insertAdjacentHTML("beforeend", bekleSatiri(yeni.gunler.length, 7));
+      if (yeni.gunler.length === 1) $("#haftaSerit").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    if (json) { if (!json.menu || !Array.isArray(json.menu.gunler) || !json.menu.gunler.length) throw new Error("Menü hazırlanamadı, tekrar dene."); menu = json.menu; }
+    if (!menu || !menu.gunler || !menu.gunler.length) throw new Error("Menü hazırlanamadı, tekrar dene.");
+    saveMenu(); acikKoruyarakCiz(out, renderMenu, anahtar); olay("menu");
     btn.textContent = "Yeni plan hazırla";
   } catch(err) { out.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
   btn.disabled = false;
@@ -3136,13 +3179,25 @@ $("#diyetGo").addEventListener("click", async () => {
   diyetVeri = v; try { localStorage.setItem("diyetForm", JSON.stringify(v)); } catch(_) {}
   const btn = $("#diyetGo"), out = $("#diyetOut");
   btn.disabled = true; $("#diyetForm").open = false;
-  out.innerHTML = `<div class="status"><div class="spin"></div><p>Programın hazırlanıyor<br><small>20-30 saniye sürer. Bu sırada uygulamadan çıkma.</small></p></div>`;
+  out.innerHTML = `<div class="status"><div class="spin"></div><p>Programın hazırlanıyor<br><small>İlk gün birkaç saniyede gelir, diğerleri arkasından.</small></p></div>`;
   out.scrollIntoView({ behavior: "smooth", block: "start" });
   try {
-    const d = await api("/api/sef", { islem: "diyet", yas: v.yas, hedef: v.hedef, kalori, ara: v.ara, sevdikleri: v.sev, sevmedikleri: v.sevme, alerji: v.alerji, tercih: prefs });
-    if (!d.plan || !Array.isArray(d.plan.gunler) || !d.plan.gunler.length) throw new Error("Program hazırlanamadı, tekrar dene.");
-    diyetPlan = d.plan; try { localStorage.setItem("diyetPlan", JSON.stringify(diyetPlan)); } catch(_) {}
-    renderDiyet(); btn.textContent = "Yeni program hazırla";
+    const yeni = { gunler: [], ipuclari: [], alisveris: [], genc: v.yas < 18, kalori, hedef: v.hedef };
+    const anahtar = b => `.drow[data-g="${b.dataset.g}"][data-k="${b.dataset.k}"]`;
+    let json = null;
+    await akisOku("/api/sef", { islem: "diyet", akis: true, yas: v.yas, hedef: v.hedef, kalori, ara: v.ara, sevdikleri: v.sev, sevmedikleri: v.sevme, alerji: v.alerji, tercih: prefs }, o => {
+      if (o.json) { json = o.json; return; }
+      if (o.ipuclari || o.alisveris) { yeni.ipuclari = o.ipuclari || []; yeni.alisveris = o.alisveris || []; return; }
+      if (!o.gun || yeni.gunler.length >= 7) return;
+      if (o.bilgi) Object.assign(yeni, o.bilgi);
+      yeni.gunler.push(o.gun); diyetPlan = yeni;
+      acikKoruyarakCiz(out, renderDiyet, anahtar);
+      out.insertAdjacentHTML("beforeend", bekleSatiri(yeni.gunler.length, 7));
+    });
+    if (json) { if (!json.plan || !Array.isArray(json.plan.gunler) || !json.plan.gunler.length) throw new Error("Program hazırlanamadı, tekrar dene."); diyetPlan = json.plan; }
+    if (!diyetPlan || !diyetPlan.gunler || !diyetPlan.gunler.length) throw new Error("Program hazırlanamadı, tekrar dene.");
+    try { localStorage.setItem("diyetPlan", JSON.stringify(diyetPlan)); } catch(_) {}
+    acikKoruyarakCiz(out, renderDiyet, anahtar); btn.textContent = "Yeni program hazırla";
   } catch(err) { out.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
   btn.disabled = false;
 });
@@ -3778,18 +3833,31 @@ $("#mOzel").addEventListener("click", e => {
 $("#haftaSerit").addEventListener("click", e => { const b = e.target.closest("[data-git]"); if (b) $("#gun-" + b.dataset.git).scrollIntoView({ behavior:"smooth", block:"start" }); });
 
 // --- Akıllı alışveriş listesi: reyonlara göre ---
+// Reyonlar marketteki yürüme sırasıyla dizilir (girişte meyve-sebze, sonda soğuk ve donuk ürünler).
+// "oncelik": eşleştirmede önce bakılanlar (ör. "dondurulmuş bezelye" sebze değil, donuk reyonu).
 const REYONLAR = [
-  ["Dondurulmuş","🧊",["donmuş","dondurulmuş","dondurma","buz"]],
-  ["Bakliyat ve kuru gıda","🍚",["kuru fasulye","kuru","pirinç","bulgur","makarna","un","mercimek","nohut","barbunya","yulaf","irmik","şehriye","erişte","şeker","nişasta","galeta"]],
-  ["Meyve ve sebze","🥕",["domates","biber","salatalık","patlıcan","kabak","havuç","patates","soğan","sarımsak","limon","elma","muz","çilek","portakal","mandalina","üzüm","karpuz","kavun","kiraz","armut","şeftali","kayısı","nar","ayva","kivi","avokado","mısır","brokoli","karnabahar","ıspanak","marul","lahana","pırasa","roka","maydanoz","dereotu","nane","mantar","kereviz","turp","enginar","bezelye","taze fasulye","fasulye","bamya","pazı","balkabağı","zencefil","greyfurt","ananas","incir"]],
-  ["Süt ürünleri ve kahvaltılık","🧀",["süt","peynir","kaşar","yoğurt","tereyağı","kaymak","yumurta","zeytin","bal","reçel","krema","ayran","kefir","labne","lor","pekmez","tahin"]],
-  ["Et, tavuk, balık","🥩",["et","kıyma","tavuk","hindi","balık","somon","hamsi","karides","sucuk","sosis","pastırma","köfte","dana","kuzu"]],
-  ["Fırın","🍞",["ekmek","lavaş","yufka","simit","tortilla","pide","bazlama"]],
-  ["Baharat, sos, yağ","🧂",["tuz","karabiber","pul biber","kimyon","salça","ketçap","mayonez","hardal","sirke","yağ","zeytinyağı","sos","baharat","tarçın","vanilya","kabartma tozu","maya","kekik","sumak"]],
-  ["Atıştırmalık ve tatlı","🍫",["çikolata","kakao","bisküvi","fındık","ceviz","fıstık","badem","kuru üzüm","cips"]],
-  ["İçecek","🥤",["su","soda","maden suyu","meyve suyu","kahve","çay","kola","gazoz"]]
+  ["Meyve ve sebze","🥕",["domates","biber","salatalık","patlıcan","kabak","havuç","patates","soğan","sarımsak","limon","elma","muz","çilek","portakal","mandalina","üzüm","karpuz","kavun","kiraz","vişne","armut","şeftali","kayısı","erik","nar","ayva","kivi","avokado","mısır","brokoli","karnabahar","ıspanak","marul","lahana","pırasa","roka","maydanoz","dereotu","nane","tere","semizotu","mantar","kereviz","turp","enginar","bezelye","taze fasulye","fasulye","bamya","pazı","balkabağı","zencefil","greyfurt","ananas","incir","yeşillik","göbek","pancar","taze soğan","reyhan","fesleğen"]],
+  ["Fırın","🍞",["ekmek","lavaş","yufka","simit","tortilla","pide","bazlama","poğaça","milföy","baget","tost ekmeği","kruton"]],
+  ["Bakliyat ve kuru gıda","🍚",["kuru fasulye","kuru","pirinç","bulgur","makarna","spagetti","un","mercimek","nohut","barbunya","yulaf","irmik","şehriye","erişte","şeker","nişasta","galeta","kinoa","mısır unu","pudra şekeri","esmer şeker","konserve","ton balığı","mısır konservesi","hazır çorba","granola","müsli"]],
+  ["Baharat, sos, yağ","🧂",["tuz","karabiber","pul biber","isot","kimyon","salça","ketçap","mayonez","hardal","sirke","yağ","zeytinyağı","ayçiçek","sos","baharat","tarçın","vanilya","vanilin","kabartma tozu","karbonat","maya","kekik","sumak","zerdeçal","köri","nar ekşisi","soya sosu","bulyon","defne","jelatin"]],
+  ["Atıştırmalık ve tatlı","🍫",["çikolata","kakao","bisküvi","kraker","fındık","ceviz","fıstık","badem","kaju","kuru üzüm","kuru kayısı","hurma","cips","gofret","lokum","helva","şekerleme","sakız","kek"]],
+  ["İçecek","🥤",["su","soda","maden suyu","meyve suyu","kahve","çay","kola","gazoz","limonata","şalgam","nescafe","bitki çayı"]],
+  ["Süt ürünleri ve kahvaltılık","🧀",["süt","peynir","kaşar","yoğurt","tereyağı","kaymak","yumurta","zeytin","bal","reçel","krema","ayran","kefir","labne","lor","pekmez","tahin","margarin","krem peynir","mozzarella","parmesan","tulum","hellim","fıstık ezmesi","çikolata kreması"]],
+  ["Et, tavuk, balık","🥩",["et","kıyma","tavuk","hindi","balık","somon","hamsi","levrek","çipura","karides","sucuk","sosis","salam","pastırma","köfte","dana","kuzu","bonfile","pirzola","biftek","ciğer","but","kanat","göğüs","jambon"]],
+  ["Dondurulmuş","🧊",["donmuş","dondurulmuş","dondurma","buz","donuk"],"oncelik"],
+  ["Temizlik ve kişisel bakım","🧽",["deterjan","bulaşık","çamaşır","sabun","şampuan","diş macunu","diş fırçası","peçete","tuvalet kağıdı","kağıt havlu","ıslak mendil","çöp torbası","sünger","yumuşatıcı","çamaşır suyu","streç film","alüminyum folyo","pişirme kağıdı","deodorant","pamuk"],"oncelik"]
 ];
-function reyonBul(ad){ const r = REYONLAR.findIndex(([, , ks]) => ks.some(k => kelimeEslesir(ad, k))); return r < 0 ? REYONLAR.length : r; }
+// Önce öncelikli reyonlar, sonra uzun (çok kelimeli) anahtarlar: "kuru fasulye" "fasulye"den, "ton balığı" "balık"tan önce gelsin
+const REYON_ESLESME = REYONLAR.flatMap(([, , ks, onc], r) => ks.map(k => ({ k, r, p: (onc ? 100 : 0) + k.split(" ").length * 10 + k.length / 100 })))
+  .sort((a, b) => b.p - a.p);
+function reyonBul(ad){
+  const a = String(ad).toLocaleLowerCase("tr").replace(/\(.*?\)/g, " ").trim(), son = a.split(/\s+/).pop();
+  // 1) öncelikli reyonlar ve çok kelimeli anahtarlar, 2) son kelime ("domates salçası" → salça), 3) herhangi bir kelime
+  const e = REYON_ESLESME.find(x => x.p >= 20 && kelimeEslesir(a, x.k))
+    || REYON_ESLESME.find(x => !x.k.includes(" ") && kelimeEslesir(son, x.k))
+    || REYON_ESLESME.find(x => kelimeEslesir(a, x.k));
+  return e ? e.r : REYONLAR.length;
+}
 $("#shopDolap").addEventListener("click", () => {
   const alinan = shop.filter(x => x.ok).map(x => x.ad);
   if (!alinan.length) return;
