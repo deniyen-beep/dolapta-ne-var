@@ -1045,6 +1045,18 @@
 
   .shop .shopust{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:0;padding:4px 2px 10px;font-size:14px;color:var(--muted)}
   .shop .shopust b{color:var(--primary);font-size:14.5px}
+
+  /* Artanı değerlendir */
+  .artankart{padding:14px 16px}
+  .artanust{display:flex;align-items:center;gap:12px}
+  .artanust b{display:block;font:600 18px var(--head)}
+  .artanust small{display:block;color:var(--muted);font-size:14.5px;line-height:1.4}
+  .artanemo{flex:none;width:44px;height:44px;border-radius:14px;background:var(--bordo-acik,#F8E9E6) url(/emoji/1f372.webp) center/30px no-repeat}
+  .artanform{display:flex;gap:8px;margin-top:12px}
+  .artanform input{flex:1;min-width:0;height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:400 16px var(--body)}
+  .artanhizli{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .artanhizli button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:500 14px var(--body);cursor:pointer}
+  body.mod-icecek .artankart{display:none}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1141,6 +1153,17 @@
         <button type="button" class="nybtn" id="nyGo">Öner</button>
       </div>
       <div id="nyOut"></div>
+    </div>
+
+    <div class="card artankart" id="artanKart">
+      <div class="artanust"><span class="artanemo" aria-hidden="true"></span><div><b>Artanı değerlendir</b><small>Dünden kalan yemeği yeni bir tarife çevirelim, çöpe gitmesin.</small></div></div>
+      <form class="artanform" id="artanForm">
+        <input type="text" id="artanIn" maxlength="120" placeholder="örn. dünden pilav kaldı" autocomplete="off" aria-label="Ne arttı?">
+        <button type="submit" class="nybtn">Tarif bul</button>
+      </form>
+      <div class="artanhizli" id="artanHizli">
+        <button type="button">pilav</button><button type="button">haşlanmış tavuk</button><button type="button">bayat ekmek</button><button type="button">makarna</button><button type="button">patates püresi</button><button type="button">kıymalı sos</button>
+      </div>
     </div>
 
 
@@ -1898,7 +1921,7 @@ const sonuclar = { yemek: null, icecek: null };
 function modDegistir(yeni){
   if (yeni === mod) return;
   sonuclar[mod] = lastRecipes && lastRecipes.length ? lastRecipes : sonuclar[mod];
-  mod = yeni;
+  mod = yeni; document.body.classList.toggle("mod-icecek", mod === "icecek");
   type = mod === "icecek" ? "içecek" : "fark etmez";
   QUICK = mod === "icecek" ? QUICK_ICECEK : QUICK_YEMEK;
   $("#ingBaslik").textContent = mod === "icecek" ? "Hangi malzemelerle içecek yapalım?" : "Elinde hangi malzemeler var?";
@@ -2190,16 +2213,29 @@ function fotoHTML(r){
 // Her satır: [yemek adında geçmesi gereken kelimeler, dosya adı]. Daha özel olanlar üstte.
 // Yeni fotoğraf eklenince buraya bir satır eklemek yeterli.
 const KENDI_FOTO = [
-  ["keşfet kahvaltı", "kesfet-kahvalti.webp"],
-  ["serpme kahvaltı", "kesfet-kahvalti.webp"],
-  ["türk kahvaltı", "kesfet-kahvalti.webp"],
-  ["kahvaltı tabağı", "kesfet-kahvalti.webp"],
+  ["keşfet kahvaltı", "kesfet-kahvalti.webp"], ["keşfet öğle", "tavuk-sote.webp"], ["keşfet akşam", "firinda-tavuk.webp"],
+  ["keşfet tatlı", "tatlilar.webp"], ["keşfet atıştırmalık", "sigara-boregi.webp"], ["keşfet içecek", "ayran-limonata.webp"],
+  ["serpme kahvaltı", "kesfet-kahvalti.webp"], ["türk kahvaltı", "kesfet-kahvalti.webp"], ["kahvaltı tabağı", "kesfet-kahvalti.webp"],
+  ["sucuklu yumurta", "sucuklu-yumurta.webp"], ["=menemen", "menemen.webp"], ["=gözleme", "gozleme.webp"], ["=pişi", "pisi.webp"], ["=simit -tatlı", "simit.webp"],
+  ["mercimek çorba", "mercimek-corbasi.webp"], ["=ezogelin", "ezogelin.webp"], ["yayla çorba", "yayla-corbasi.webp"],
+  ["domates çorba", "domates-corbasi.webp"], ["tavuk çorba", "tavuk-corbasi.webp"], ["tavuk suyu", "tavuk-corbasi.webp"],
+  ["=karnıyarık", "karniyarik.webp"], ["izmir köfte", "izmir-kofte.webp"], ["ızgara köfte", "izgara-kofte.webp"],
+  ["kuru fasulye", "kuru-fasulye.webp"], ["taze fasulye", "taze-fasulye.webp"], ["çoban salata", "coban-salatasi.webp"],
+  ["tavuk sote", "tavuk-sote.webp"], ["fırın tavuk", "firinda-tavuk.webp"], ["sigara böre", "sigara-boregi.webp"],
 ];
-const trSade = a => String(a || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
+const trSade = a => String(a || "").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+// "-kelime": adda bu kelime varsa eşleşmez ("simit tatlısı" simit değil).
+// Anahtar kelime, adın bir kelimesinin başı olmalı ("çorba" → "çorbası"). "=" ile başlayan kelime ise tam kelime (+ çoğul/iyelik eki) olmalı ("pişi" "pişirme" ile eşleşmez).
+function kelimeVar(kelimeler, k){
+  if (k[0] === "=") { const t = k.slice(1); return kelimeler.some(w => w === t || new RegExp("^" + t + "(ler|lar|si|sı|leri|ları|in|ın|nin|nın)$").test(w)); }
+  return kelimeler.some(w => w.startsWith(k));
+}
 function kendiFoto(ad){
   const a = trSade(ad); if (!a) return null;
-  for (const [kelimeler, dosya] of KENDI_FOTO) {
-    if (kelimeler.split(" ").every(k => a.includes(k))) { const url = "/foto/" + dosya; return { url, kucuk: url, uygulama: true }; }
+  const kelimeler = a.split(" ");
+  for (const [anahtar, dosya] of KENDI_FOTO) {
+    const parca = anahtar.split(" "), olumlu = parca.filter(k => k[0] !== "-"), olumsuz = parca.filter(k => k[0] === "-").map(k => k.slice(1));
+    if (olumlu.every(k => kelimeVar(kelimeler, k)) && !olumsuz.some(k => kelimeVar(kelimeler, k))) { const url = "/foto/" + dosya; return { url, kucuk: url, uygulama: true }; }
   }
   return null;
 }
@@ -2546,14 +2582,16 @@ function sonuclariGoster(){
   bindCards(res, lastRecipes);
   $("#more").addEventListener("click", () => tarifAra(lastRecipes.map(x=>x.ad)));
 }
-async function tarifAra(haric, oncelikli){
+async function tarifAra(haric, oncelikli, artan){
   if (!document.body.classList.contains("bulucu-acik")) bulucuAc(true);
   const res = $("#results"), btn = $("#go");
   btn.disabled = true;
   const yukleme = `<div class="status"><div class="spin"></div><p>Tarifler hazırlanıyor<br><small>İlk tarif birkaç saniyede gelir.</small></p></div>`;
   if (haric && haric.length) { $("#more").outerHTML = yukleme; } else { res.innerHTML = yukleme; }
   try {
-    const govde = { malzemeler: malzemeListesi(oncelikli && oncelikli.length), tek: mod === "yemek" && ingredients.length === 1 && !(oncelikli && oncelikli.length), tur: type, tercih: prefs, haric: haric || [], oncelikli: oncelikli || [], ...zevk() };
+    const govde = artan
+      ? { malzemeler: malzemeListesi(), artan, tur: "", tercih: prefs, haric: haric || [], ...zevk() }
+      : { malzemeler: malzemeListesi(oncelikli && oncelikli.length), tek: mod === "yemek" && ingredients.length === 1 && !(oncelikli && oncelikli.length), tur: type, tercih: prefs, haric: haric || [], oncelikli: oncelikli || [], ...zevk() };
     // Akışlı: her tarif yazılır yazılmaz ekrana gelir
     const gelen = [];
     let kutu = null;
@@ -2578,10 +2616,10 @@ async function tarifAra(haric, oncelikli){
     if (kutu && !(haric && haric.length) && kutu.isConnected) {
       // Kartları yeniden çizmeden bitir: açık kart kapanmasın
       lastRecipes = gelen;
-      kutu.querySelector(".lead").textContent = `${gelen.length} tarif buldum`;
+      kutu.querySelector(".lead").textContent = artan ? `Artan ${artan.replace(/^(dünden |dün )/i, "").replace(/ (kaldı|arttı)$/i, "")} için ${gelen.length} tarif` : `${gelen.length} tarif buldum`;
       const b = kutu.querySelector(".akisbekle"); if (b) b.remove();
       kutu.insertAdjacentHTML("beforeend", `<button class="ghost wide" id="more" type="button">↻ Başka tarifler öner</button>`);
-      $("#more").addEventListener("click", () => tarifAra(lastRecipes.map(x=>x.ad)));
+      $("#more").addEventListener("click", () => tarifAra(lastRecipes.map(x=>x.ad), null, artan));
     } else sonuclariGoster();
     olay("arama", oncelikli && oncelikli.length ? "israf" : "");
     if (haric && haric.length) res.scrollIntoView({ behavior:"smooth", block:"start" });
@@ -3272,6 +3310,16 @@ $("#kiloKaydet").addEventListener("click", () => {
 });
 $("#dYas").addEventListener("input", renderTakip);
 renderTakip();
+
+
+// --- Artanı değerlendir ---
+$("#artanForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#artanIn").value.trim();
+  if (!v) { $("#artanIn").focus(); toast("<span>Ne arttı? Örneğin: pilav</span>"); return; }
+  $("#artanIn").blur(); tarifAra([], null, v); olay("artan");
+});
+$("#artanHizli").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("#artanIn").value = b.textContent; $("#artanForm").requestSubmit(); });
 
 // --- Gece modu ---
 (function(){
