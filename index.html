@@ -423,8 +423,8 @@
   .rfoto{margin:0 -16px 10px;position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--soft)}
   .rfoto[hidden]{display:none}
   .rfoto img{width:100%;height:100%;object-fit:cover;display:block}
-  .rfoto figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 7px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
-  .rfoto figcaption a{color:#fff}
+  .rfoto figcaption{position:absolute;right:6px;bottom:6px;max-width:70%;padding:2px 7px;border-radius:7px;font-size:10px;line-height:1.5;color:rgba(255,255,255,.92);background:rgba(0,0,0,.32);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rfoto figcaption a{color:inherit;text-decoration:none}
   .tabs button.on{background:var(--ink);color:var(--door)}
   :root:not([data-theme="dark"]) .chip{background:#F6DCCB;color:#5C1616}
   /* --- Asistan, ne yesem, miktar, parti --- */
@@ -1057,6 +1057,11 @@
   .artanhizli{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .artanhizli button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:500 14px var(--body);cursor:pointer}
   body.mod-icecek .artankart{display:none}
+
+  /* Keşfet alt kutusu */
+  .kesfetalt{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;border:1.5px dashed var(--line);border-radius:18px;background:var(--card)}
+  .kesfetalt b{display:block;font:600 16.5px var(--head)}
+  .kesfetalt small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1449,7 +1454,6 @@
     <div class="album" id="album"></div>
     <p class="plabel" style="margin-top:22px">Rozetler <span id="rozetSay" style="font-weight:400;color:var(--muted)"></span></p>
     <div class="rozetgrid" id="rozetGrid"></div>
-    <p class="mutfakalt"><a href="/gizlilik.html">Gizlilik politikası</a> · Emojiler: Microsoft Fluent Emoji (MIT lisansı) · Fotoğraflar: Unsplash</p>
   </div>
 </div>
 <div class="albumbak" id="albumBak" hidden role="dialog" aria-label="Fotoğraf"></div>
@@ -2207,21 +2211,13 @@ function fotoHTML(r){
   if (f.kendi) return `<img src="${esc(f.url)}" alt="${esc(r.ad)}" loading="lazy"><figcaption>Senin fotoğrafın</figcaption>`;
   if (f.uygulama) return `<img src="${esc(f.url)}" alt="${esc(r.ad)}" loading="lazy">`;
   const kaynak = f.kaynak || "Pexels", kaynakLink = f.kaynakLink || "https://www.pexels.com";
-  return `<img src="${esc(f.url)}" alt="${esc(r.ad)}" loading="lazy" style="background:${esc(f.renk || "var(--soft)")}"><figcaption>Temsili fotoğraf: <a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.kredi)}</a>, <a href="${esc(kaynakLink)}" target="_blank" rel="noopener">${esc(kaynak)}</a></figcaption>`;
+  return `<img src="${esc(f.url)}" alt="${esc(r.ad)}" loading="lazy" style="background:${esc(f.renk || "var(--soft)")}"><figcaption><a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.kredi)}</a> / <a href="${esc(kaynakLink)}" target="_blank" rel="noopener">${esc(kaynak)}</a></figcaption>`;
 }
 // --- Uygulamanın kendi fotoğrafları (/foto/ klasörü) ---
 // Her satır: [yemek adında geçmesi gereken kelimeler, dosya adı]. Daha özel olanlar üstte.
 // Yeni fotoğraf eklenince buraya bir satır eklemek yeterli.
 const KENDI_FOTO = [
-  ["keşfet kahvaltı", "kesfet-kahvalti.webp"], ["keşfet öğle", "tavuk-sote.webp"], ["keşfet akşam", "firinda-tavuk.webp"],
-  ["keşfet tatlı", "tatlilar.webp"], ["keşfet atıştırmalık", "sigara-boregi.webp"], ["keşfet içecek", "ayran-limonata.webp"],
-  ["serpme kahvaltı", "kesfet-kahvalti.webp"], ["türk kahvaltı", "kesfet-kahvalti.webp"], ["kahvaltı tabağı", "kesfet-kahvalti.webp"],
-  ["sucuklu yumurta", "sucuklu-yumurta.webp"], ["=menemen", "menemen.webp"], ["=gözleme", "gozleme.webp"], ["=pişi", "pisi.webp"], ["=simit -tatlı", "simit.webp"],
-  ["mercimek çorba", "mercimek-corbasi.webp"], ["=ezogelin", "ezogelin.webp"], ["yayla çorba", "yayla-corbasi.webp"],
-  ["domates çorba", "domates-corbasi.webp"], ["tavuk çorba", "tavuk-corbasi.webp"], ["tavuk suyu", "tavuk-corbasi.webp"],
-  ["=karnıyarık", "karniyarik.webp"], ["izmir köfte", "izmir-kofte.webp"], ["ızgara köfte", "izgara-kofte.webp"],
-  ["kuru fasulye", "kuru-fasulye.webp"], ["taze fasulye", "taze-fasulye.webp"], ["çoban salata", "coban-salatasi.webp"],
-  ["tavuk sote", "tavuk-sote.webp"], ["fırın tavuk", "firinda-tavuk.webp"], ["sigara böre", "sigara-boregi.webp"],
+  // ["yemek adı kelimeleri", "dosya.webp"],  (şimdilik boş: Unsplash fotoğrafları kullanılıyor)
 ];
 const trSade = a => String(a || "").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 // "-kelime": adda bu kelime varsa eşleşmez ("simit tatlısı" simit değil).
@@ -2569,27 +2565,55 @@ $("#histList").addEventListener("click", e => {
   const hedefMod = ICECEK_TURLERI.has(g.tur) ? "icecek" : "yemek";
   if (hedefMod !== mod) { document.querySelector(`.tabs [data-tab="${hedefMod === "icecek" ? "drink" : "find"}"]`).click(); }
   type = g.tur; document.querySelectorAll("#turler .type").forEach(x => x.classList.toggle("on", x.dataset.type === type));
-  lastRecipes = g.tarifler; aktifGecmis = +b.dataset.h;
+  lastRecipes = g.tarifler; aktifGecmis = +b.dataset.h; aramaBaglam = {};
   sonuclariGoster();
   $("#histBox").open = false;
   $("#results").scrollIntoView({ behavior:"smooth", block:"start" });
 });
 
-function sonuclariGoster(){
+function sonuclariGoster(ozel){
+  ozel = ozel || aramaBaglam || {};
   const res = $("#results");
-  res.innerHTML = `<p class="lead">${lastRecipes.length} tarif buldum</p>` + lastRecipes.map((r,i)=>recipeCard(r,i,"find")).join("") +
-    `<button class="ghost wide" id="more" type="button">↻ Başka tarifler öner</button>`;
+  const baslik = ozel.kesfet ? baslikKesfet(ozel.kesfet) : `${lastRecipes.length} tarif buldum`;
+  res.innerHTML = `<p class="lead">${esc(baslik)}</p>` + lastRecipes.map((r,i)=>recipeCard(r,i,"find")).join("") +
+    `<button class="ghost wide" id="more" type="button">↻ Başka tarifler öner</button>` + (ozel.kesfet ? kesfetAltHTML() : "");
   bindCards(res, lastRecipes);
-  $("#more").addEventListener("click", () => tarifAra(lastRecipes.map(x=>x.ad)));
+  $("#more").addEventListener("click", () => tarifAra(lastRecipes.map(x=>x.ad), null, ozel));
 }
-async function tarifAra(haric, oncelikli, artan){
+// --- Keşfet: malzeme gerekmeden günün önerileri (gün içinde aynı kalır, ertesi gün değişir) ---
+const baslikKesfet = k => `Bugünün ${k.ad.toLocaleLowerCase("tr")} önerileri`;
+function kesfetVeri(){ try { return JSON.parse(localStorage.getItem("kesfetGun") || "{}"); } catch(e) { return {}; } }
+function kesfetEski(tur){ return (kesfetVeri().eski || {})[tur] || []; }
+function kesfetKaydet(tur, liste){
+  const v = kesfetVeri(), gun = bugunAnahtar();
+  if (v.gun !== gun) { v.gun = gun; v.liste = {}; }
+  v.liste = v.liste || {}; v.liste[tur] = liste;
+  v.eski = v.eski || {}; v.eski[tur] = [...liste.map(r => r.ad), ...(v.eski[tur] || [])].filter((a, i, d) => d.indexOf(a) === i).slice(0, 16);
+  try { localStorage.setItem("kesfetGun", JSON.stringify(v)); } catch(e) {}
+}
+function kesfetAltHTML(){
+  return `<div class="kesfetalt"><div><b>Elinde başka malzeme var mı?</b><small>Ekle, dolabındakilerle yapabileceğin tarifleri bulayım.</small></div><button type="button" class="nybtn" data-kesfetmalz>Malzemelerimi ekle</button></div>`;
+}
+$("#results").addEventListener("click", e => { if (e.target.closest("[data-kesfetmalz]")) malzemeyeGit(); });
+function kesfetAc(k){
+  const v = kesfetVeri(), hazir = v.gun === bugunAnahtar() && v.liste && v.liste[k.tur];
+  if (hazir && hazir.length) { lastRecipes = hazir; aramaBaglam = { kesfet: k }; sonuclariGoster(); }
+  else tarifAra([], null, { kesfet: k });
+  setTimeout(() => $("#results").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+}
+let aramaBaglam = {};
+async function tarifAra(haric, oncelikli, ozel){
+  ozel = ozel || {}; aramaBaglam = ozel;
+  const artan = ozel.artan, kesfet = ozel.kesfet;
   if (!document.body.classList.contains("bulucu-acik")) bulucuAc(true);
   const res = $("#results"), btn = $("#go");
   btn.disabled = true;
   const yukleme = `<div class="status"><div class="spin"></div><p>Tarifler hazırlanıyor<br><small>İlk tarif birkaç saniyede gelir.</small></p></div>`;
   if (haric && haric.length) { $("#more").outerHTML = yukleme; } else { res.innerHTML = yukleme; }
   try {
-    const govde = artan
+    const govde = kesfet
+      ? { malzemeler: [], kesfet: true, tur: kesfet.tur, tercih: prefs, haric: [...(haric || []), ...kesfetEski(kesfet.tur)], ...zevk() }
+      : artan
       ? { malzemeler: malzemeListesi(), artan, tur: "", tercih: prefs, haric: haric || [], ...zevk() }
       : { malzemeler: malzemeListesi(oncelikli && oncelikli.length), tek: mod === "yemek" && ingredients.length === 1 && !(oncelikli && oncelikli.length), tur: type, tercih: prefs, haric: haric || [], oncelikli: oncelikli || [], ...zevk() };
     // Akışlı: her tarif yazılır yazılmaz ekrana gelir
@@ -2611,16 +2635,17 @@ async function tarifAra(haric, oncelikli, artan){
     });
     if(!Array.isArray(tarifler) || !tarifler.length) throw new Error("Tarif bulunamadı, başka malzemelerle dene.");
     lastRecipes = tarifler;
-    gecmis.unshift({ t: Date.now(), malzemeler: [...ingredients], tur: type, tarifler: lastRecipes });
-    gecmis = gecmis.slice(0, 10); aktifGecmis = 0; saveGecmis(); renderGecmis();
+    if (!kesfet) { gecmis.unshift({ t: Date.now(), malzemeler: [...ingredients], tur: type, tarifler: lastRecipes });
+      gecmis = gecmis.slice(0, 10); aktifGecmis = 0; saveGecmis(); renderGecmis(); }
     if (kutu && !(haric && haric.length) && kutu.isConnected) {
       // Kartları yeniden çizmeden bitir: açık kart kapanmasın
       lastRecipes = gelen;
-      kutu.querySelector(".lead").textContent = artan ? `Artan ${artan.replace(/^(dünden |dün )/i, "").replace(/ (kaldı|arttı)$/i, "")} için ${gelen.length} tarif` : `${gelen.length} tarif buldum`;
+      kutu.querySelector(".lead").textContent = kesfet ? baslikKesfet(kesfet) : artan ? `Artan ${artan.replace(/^(dünden |dün )/i, "").replace(/ (kaldı|arttı)$/i, "")} için ${gelen.length} tarif` : `${gelen.length} tarif buldum`;
       const b = kutu.querySelector(".akisbekle"); if (b) b.remove();
-      kutu.insertAdjacentHTML("beforeend", `<button class="ghost wide" id="more" type="button">↻ Başka tarifler öner</button>`);
-      $("#more").addEventListener("click", () => tarifAra(lastRecipes.map(x=>x.ad), null, artan));
+      kutu.insertAdjacentHTML("beforeend", `<button class="ghost wide" id="more" type="button">↻ Başka tarifler öner</button>` + (kesfet ? kesfetAltHTML() : ""));
+      $("#more").addEventListener("click", () => tarifAra(lastRecipes.map(x=>x.ad), null, ozel));
     } else sonuclariGoster();
+    if (kesfet) kesfetKaydet(kesfet.tur, lastRecipes);
     olay("arama", oncelikli && oncelikli.length ? "israf" : "");
     if (haric && haric.length) res.scrollIntoView({ behavior:"smooth", block:"start" });
   } catch(e) {
@@ -2855,7 +2880,7 @@ $("#kesfet").addEventListener("click", e => {
   const t = document.querySelector(`#turler .type[data-type="${k.tur}"]`) || document.querySelector(`#turler .type[data-normal="${k.tur}"]`);
   if (t) t.click();
   if (ingredients.length) { tarifAra([]); setTimeout(() => $("#results").scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
-  else { toast(`<span>${esc(k.ad)} seçildi. Şimdi elindeki malzemeleri ekle.</span>`); malzemeyeGit(); }
+  else kesfetAc(k);
 });
 $("#kesfetTum").addEventListener("click", () => { bulucuAc(true); setTimeout(() => $("#turler").scrollIntoView({ behavior: "smooth", block: "center" }), 60); });
 document.addEventListener("click", e => {
@@ -3317,7 +3342,7 @@ $("#artanForm").addEventListener("submit", e => {
   e.preventDefault();
   const v = $("#artanIn").value.trim();
   if (!v) { $("#artanIn").focus(); toast("<span>Ne arttı? Örneğin: pilav</span>"); return; }
-  $("#artanIn").blur(); tarifAra([], null, v); olay("artan");
+  $("#artanIn").blur(); tarifAra([], null, { artan: v }); olay("artan");
 });
 $("#artanHizli").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("#artanIn").value = b.textContent; $("#artanForm").requestSubmit(); });
 

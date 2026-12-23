@@ -29,15 +29,21 @@ async function handler(req, res) {
 
   const { malzemeler, tur, tercih, haric, begen, begenme, oncelikli, ara, tek } = req.body || {};
   // Artanı değerlendir: dünden kalan pişmiş yemek ya da malzeme (serbest metin)
+  const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  // Keşfet: malzeme seçilmeden, kategoriye göre günün önerileri
+  const kesfet = !!req.body?.kesfet && !!OGUNLER[tur];
   const artan = String(req.body?.artan ?? "").replace(/[\u0000-\u001f<>{}"`]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
   if (typeof ara === "string" && ara.trim()) return tarifBul(req, res, ara, malzemeler, tercih);
-  if (!Array.isArray(malzemeler) || (malzemeler.length === 0 && !artan) || malzemeler.length > 30) {
+  if (!Array.isArray(malzemeler) || (malzemeler.length === 0 && !artan && !kesfet) || malzemeler.length > 30) {
     return res.status(400).json({ hata: "Malzeme listesi geçersiz." });
   }
   const temiz = temizListe(malzemeler).join(", ") || "temel mutfak malzemeleri";
   const icecek = !artan && (tur === "içecek" || !!ICECEKLER[tur]);
   const tekMi = !!tek && malzemeler.length === 1;
-  const istek = artan
+  const ay = AYLAR[new Date(Date.now() + 3 * 3600000).getUTCMonth()];
+  const istek = kesfet
+    ? `Kullanıcı malzeme seçmedi; bugün ne pişireceğine karar vermesine yardım ediyorsun. İstenen kategori: ${tur} → ${OGUNLER[tur]}. Türk evlerinde sevilen, markette kolay bulunan malzemelerle yapılan, ${ay} ayına (mevsime) uygun 4 FARKLI tarif öner. Biri çok pratik (en fazla 20 dakika) olsun, hepsi birbirinden farklı türde olsun.`
+    : artan
     ? `Kullanıcının elinde önceki günden ARTAN şu var: "${artan}". 4 tarifin HER BİRİNDE bu artanı ana malzeme olarak kullan ve onu YENİ, farklı bir yemeğe dönüştür (ör. artan pilavdan pilav köftesi, peynirli pilav topları ya da sütlaç; artan tavuktan tavuklu börek, salata ya da dürüm; bayat ekmekten tirit, ekmek tatlısı ya da kruton). Artanı sadece yeniden ısıtmak tarif sayılmaz. Tariflerin en az biri çok pratik (15 dakikayı geçmeyen) olsun. Malzeme listesinde artanı "artan ..." diye yaz. Adımların birinde kısaca şunu hatırlat: pişmiş yemek buzdolabında en fazla 2-3 gün bekler ve bir kereden fazla ısıtılmaz.`
     : tekMi
     ? `Kullanıcının elinde SADECE "${temiz}" var. "${temiz}" her tarifin ana malzemesi olsun. Bunun dışında yalnızca her evde bulunan temel malzemeleri (tuz, karabiber, pul biber, yağ, tereyağı, un, şeker, su, salça, sirke, limon, temel baharatlar) kullan; başka malzeme gerekiyorsa en fazla 2 tane olsun ve "eksik_malzemeler" listesine yaz. Birbirinden çok farklı TAM 3 tarif öner (farklı pişirme yöntemleri ve farklı öğünler; ${OGUNLER[tur] ? `hepsi şu kategoriden: ${tur}` : "örneğin biri kahvaltılık, biri ana yemek ya da atıştırmalık, biri farklı bir fikir"}).`
@@ -60,7 +66,7 @@ Sadece bilinen, gerçekten lezzetli, kafe ve evlerde yapılan içecekler öner; 
 SADECE geçerli bir JSON dizisi döndür. Her öğe şu alanlara sahip olsun:
 ${TARIF_SEMASI}
 Hepsi Türkçe olsun.` : `Sen deneyimli ve pratik bir Türk ev aşçısısın.
-Kullanıcının elindeki malzemeler: ${temiz}.${artan ? " (Bunlar evde olan diğer malzemeler; artanla uyanları kullanabilirsin.)" : ""}
+${kesfet ? "" : `Kullanıcının elindeki malzemeler: ${temiz}.`}${artan ? " (Bunlar evde olan diğer malzemeler; artanla uyanları kullanabilirsin.)" : ""}
 ${istek}
 ${tercihKurallari(tercih)}
 ${TURK_MUTFAGI}
@@ -68,7 +74,7 @@ ${KALITE}
 ${zevkNotu(begen, begenme)}
 ${acil.length ? `Şu malzemelerin son kullanma tarihi yaklaşıyor, bozulmadan değerlendirilmeli: ${acil.join(", ")}. Her tarifte bunlardan EN AZ birini mutlaka kullan.` : ""}
 ${onceki.length ? `Bu tarifleri daha önce önerdin, bunlardan FARKLI tarifler öner: ${onceki.join(", ")}.` : ""}
-${tekMi ? "3" : "Bu malzemelerle yapılabilecek 4"} tarif öner. Kısa ve öz yaz.
+${tekMi ? "3" : artan || kesfet ? "4" : "Bu malzemelerle yapılabilecek 4"} tarif öner. Kısa ve öz yaz.
 Tuz, yağ, su, karabiber, salça gibi temel mutfak malzemelerini her evde var say.
 SADECE geçerli bir JSON dizisi döndür. Her öğe şu alanlara sahip olsun:
 ${TARIF_SEMASI}
