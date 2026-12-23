@@ -11,7 +11,7 @@ import { sinirKontrol } from "./_limit.js";
 import { oku, yaz, sil, birKez, kumeEkle, kumeCikar, kume, depoHazir } from "./_depo.js";
 import crypto from "node:crypto";
 import webpush from "web-push";
-import { geminiGuvenli, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE, zevkNotu , dilIle } from "./_gemini.js";
+import { geminiGuvenli, geminiAkis, hataCevabi, tercihKurallari, temizListe, TARIF_SEMASI, TURK_MUTFAGI, KALITE, zevkNotu , dilIle } from "./_gemini.js";
 
 const DEGISIKLIK = {
   "kolay": "daha kolay ve daha az adımlı yap",
@@ -20,6 +20,22 @@ const DEGISIKLIK = {
   "hizli": "toplam süreyi olabildiğince kısalt",
   "vejetaryen": "vejetaryen yap (et, tavuk, balık yerine uygun alternatifler)"
 };
+
+// Akışlı cevap: yapay zekâ listenin her öğesini bitirdikçe telefona bir satır (NDJSON) gönderir
+async function akisGonder(res, ayar, { dogrula, satir, enFazla }) {
+  res.statusCode = 200;
+  res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("X-Accel-Buffering", "no");
+  const yaz = o => res.write(JSON.stringify(o) + "\n");
+  try {
+    await geminiAkis(ayar, { dogrula, yaz: n => yaz(satir(n)), enFazla });
+    yaz({ bitti: true });
+  } catch (e) {
+    yaz({ hata: (e && e.status && e.message) || "Yapay zekâ şu an cevap veremedi. Birazdan tekrar dene." });
+  }
+  return res.end();
+}
 
 // Yapay zekâ cevabını güvenli hale getirir (liste değilse listeye çevirir, bozuk tarifleri atar)
 const metinListesi = x => (Array.isArray(x) ? x : typeof x === "string" ? x.split(/[,\n;]/) : []).map(v => String(v ?? "").trim()).filter(Boolean).slice(0, 20);
@@ -371,6 +387,17 @@ SADECE şu JSON nesnesini döndür:
 Yemekler gerçek, bilinen yemekler olsun; tuhaf karışımlar uydurma.
 ${ramazan ? '"kahvalti" alanına sahur yemeğini, "aksam" alanına iftar yemeğini yaz, "ogle" alanını boş nesne bırak.' : ""}
 Hepsi Türkçe olsun.`;
+      if (b.akis) {
+        // Gün gün gelsin: önce 7 gün nesnesi, en sonda alışveriş nesnesi
+        const akisPrompt = prompt.replace(/SADECE şu JSON nesnesini döndür:\n\{"gunler": \[(.*)\], "alisveris": string listesi\}/s,
+          'SADECE bir JSON DİZİSİ döndür. Dizinin ilk 7 öğesi sırayla günler olsun, her biri şu biçimde: $1. Dizinin EN SON öğesi ayrı bir nesne olsun: {"alisveris": string listesi}.');
+        const gunDogru = n => !!(n && n.gun && (n.kahvalti || n.aksam));
+        return akisGonder(res, { parts: [{ text: akisPrompt }], temperature: 0.9, maxTokens: 4500 }, {
+          enFazla: 8,
+          dogrula: n => gunDogru(n) || (n && Array.isArray(n.alisveris)),
+          satir: n => Array.isArray(n.alisveris) && !n.gun ? { alisveris: metinListesi(n.alisveris) } : { gun: n }
+        });
+      }
       const menu = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.9, maxTokens: 4500 }, { dogrula: m => !!(m && Array.isArray(m.gunler) && m.gunler.length >= 5) });
       if (menu && typeof menu === "object") menu.ramazan = ramazan;
       return res.status(200).json({ menu });
@@ -449,10 +476,21 @@ Ayrıca 4 kısa ve pratik ipucu (su, uyku, hareket, yavaş yemek gibi) ve hafta 
 SADECE şu JSON nesnesini döndür:
 {"gunler":[{"gun":"Pazartesi","ogunler":[{"ogun":"Kahvaltı","ad":yemeğin adı,"porsiyon":ölçülü kısa açıklama (en fazla 12 kelime),"kalori":sayı,"gorsel":fotoğraf aramak için İngilizce 3-5 kelime}]}],"ipuclari":[string],"alisveris":[string]}
 Hepsi Türkçe olsun (gorsel hariç).`;
+      const gunTemizle = g => ({ gun: metin(g.gun, 12), ogunler: g.ogunler.slice(0, 5).map(o => ({ ogun: metin(o.ogun, 20), ad: metin(o.ad, 70), porsiyon: metin(o.porsiyon, 140), kalori: genc ? 0 : Math.max(0, Math.round(Number(o.kalori) || 0)), gorsel: metin(o.gorsel, 60) })).filter(o => o.ad) });
+      const listeTemizle = (x, n, u) => (Array.isArray(x) ? x : []).map(v => metin(v, u)).filter(Boolean).slice(0, n);
+      if (b.akis) {
+        const akisPrompt = prompt.replace(/SADECE şu JSON nesnesini döndür:\n\{"gunler":\[(.*)\],"ipuclari":\[string\],"alisveris":\[string\]\}/s,
+          'SADECE bir JSON DİZİSİ döndür. Dizinin ilk 7 öğesi sırayla günler olsun, her biri şu biçimde: $1. Dizinin EN SON öğesi ayrı bir nesne olsun: {"ipuclari":[string],"alisveris":[string]}.');
+        return akisGonder(res, { parts: [{ text: akisPrompt }], temperature: 0.8, maxTokens: 7000 }, {
+          enFazla: 8,
+          dogrula: n => !!(n && ((n.gun && Array.isArray(n.ogunler) && n.ogunler.length) || Array.isArray(n.ipuclari) || Array.isArray(n.alisveris))),
+          satir: n => n.gun ? { gun: gunTemizle(n), bilgi: { genc, kalori, hedef } } : { ipuclari: listeTemizle(n.ipuclari, 5, 160), alisveris: listeTemizle(n.alisveris, 20, 40) }
+        });
+      }
       const plan = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 0.8, maxTokens: 7000 }, { dogrula: m => !!(m && Array.isArray(m.gunler) && m.gunler.length >= 5 && m.gunler.every(g => Array.isArray(g.ogunler) && g.ogunler.length)) });
-      plan.gunler = plan.gunler.slice(0, 7).map(g => ({ gun: metin(g.gun, 12), ogunler: g.ogunler.slice(0, 5).map(o => ({ ogun: metin(o.ogun, 20), ad: metin(o.ad, 70), porsiyon: metin(o.porsiyon, 140), kalori: genc ? 0 : Math.max(0, Math.round(Number(o.kalori) || 0)), gorsel: metin(o.gorsel, 60) })).filter(o => o.ad) }));
-      plan.ipuclari = (Array.isArray(plan.ipuclari) ? plan.ipuclari : []).map(x => metin(x, 160)).filter(Boolean).slice(0, 5);
-      plan.alisveris = (Array.isArray(plan.alisveris) ? plan.alisveris : []).map(x => metin(x, 40)).filter(Boolean).slice(0, 20);
+      plan.gunler = plan.gunler.slice(0, 7).map(gunTemizle);
+      plan.ipuclari = listeTemizle(plan.ipuclari, 5, 160);
+      plan.alisveris = listeTemizle(plan.alisveris, 20, 40);
       plan.genc = genc; plan.kalori = kalori; plan.hedef = hedef;
       return res.status(200).json({ plan });
     }
