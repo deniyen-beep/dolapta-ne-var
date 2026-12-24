@@ -1083,6 +1083,26 @@
   .sebzebilgi summary{color:var(--primary);font-weight:600;cursor:pointer;padding:4px 0}
   .sebzebilgi ul{margin:6px 0 4px;padding-left:18px;color:var(--ink);line-height:1.55}
   .yedeknot{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#EEF5EA;color:#2F5A2B;font-size:14.5px;line-height:1.45}
+
+  /* Mutfak eşyaları */
+  .esec{font-weight:400;color:var(--muted)}
+  #eVar{width:100%;height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:400 16px var(--body)}
+  .ekart{display:flex;gap:12px;padding:12px;margin-top:10px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+  .efoto{flex:none;width:92px;height:92px;border-radius:14px;overflow:hidden;background:var(--soft,#FBF1EC)}
+  .efoto img{width:100%;height:100%;object-fit:cover;display:block}
+  .efoto .me{display:block;width:100%;height:100%}
+  .ebilgi{flex:1;min-width:0}
+  .ebilgi b{display:block;font:600 17px var(--head);line-height:1.25}
+  .eust{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .efiyat{font-weight:700;color:var(--primary)}
+  .eetiket{font-size:12.5px;padding:2px 8px;border-radius:999px;background:var(--bordo-acik,#F8E9E6);color:var(--primary)}
+  .ebilgi p{margin:4px 0;font-size:14.5px;line-height:1.45;color:var(--ink)}
+  .ebilgi .eipucu{color:var(--muted)}
+  .eal{display:flex;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap}
+  .ebul{display:inline-block;padding:8px 14px;border-radius:12px;background:var(--primary);color:var(--primary-ink);font-weight:600;text-decoration:none;font-size:14.5px}
+  .ealbum{margin-top:24px}
+  .ealbum summary{font-weight:600;cursor:pointer;padding:6px 0}
+  .ealbum #albumSay{font-weight:400;color:var(--muted)}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1473,14 +1493,38 @@
     <div id="icIc"></div>
   </div>
 </div>
-<div id="rozetler" class="sheet" hidden role="dialog" aria-label="Mutfağım">
+<div id="rozetler" class="sheet" hidden role="dialog" aria-label="Mutfak eşyaları">
   <div class="sheetin">
-    <div class="sheethead"><b>Mutfağım</b><button class="x" type="button" id="rozetX" aria-label="Kapat">✕</button></div>
-    <div id="istatistik"></div>
-    <p class="plabel" style="margin-top:22px">📸 Yemek albümüm <span id="albumSay" style="font-weight:400;color:var(--muted)"></span></p>
-    <div class="album" id="album"></div>
-    <p class="plabel" style="margin-top:22px">Rozetler <span id="rozetSay" style="font-weight:400;color:var(--muted)"></span></p>
-    <div class="rozetgrid" id="rozetGrid"></div>
+    <div class="sheethead"><b>Mutfak eşyaları</b><button class="x" type="button" id="rozetX" aria-label="Kapat">✕</button></div>
+    <p class="hint" style="margin:0 0 6px">Ne istediğini seç, mutfağına alabileceğin eşyaları önereyim.</p>
+    <p class="plabel">Ne arıyorsun? <small class="esec">(birden fazla seçebilirsin)</small></p>
+    <div class="opts" id="eNe">
+      <button type="button" class="opt" data-ne="kolay">Pişirmeyi kolaylaştıran</button>
+      <button type="button" class="opt" data-ne="pratik">Küçük pratik aletler</button>
+      <button type="button" class="opt" data-ne="tatli">Tatlı ve hamur işi</button>
+      <button type="button" class="opt" data-ne="kahvalti">Kahvaltı</button>
+      <button type="button" class="opt" data-ne="kahve">Kahve ve çay</button>
+      <button type="button" class="opt" data-ne="saglikli">Sağlıklı pişirme</button>
+      <button type="button" class="opt" data-ne="duzen">Saklama ve düzen</button>
+      <button type="button" class="opt" data-ne="ilk">İlk mutfağım</button>
+      <button type="button" class="opt" data-ne="hediye">Hediye</button>
+    </div>
+    <p class="plabel">Bütçen</p>
+    <div class="opts" id="eButce">
+      <button type="button" class="opt on" data-butce="">Fark etmez</button>
+      <button type="button" class="opt" data-butce="500">500 ₺'ye kadar</button>
+      <button type="button" class="opt" data-butce="1500">500-1.500 ₺</button>
+      <button type="button" class="opt" data-butce="3000">1.500-3.000 ₺</button>
+      <button type="button" class="opt" data-butce="7500">3.000-7.500 ₺</button>
+      <button type="button" class="opt" data-butce="7500+">7.500 ₺ üzeri</button>
+    </div>
+    <p class="plabel">Evinde zaten olanlar <small class="esec">(isteğe bağlı)</small></p>
+    <input type="text" id="eVar" maxlength="160" placeholder="örn. airfryer, blender, tost makinesi" autocomplete="off">
+    <button class="go" id="eGo" type="button" style="margin-top:14px">Bana öner</button>
+    <div id="eOut"></div>
+    <div id="eListeKutu" hidden><p class="plabel" style="margin-top:22px">⭐ İstek listem</p><div id="eListe"></div></div>
+    <details class="ealbum"><summary>📸 Yemek albümüm <span id="albumSay"></span></summary><div class="album" id="album"></div></details>
+    <div id="istatistik" hidden></div><span id="rozetSay" hidden></span><div id="rozetGrid" hidden></div>
   </div>
 </div>
 <div class="albumbak" id="albumBak" hidden role="dialog" aria-label="Fotoğraf"></div>
@@ -1494,7 +1538,7 @@
   <button type="button" data-git="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13.5A4 4 0 1 1 9.5 6a4 4 0 0 1 5 0A4 4 0 1 1 17 13.5V19H7z"/><path d="M7 16h10"/></svg><span>Tarifler</span></button>
   <button type="button" class="arti" data-git="ekle" aria-label="Malzeme ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>
   <button type="button" data-git="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h.01M12 14h.01M16 14h.01"/></svg><span>Planlar</span></button>
-  <button type="button" id="rozetBtn" data-git="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Mutfağım</span></button>
+  <button type="button" id="rozetBtn" data-git="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h2M20 10h2M9 6.5c0-1 .8-1.5.8-2.5M14 6.5c0-1 .8-1.5.8-2.5"/></svg><span>Eşyalar</span></button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="saatler" id="saatler" aria-live="polite"></div>
@@ -1641,6 +1685,7 @@ const EN = {
   "Görünüm":"View","Artır":"Increase","Azalt":"Decrease","Pişirme modu":"Cooking mode","Bir şey sor…":"Ask something…","Şefe sor…":"Ask the chef…","Uygulamayı tanı":"Get to know the app","Buzdolabını aç":"Open the fridge","Karışık":"Mixed","Sesle ekle":"Add by voice","Ekle":"Add","Birim":"Unit","Gece modu":"Dark mode","Gündüz modu":"Light mode","Rozetlerim":"My badges","Favori":"Favorite","Zamanlayıcılar":"Timers","Kapat ":"Close",
   "Bağlantı koptu. İnternetini kontrol et; işlem sürerken uygulamadan çıkma ve tekrar dene.":"Connection lost. Check your internet; don't leave the app while it's working, then try again.","Bağlantı hatası, internetini kontrol et.":"Connection error, check your internet.","Bağlantı hatası, tekrar dene.":"Connection error, try again.","Yapay zekâ şu an cevap veremedi. Birazdan tekrar dene.":"The AI couldn't answer right now. Try again in a moment.","Yapay zekânın cevabı eksik geldi, tekrar dene.":"The AI's answer was incomplete, try again.","Fotoğraf okunamadı, tekrar dene.":"Couldn't read the photo, try again.","Fiş okunamadı, tekrar dene.":"Couldn't read the receipt, try again.",
   "= 1 porsiyon (elma, portakal, mandalina, muz, armut)":"= 1 portion (apple, orange, tangerine, banana, pear)","1 meyve":"1 fruit","1 kase salata":"1 bowl of salad","= 1 porsiyon (çoban salatası, mevsim salatası)":"= 1 portion (shepherd's salad, green salad)","Yarım tabak sebze yemeği":"Half a plate of cooked vegetables","= 1 porsiyon (taze fasulye, ıspanak, türlü, karnıyarık, kabak yemeği)":"= 1 portion (green beans, spinach, vegetable stew, stuffed eggplant, zucchini)","Söğüş":"Sliced raw veg","(domates, salatalık, biber) = 1 porsiyon":"(tomato, cucumber, pepper) = 1 portion","Mercimek, nohut, kuru fasulye":"Lentils, chickpeas, beans","günde sadece 1 porsiyon sayılır":"count as only 1 portion a day","Bugünün tarifi hazırlanıyor":"Preparing today's recipe","İnternet zayıf olduğu için sana dengeli hazır bir program seçtim. İstersen biraz sonra":"Your connection was weak, so I picked a balanced ready-made plan for you. Later you can tap","'ya basıp kişisel programını al.":" to get your personal plan.",
+  "Eşyalar":"Kitchen","Mutfak eşyaları":"Kitchen items","Ne istediğini seç, mutfağına alabileceğin eşyaları önereyim.":"Pick what you want and I'll suggest things for your kitchen.","Ne arıyorsun?":"What are you looking for?","(birden fazla seçebilirsin)":"(pick as many as you like)","Pişirmeyi kolaylaştıran":"Make cooking easier","Küçük pratik aletler":"Small handy tools","Tatlı ve hamur işi":"Baking","Kahve ve çay":"Coffee and tea","Sağlıklı pişirme":"Healthy cooking","Saklama ve düzen":"Storage and order","İlk mutfağım":"My first kitchen","Hediye":"Gift","Bütçen":"Your budget","Fark etmez":"Any","500 ₺'ye kadar":"Up to 500 ₺","7.500 ₺ üzeri":"Over 7,500 ₺","Evinde zaten olanlar":"What you already have","(isteğe bağlı)":"(optional)","örn. airfryer, blender, tost makinesi":"e.g. air fryer, blender, toaster","Bana öner":"Suggest for me","Yeniden öner":"Suggest again","↻ Başka öner":"↻ Suggest others","⭐ İstek listem":"⭐ My wish list","Fiyatları gör":"See prices","⭐ Listeme ekle":"⭐ Add to my list","✓ Listende":"✓ In your list","Listeden çıkar":"Remove from list","Senin için seçiyorum":"Picking for you","Birkaç saniye sürer.":"Takes a few seconds.","📸 Yemek albümüm":"📸 My food album","⭐ İstek listene eklendi":"⭐ Added to your wish list",
   // Diyet, takip, artanı değerlendir, keşfet
   "Diyet planım":"My diet plan","Formu doldur, 7 günlük program hazırlayayım":"Fill in the form, I'll make a 7-day plan","Artanı değerlendir":"Use up leftovers","Dünden kalan yemeği yeni bir tarife çevirelim, çöpe gitmesin.":"Turn yesterday's leftovers into a new dish instead of throwing them away.","haşlanmış tavuk":"boiled chicken","patates püresi":"mashed potatoes","kıymalı sos":"meat sauce","bayat ekmek":"stale bread","Ne kadar var?":"How much is there?","Virgülle birden fazla yazabilirsin. Miktarını yazmak için malzemeye dokun.":"Separate items with commas. Tap an ingredient to set the amount.","🥗 Diyet planım":"🥗 My diet plan","Formu doldur, sana özel 7 günlük beslenme programı hazırlayayım. Sevmediklerini hiç koymam.":"Fill in the form and I'll make a 7-day eating plan just for you. I'll never include what you don't like.","Bilgilerim":"My details","Yaşın":"Your age","Boyun (cm)":"Height (cm)","Kilon (kg)":"Weight (kg)","Cinsiyet":"Sex","Kadın":"Female","Erkek":"Male","Hedefin ne?":"What's your goal?","Sağlıklı beslenmek":"Eat healthy","Kilo vermek":"Lose weight","Kilomu korumak":"Keep my weight","Kilo almak":"Gain weight","Gün içinde ne kadar hareketlisin?":"How active are you during the day?","Az (genelde oturuyorum)":"Low (mostly sitting)","Orta (yürüyorum)":"Medium (I walk)","Çok (spor yapıyorum)":"High (I do sports)","Ara öğün":"Snack","İstemem":"None","1 tane":"1","2 tane":"2","Sevdiğin yiyecekler":"Foods you like","Sevmediğin / yemediğin şeyler":"Foods you don't like / don't eat","Alerjin var mı?":"Any allergies?","Günlük hedefin yaklaşık":"Your daily target is about","Programımı hazırla":"Make my plan","Yeni program hazırla":"Make a new plan","Bu program genel bir öneridir, tıbbi tavsiye değildir. Bir hastalığın varsa, hamileysen ya da ilaç kullanıyorsan önce doktoruna danış.":"This plan is general advice, not medical advice. If you have an illness, are pregnant or take medication, ask your doctor first.","📊 Bugünkü takibim":"📊 Today's tracking","Su":"Water","Sebze ve meyve":"Fruit and vegetables","Hareket":"Activity","Hangi yemekler sayılır?":"What counts?","Patates ve meyve suyu sayılmaz":"Potatoes and fruit juice don't count","Süre seç":"Pick time","Bugün ne kadar hareket ettin?":"How long were you active today?","(yürüyüş, oyun, spor, dans…)":"(walking, playing, sports, dancing…)","Saat":"Hours","Dakika":"Minutes","Sıfırla":"Reset","Bugünkü kilon (isteğe bağlı)":"Today's weight (optional)","Büyüme çağında kilo her hafta değişir, bu normal. Burada kiloyu değil, seni güçlü yapan alışkanlıkları takip ediyoruz. 💪":"While you're growing, weight changes every week and that's normal. Here we track the habits that make you strong, not your weight. 💪","Her daire o gün tuttuğun hedef sayısı (en fazla 3).":"Each circle shows how many goals you hit that day (up to 3).","Bu hafta":"This week","Programın hazırlanıyor":"Making your plan","İlk gün birkaç saniyede gelir, diğerleri arkasından.":"The first day arrives in a few seconds, the rest follow.","Senin programın":"Your plan","💡 İpuçları":"💡 Tips","Bu hafta alınacaklar":"To buy this week","Fotoğrafla malzeme ekle":"Add ingredients with a photo","Ana sayfaya dön":"Back to home","örn. dünden pilav kaldı":"e.g. leftover rice from yesterday","Ne arttı?":"What's left over?","örn. 25":"e.g. 25","örn. 165":"e.g. 165","örn. 70":"e.g. 70","örn. tavuk, yoğurt, mercimek, muz":"e.g. chicken, yogurt, lentils, banana","örn. patlıcan, balık, bamya":"e.g. eggplant, fish, okra","örn. fındık, laktoz (yoksa boş bırak)":"e.g. hazelnuts, lactose (leave empty if none)","Su artır":"Add water","Sebze ve meyve artır":"Add fruit and vegetables","Su azalt":"Less water","Sebze ve meyve azalt":"Less fruit and vegetables","örn. 70,5":"e.g. 70.5","Elindekilerle yapalım mı?":"Cook with what you have?","Bunlarla bul":"Find with these","Elinde başka malzeme var mı?":"Have other ingredients?","Ekle, dolabındakilerle yapabileceğin tarifleri bulayım.":"Add them and I'll find recipes you can make.","Malzemelerimi ekle":"Add my ingredients","İnternet bağlantın zayıf. Biraz sonra tekrar dene.":"Your connection is weak. Try again in a moment.",
 };
@@ -1656,6 +1701,7 @@ Object.assign(EN, {
 // Sayı ve isim içeren yazılar
 const EN_AY = { "Ocak":"January","Şubat":"February","Mart":"March","Nisan":"April","Mayıs":"May","Haziran":"June","Temmuz":"July","Ağustos":"August","Eylül":"September","Ekim":"October","Kasım":"November","Aralık":"December" };
 const EN_DESEN = [
+  [/^Sana (\d+) öneri$/, "$1 ideas for you"],
   [/^Günlük yaklaşık (\d+) kcal\. Bir yemeğe dokun, tarifini açayım\.$/, "About $1 kcal a day. Tap a meal to open its recipe."],
   [/^Bugünün (.+) önerileri$/, (m, a) => `Today's ${({"kahvaltı":"breakfast","öğle yemeği":"lunch","akşam yemeği":"dinner","tatlılar":"dessert","atıştırmalık":"snack"})[a] || a} ideas`],
   [/^Artan (.+) için (\d+) tarif$/, "$2 recipes for leftover $1"],
@@ -3488,6 +3534,91 @@ $("#artanForm").addEventListener("submit", e => {
 });
 $("#artanHizli").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("#artanIn").value = b.textContent; $("#artanForm").requestSubmit(); });
 
+
+// --- Mutfak eşyaları önerici ---
+let esyaSon = [];
+let esyaListe = []; try { esyaListe = JSON.parse(localStorage.getItem("esyaListe") || "[]"); } catch(e) {}
+const esyaKaydet = () => { try { localStorage.setItem("esyaListe", JSON.stringify(esyaListe)); } catch(e) {} };
+$("#eNe").addEventListener("click", e => { const b = e.target.closest(".opt"); if (b) b.classList.toggle("on"); });
+$("#eButce").addEventListener("click", e => { const b = e.target.closest(".opt"); if (!b) return; $("#eButce").querySelectorAll(".opt").forEach(x => x.classList.toggle("on", x === b)); });
+// Yapay zekâ cevap vermezse kullanılan hazır liste: [ad, fiyat, en düşük fiyat, kategoriler, neden, görsel]
+const ESYA_YEDEK = [
+  ["Döküm tava", "900-1.800 ₺", 900, "kolay ilk saglikli", "Isıyı eşit dağıtır; et, omlet ve sebze sotede yapıştırmaz, ömür boyu kullanılır.", "cast iron pan"],
+  ["El blenderı seti", "1.200-2.500 ₺", 1200, "kolay pratik tatli", "Çorba, sos, smoothie ve krema için tek alet yeter; az yer kaplar.", "hand blender"],
+  ["Cam saklama kabı seti", "400-900 ₺", 400, "duzen ilk saglikli", "Artan yemekleri sağlıklı saklar, fırına ve mikrodalgaya girer.", "glass food containers"],
+  ["Mutfak tartısı", "250-600 ₺", 250, "tatli saglikli pratik", "Kek ve kurabiyede ölçüleri tam tutturursun; porsiyon kontrolüne de yardım eder.", "kitchen scale"],
+  ["Silikon spatula seti", "150-400 ₺", 150, "tatli pratik ilk", "Kaseyi tertemiz sıyırır, yapışmaz tavaları çizmez.", "silicone spatula"],
+  ["Airfryer", "2.500-6.000 ₺", 2500, "saglikli kolay", "Çok az yağla patates, tavuk ve sebze kızartır; fırından hızlı ısınır.", "air fryer"],
+  ["Mikser (el tipi)", "800-1.800 ₺", 800, "tatli kahvalti", "Kek, krema ve pankek hamurunu dakikalar içinde çırpar.", "hand mixer"],
+  ["Sebze doğrayıcı", "300-800 ₺", 300, "kolay pratik saglikli", "Soğan, domates ve salatalığı saniyeler içinde eşit doğrar, gözün yaşarmaz.", "vegetable chopper"],
+  ["Kek ve fırın kalıbı seti", "400-900 ₺", 400, "tatli ilk", "Kek, börek ve fırın yemekleri için farklı boylarda kalıplar.", "baking pans"],
+  ["Tost makinesi", "900-2.000 ₺", 900, "kahvalti pratik", "Kahvaltıda ve akşam atıştırmalığında 3 dakikada çıtır tost.", "sandwich maker"],
+  ["French press", "300-700 ₺", 300, "kahve hediye", "Elektrik istemeden güzel bir filtre kahve ya da demlik çay yapar.", "french press coffee"],
+  ["Çay makinesi", "1.500-3.500 ₺", 1500, "kahve kahvalti", "Çayı kendisi demler ve sıcak tutar, kahvaltıyı kolaylaştırır.", "tea kettle"],
+  ["Baharat düzenleyici", "250-700 ₺", 250, "duzen hediye", "Baharatlar tek bakışta bulunur, dolap düzenli olur.", "spice rack"],
+  ["Kaliteli şef bıçağı", "600-1.500 ₺", 600, "kolay ilk hediye", "Keskin bir bıçak doğramayı hem hızlı hem güvenli yapar.", "chef knife"],
+  ["Düdüklü tencere", "1.800-4.000 ₺", 1800, "kolay ilk saglikli", "Kuru fasulye, nohut ve eti üçte bir sürede pişirir.", "pressure cooker"],
+  ["Yumurta haşlama makinesi", "400-900 ₺", 400, "kahvalti pratik", "Kayısı kıvamı ya da katı, yumurtayı tam istediğin gibi haşlar.", "egg cooker"],
+  ["Kesme tahtası seti", "300-800 ₺", 300, "ilk duzen", "Et ve sebze için ayrı tahta, mutfak hijyenini kolaylaştırır.", "cutting boards"],
+  ["Buzdolabı düzenleyici kutular", "300-800 ₺", 300, "duzen", "Dolabın içi düzenli olur, ne kaldığını hemen görürsün.", "fridge organizer"],
+];
+function esyaYedek(ne, butce){
+  const ust = { "500": 500, "1500": 1500, "3000": 3000, "7500": 7500 }[butce], alt = { "1500": 500, "3000": 1500, "7500": 3000, "7500+": 7500 }[butce] || 0;
+  let l = ESYA_YEDEK.filter(x => (!ne.length || ne.some(n => x[3].includes(n))) && (!ust || x[2] <= ust) && x[2] >= alt * 0.6);
+  if (l.length < 4) l = ESYA_YEDEK.filter(x => !ust || x[2] <= ust);
+  return l.sort(() => Math.random() - .5).slice(0, 6).map(x => ({ ad: x[0], fiyat: x[1], etiket: "", neden: x[4], ipucu: "", arama: x[0], gorsel: x[5] }));
+}
+function esyaKart(o, i, liste){
+  const kayitli = esyaListe.some(x => x.ad === o.ad);
+  return `<div class="ekart" data-i="${i}" data-l="${liste ? 1 : 0}">
+    <div class="efoto"><span class="me bekle"></span></div>
+    <div class="ebilgi"><b>${esc(o.ad)}</b>
+      <div class="eust">${o.fiyat ? `<span class="efiyat">${esc(o.fiyat)}</span>` : ""}${o.etiket ? `<span class="eetiket">${esc(o.etiket)}</span>` : ""}</div>
+      ${o.neden ? `<p>${esc(o.neden)}</p>` : ""}${o.ipucu ? `<p class="eipucu">💡 ${esc(o.ipucu)}</p>` : ""}
+      <div class="eal"><a class="ebul" href="https://www.akakce.com/arama/?q=${encodeURIComponent(o.arama || o.ad)}" target="_blank" rel="noopener">Fiyatları gör</a>
+      <button type="button" class="linkbtn" data-ekaydet>${liste ? "Listeden çıkar" : kayitli ? "✓ Listende" : "⭐ Listeme ekle"}</button></div>
+    </div></div>`;
+}
+function esyaFotolar(kutu, l){
+  kutu.querySelectorAll(".ekart").forEach(async k => {
+    const o = l[+k.dataset.i]; const f = await fotoAl(o.gorsel || o.ad);
+    const yer = k.querySelector(".efoto"); if (!yer || !k.isConnected) return;
+    if (f && (f.kucuk || f.url)) yer.innerHTML = `<img src="${esc(f.kucuk || f.url)}" alt="" loading="lazy">`;
+    else yer.querySelector(".me").classList.add("bos");
+  });
+}
+function esyaListeCiz(){
+  $("#eListeKutu").hidden = !esyaListe.length;
+  $("#eListe").innerHTML = esyaListe.map((o, i) => esyaKart(o, i, true)).join("");
+  esyaFotolar($("#eListe"), esyaListe);
+}
+$("#eGo").addEventListener("click", async () => {
+  const ne = [...$("#eNe").querySelectorAll(".opt.on")].map(b => b.dataset.ne);
+  const butce = ($("#eButce").querySelector(".opt.on") || {}).dataset?.butce || "";
+  const mevcut = $("#eVar").value.split(/[,\n]+/).map(x => x.trim()).filter(Boolean);
+  const btn = $("#eGo"), out = $("#eOut");
+  btn.disabled = true;
+  out.innerHTML = `<div class="status"><div class="spin"></div><p>Senin için seçiyorum<br><small>Birkaç saniye sürer.</small></p></div>`;
+  let l;
+  try {
+    const d = await api("/api/sef", { islem: "esya", ne, butce, mevcut, haric: esyaSon.map(x => x.ad) });
+    l = d.oneriler && d.oneriler.length ? d.oneriler : esyaYedek(ne, butce);
+  } catch(_) { l = esyaYedek(ne, butce); }
+  esyaSon = l;
+  out.innerHTML = `<p class="lead" style="margin-top:18px">Sana ${l.length} öneri</p>` + l.map((o, i) => esyaKart(o, i, false)).join("") + `<button class="ghost wide" id="eBaska" type="button">↻ Başka öner</button>`;
+  esyaFotolar(out, l);
+  btn.disabled = false; btn.textContent = "Yeniden öner";
+  out.querySelector(".lead").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("#rozetler").addEventListener("click", e => {
+  if (e.target.id === "eBaska") { $("#eGo").click(); return; }
+  const b = e.target.closest("[data-ekaydet]"); if (!b) return;
+  const k = b.closest(".ekart"), liste = k.dataset.l === "1", o = (liste ? esyaListe : esyaSon)[+k.dataset.i];
+  if (liste) { esyaListe = esyaListe.filter(x => x.ad !== o.ad); esyaKaydet(); esyaListeCiz(); return; }
+  if (!esyaListe.some(x => x.ad === o.ad)) { esyaListe.unshift(o); esyaListe = esyaListe.slice(0, 30); esyaKaydet(); toast("<span>⭐ İstek listene eklendi</span>"); }
+  b.textContent = "✓ Listende"; esyaListeCiz();
+});
+
 // --- Gece modu ---
 (function(){
   const kok = document.documentElement, btn = $("#themeBtn");
@@ -3761,7 +3892,7 @@ function olay(tur, deger){
   const yeni = ROZETLER.filter(r => !rv.kazanilan.includes(r.id) && r.v() >= r.hedef);
   yeni.forEach(r => rv.kazanilan.push(r.id));
   try { localStorage.setItem("rozetVeri", JSON.stringify(rv)); } catch(e) {}
-  if (yeni.length) toast(`${emo(yeni[0].emo)}<span>Yeni rozet: <b>${esc(yeni[0].ad)}</b></span>`);
+  // Rozetler kaldırıldı: bildirim gösterilmez
 }
 function renderRozetler(){
   $("#rozetSay").textContent = `${rv.kazanilan.length} / ${ROZETLER.length}`;
@@ -3770,7 +3901,7 @@ function renderRozetler(){
     return `<div class="rozet ${var_ ? "var" : ""}"><span class="re">${emo(r.emo)}</span><b>${esc(r.ad)}</b><small>${var_ ? "Kazandın" : esc(r.acik) + (r.hedef > 1 ? ` (${v}/${r.hedef})` : "")}</small></div>`;
   }).join("");
 }
-$("#rozetBtn").addEventListener("click", () => { renderRozetler(); $("#rozetler").hidden = false; });
+$("#rozetBtn").addEventListener("click", () => { esyaListeCiz(); $("#rozetler").hidden = false; });
 $("#rozetX").addEventListener("click", () => { $("#rozetler").hidden = true; });
 $("#rozetler").addEventListener("click", e => { if (e.target.id === "rozetler") $("#rozetler").hidden = true; });
 

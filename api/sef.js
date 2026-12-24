@@ -1,4 +1,5 @@
 // Şef servisi: tarif hakkında soru, tarifi değiştirme, haftalık menü, menüden tam tarif
+// POST { islem: "esya", ne: [..], butce, mevcut, haric }  → mutfak eşyası önerileri
 // POST { islem: "sor" | "degistir" | "menu" | "diyet" | "menuYemek" | "detay" | "sofra" | "asistan" | "neyesem" | "parti", ... }
 // GET  ?islem=gunun  → günün tarifi (herkese aynı, gün boyu önbellekte)
 // GET  ?islem=tarif&id=ab12cd34  → paylaşılan tarif (POST islem "paylas" ile kaydedilir)
@@ -340,6 +341,36 @@ async function handler(req, res) {
   const b = req.body || {};
 
   try {
+    if (b.islem === "esya") {
+      const sinir = sinirKontrol(req, "esya", 25, 6);
+      if (sinir) return res.status(429).json({ hata: sinir });
+      const NE = { "kolay": "yemek pişirmeyi kolaylaştıran ve hızlandıran şeyler", "tatli": "tatlı, kek ve hamur işi yapmak için", "kahve": "kahve ve çay keyfi için", "saglikli": "sağlıklı ve az yağlı pişirmek için", "kahvalti": "kahvaltı hazırlamak için", "duzen": "saklama, düzen ve dolap organizasyonu için", "ilk": "yeni bir eve taşınan birinin ilk mutfağı için temel şeyler", "pratik": "küçük, pratik ve akıllıca mutfak aletleri", "hediye": "birine hediye edilebilecek şık mutfak eşyaları" };
+      const BUTCE = { "500": "en fazla 500 TL", "1500": "500 ile 1.500 TL arası", "3000": "1.500 ile 3.000 TL arası", "7500": "3.000 ile 7.500 TL arası", "7500+": "7.500 TL ve üzeri" };
+      const ne = temizListe(b.ne, 9).filter(x => NE[x]);
+      const butce = BUTCE[b.butce] || "";
+      const mevcut = temizListe(b.mevcut, 15, 40);
+      const haric = temizListe(b.haric, 30, 60);
+      const prompt = `Sen Türkiye'de yaşayan, mutfak eşyalarını çok iyi bilen, dürüst bir alışveriş danışmanısın.
+Kullanıcı mutfağına bir şeyler almak istiyor.
+${ne.length ? `Aradığı: ${ne.map(x => NE[x]).join("; ")}.` : "Özel bir isteği yok; çoğu evde işe yarayan, çok kullanılan şeyler öner."}
+${butce ? `Her önerinin fiyatı ${butce} olsun, bütçenin dışına ÇIKMA.` : "Bütçe belirtilmedi; ucuzdan pahalıya farklı fiyatlarda öner."}
+${mevcut.length ? `Bunlar zaten evinde VAR, bunları ve aynı işi gören şeyleri önerme: ${mevcut.join(", ")}.` : ""}
+${haric.length ? `Bunları daha önce önerdin, tekrar önerme: ${haric.join(", ")}.` : ""}
+6 öneri ver. Kurallar:
+- Gerçekten işe yarayan, sık kullanılacak, Türkiye'de kolayca bulunan şeyler öner. Bir kere kullanılıp dolapta kalacak gereksiz aletler önerme.
+- Ürün adları NET ve MARKASIZ olsun (ör. "döküm tava", "el blenderı seti", "cam saklama kabı seti").
+- 6 öneri birbirinden farklı türde olsun.
+- Fiyatlar 2026 Türkiye fiyatlarıyla yaklaşık ve gerçekçi olsun.
+- "neden" kısmında bunun ne işe yaradığını ve hangi yemeklerde kolaylık sağladığını 1-2 kısa, samimi cümleyle anlat.
+SADECE geçerli bir JSON dizisi döndür. Her öğe: {"ad": ürün adı (en fazla 6 kelime), "fiyat": "600-900 ₺" gibi aralık, "etiket": "Çok kullanılır"|"Bütçe dostu"|"Zaman kazandırır"|"Sağlıklı"|"Uzun ömürlü"|"Pratik", "neden": 1-2 cümle, "ipucu": alırken nelere dikkat etmeli (1 kısa cümle), "arama": online mağazada aranacak 2-4 kelime, "gorsel": Unsplash'te fotoğraf bulmak için 2-3 kelimelik İNGİLİZCE ürün adı (ör. "cast iron pan")}
+Hepsi Türkçe olsun.`;
+      const liste = await geminiGuvenli({ parts: [{ text: prompt }], temperature: 1.0, maxTokens: 3000 }, { dogrula: m => Array.isArray(m) && m.some(x => x && x.ad), sure: 40000 });
+      const k = (v, n) => String(v ?? "").replace(/[<>]/g, "").trim().slice(0, n);
+      const ETIKET = ["Çok kullanılır", "Bütçe dostu", "Zaman kazandırır", "Sağlıklı", "Uzun ömürlü", "Pratik"];
+      const oneriler = liste.filter(x => x && x.ad).slice(0, 8).map(x => ({ ad: k(x.ad, 60), fiyat: k(x.fiyat, 30), etiket: ETIKET.includes(x.etiket) ? x.etiket : "", neden: k(x.neden, 300), ipucu: k(x.ipucu, 200), arama: k(x.arama || x.ad, 60), gorsel: k(x.gorsel, 50) }));
+      return res.status(200).json({ oneriler });
+    }
+
     if (b.islem === "sor") {
       const sinir = sinirKontrol(req, "sef", 40, 8);
       if (sinir) return res.status(429).json({ hata: sinir });
