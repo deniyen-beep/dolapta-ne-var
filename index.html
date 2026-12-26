@@ -1103,6 +1103,27 @@
   .ealbum{margin-top:24px}
   .ealbum summary{font-weight:600;cursor:pointer;padding:6px 0}
   .ealbum #albumSay{font-weight:400;color:var(--muted)}
+
+  /* Ürün puanı */
+  .tarasec{display:block;width:100%;text-align:left;margin-top:10px;padding:16px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);cursor:pointer;font-family:var(--body)}
+  .tarasec b{display:block;font:600 17px var(--head)}
+  .tarasec small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+  .ufoto{flex:none;width:62px;height:62px;border-radius:12px;object-fit:contain;background:#fff}
+  .umarka{display:block;color:var(--muted);font-size:13.5px}
+  .upuanyazi{margin:4px 0 0;font-weight:600}
+  .kupkutu{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft,#FBF1EC)}
+  .kupler{flex:none;display:grid;grid-template-columns:repeat(4,16px);gap:4px}
+  .kupler i{display:block;width:16px;height:16px;border-radius:3px;background:#fff;border:1px solid #E2D6CF;box-shadow:inset -2px -2px 0 rgba(0,0,0,.06)}
+  .kupkutu p{margin:0}.kupkutu small{display:block;color:var(--muted);font-size:13px}
+  .bliste{list-style:none;margin:6px 0 0;padding:0}
+  .bsatir{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .bad{flex:1;font-weight:600}
+  .bdeger{font-variant-numeric:tabular-nums}
+  .bsev{min-width:52px;text-align:center;font-size:13px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--soft,#FBF1EC)}
+  .bsatir.az .bsev{background:#E3F1E4;color:#2E6B39}.bsatir.orta .bsev{background:#FBEBD0;color:#8A5410}.bsatir.cok .bsev{background:#F7DAD6;color:#9A2D22}
+  .bkucuk{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 4px;color:var(--muted);font-size:14px}.bkucuk b{color:var(--ink)}
+  .icnotu{margin:10px 0 0;font-size:14.5px;line-height:1.45}
+  .altkutu{margin-top:16px}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1177,7 +1198,7 @@
 
     <button type="button" class="ictara" id="icTara">
       <span class="icikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
-      <span class="icyazi"><b>İçindekileri tara</b><small>Paketin arkasını çek, sağlıklı mı öğren</small></span>
+      <span class="icyazi"><b>Ürünü tara</b><small>Barkodu okut: puanı, şekeri ve evde yapabileceğin sağlıklı hali</small></span>
       <span class="icok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
     <input type="file" id="icFile" accept="image/*" capture="environment" hidden>
@@ -1489,8 +1510,9 @@
 
 <div id="icSonuc" class="sheet" hidden role="dialog" aria-label="İçindekiler">
   <div class="sheetin">
-    <div class="sheethead"><b>İçindekiler</b><button class="x" type="button" id="icX" aria-label="Kapat">✕</button></div>
+    <div class="sheethead"><b id="icBaslik">Ürünü tara</b><button class="x" type="button" id="icX" aria-label="Kapat">✕</button></div>
     <div id="icIc"></div>
+    <input type="file" id="saglikFile" accept="image/*" capture="environment" hidden>
   </div>
 </div>
 <div id="rozetler" class="sheet" hidden role="dialog" aria-label="Mutfak eşyaları">
@@ -1688,6 +1710,7 @@ const EN = {
   "Eşyalar":"Kitchen","Mutfak eşyaları":"Kitchen items","Ne istediğini seç, mutfağına alabileceğin eşyaları önereyim.":"Pick what you want and I'll suggest things for your kitchen.","Ne arıyorsun?":"What are you looking for?","(birden fazla seçebilirsin)":"(pick as many as you like)","Pişirmeyi kolaylaştıran":"Make cooking easier","Küçük pratik aletler":"Small handy tools","Tatlı ve hamur işi":"Baking","Kahve ve çay":"Coffee and tea","Sağlıklı pişirme":"Healthy cooking","Saklama ve düzen":"Storage and order","İlk mutfağım":"My first kitchen","Hediye":"Gift","Bütçen":"Your budget","Fark etmez":"Any","500 ₺'ye kadar":"Up to 500 ₺","7.500 ₺ üzeri":"Over 7,500 ₺","Evinde zaten olanlar":"What you already have","(isteğe bağlı)":"(optional)","örn. airfryer, blender, tost makinesi":"e.g. air fryer, blender, toaster","Bana öner":"Suggest for me","Yeniden öner":"Suggest again","↻ Başka öner":"↻ Suggest others","⭐ İstek listem":"⭐ My wish list","Fiyatları gör":"See prices","⭐ Listeme ekle":"⭐ Add to my list","✓ Listende":"✓ In your list","Listeden çıkar":"Remove from list","Senin için seçiyorum":"Picking for you","Birkaç saniye sürer.":"Takes a few seconds.","📸 Yemek albümüm":"📸 My food album","⭐ İstek listene eklendi":"⭐ Added to your wish list",
   "İkindi":"Afternoon snack","Dengeli ve büyümeni destekleyen 7 günlük program.":"A balanced 7-day plan that supports your growth.","Bugünkü kilon kaydedildi":"Today's weight saved","✓ Bugünkü kilon kaydedildi":"✓ Today's weight saved","Kilonu kg olarak yaz, örn. 70,5":"Type your weight in kg, e.g. 70.5","Yaşını, boyunu ve kilonu yaz.":"Enter your age, height and weight.","🛒 Alışveriş listesine ekle":"🛒 Add to shopping list","elma":"apple","badem":"almonds","yulaf":"oats","bal":"honey","ceviz":"walnuts","lor":"curd cheese","humus":"hummus","leblebi":"roasted chickpeas","fındık":"hazelnuts","mandalina":"tangerines","kayısı":"apricots","roka":"rocket","köfte":"meatballs","ton balığı":"tuna","balık":"fish","marul":"lettuce","turp":"radish","ayran":"ayran","un":"flour","meyve":"fruit",
   "mercimek":"lentils","Ana menü":"Main menu","Fotoğraf":"Photo","📅 Takvimden seç":"📅 Pick a date",
+  "Ürünü tara":"Scan a product","Barkodu okut: puanı, şekeri ve evde yapabileceğin sağlıklı hali":"Scan the barcode: score, sugar and a healthier homemade version","Ne kadar sağlıklı olduğunu öğren, evde daha sağlıklısını yap.":"See how healthy it is and make a healthier version at home.","Barkodu okut":"Scan the barcode","Puan, şeker, yağ, tuz ve katkı maddeleri":"Score, sugar, fat, salt and additives","İçindekiler yazısını çek":"Snap the ingredients list","Barkod bulunamazsa paketin arkasını çek":"If the barcode isn't found, snap the back of the pack","Ürün puanı":"Product score","100 gramında":"Per 100 g","Şeker":"Sugar","Yağ":"Fat","Doymuş yağ":"Saturated fat","Tuz":"Salt","Az":"Low","Orta":"Medium","Çok":"High","Çok iyi":"Very good","İyi":"Good","Ara sıra":"Now and then","Az tüket":"Eat rarely","🏠 Evde daha sağlıklısını yap":"🏠 Make a healthier one at home","🏠 Bunun yerine evde yap":"🏠 Make this at home instead","Evde yapabileceğin sağlıklı tarifler hazırlanıyor":"Preparing healthy recipes you can make at home","Barkodu okuyamadım.":"I couldn't read the barcode.","Bu ürün veritabanında yok.":"This product isn't in the database.","Barkodu yakından, düz ve aydınlık çek.":"Take the barcode photo close, straight and in good light.","📷 Barkodu tekrar çek":"📷 Retake barcode","📝 İçindekiler yazısını çek":"📝 Snap the ingredients list","Barkod okunuyor":"Reading the barcode","📷 Başka ürün tara":"📷 Scan another product","Şu an tarif getiremedim. Biraz sonra tekrar dene.":"I couldn't get recipes right now. Try again in a moment.","↻ Tekrar dene":"↻ Try again","📷 Tekrar dene":"📷 Try again","Bilgiler Open Food Facts açık veritabanından gelir; puan besin değerlerine göre hesaplanır, tıbbi tavsiye değildir.":"Data comes from the Open Food Facts open database; the score is based on nutrition values and isn't medical advice.","Puan için besin bilgisi yok":"No nutrition data for a score","Çok işlenmiş bir ürün.":"Highly processed product.","Evde yapılan hali genelde daha sağlıklıdır.":"The homemade version is usually healthier.","Alerjenler:":"Allergens:",
   // Diyet, takip, artanı değerlendir, keşfet
   "Diyet planım":"My diet plan","Formu doldur, 7 günlük program hazırlayayım":"Fill in the form, I'll make a 7-day plan","Artanı değerlendir":"Use up leftovers","Dünden kalan yemeği yeni bir tarife çevirelim, çöpe gitmesin.":"Turn yesterday's leftovers into a new dish instead of throwing them away.","haşlanmış tavuk":"boiled chicken","patates püresi":"mashed potatoes","kıymalı sos":"meat sauce","bayat ekmek":"stale bread","Ne kadar var?":"How much is there?","Virgülle birden fazla yazabilirsin. Miktarını yazmak için malzemeye dokun.":"Separate items with commas. Tap an ingredient to set the amount.","🥗 Diyet planım":"🥗 My diet plan","Formu doldur, sana özel 7 günlük beslenme programı hazırlayayım. Sevmediklerini hiç koymam.":"Fill in the form and I'll make a 7-day eating plan just for you. I'll never include what you don't like.","Bilgilerim":"My details","Yaşın":"Your age","Boyun (cm)":"Height (cm)","Kilon (kg)":"Weight (kg)","Cinsiyet":"Sex","Kadın":"Female","Erkek":"Male","Hedefin ne?":"What's your goal?","Sağlıklı beslenmek":"Eat healthy","Kilo vermek":"Lose weight","Kilomu korumak":"Keep my weight","Kilo almak":"Gain weight","Gün içinde ne kadar hareketlisin?":"How active are you during the day?","Az (genelde oturuyorum)":"Low (mostly sitting)","Orta (yürüyorum)":"Medium (I walk)","Çok (spor yapıyorum)":"High (I do sports)","Ara öğün":"Snack","İstemem":"None","1 tane":"1","2 tane":"2","Sevdiğin yiyecekler":"Foods you like","Sevmediğin / yemediğin şeyler":"Foods you don't like / don't eat","Alerjin var mı?":"Any allergies?","Günlük hedefin yaklaşık":"Your daily target is about","Programımı hazırla":"Make my plan","Yeni program hazırla":"Make a new plan","Bu program genel bir öneridir, tıbbi tavsiye değildir. Bir hastalığın varsa, hamileysen ya da ilaç kullanıyorsan önce doktoruna danış.":"This plan is general advice, not medical advice. If you have an illness, are pregnant or take medication, ask your doctor first.","📊 Bugünkü takibim":"📊 Today's tracking","Su":"Water","Sebze ve meyve":"Fruit and vegetables","Hareket":"Activity","Hangi yemekler sayılır?":"What counts?","Patates ve meyve suyu sayılmaz":"Potatoes and fruit juice don't count","Süre seç":"Pick time","Bugün ne kadar hareket ettin?":"How long were you active today?","(yürüyüş, oyun, spor, dans…)":"(walking, playing, sports, dancing…)","Saat":"Hours","Dakika":"Minutes","Sıfırla":"Reset","Bugünkü kilon (isteğe bağlı)":"Today's weight (optional)","Büyüme çağında kilo her hafta değişir, bu normal. Burada kiloyu değil, seni güçlü yapan alışkanlıkları takip ediyoruz. 💪":"While you're growing, weight changes every week and that's normal. Here we track the habits that make you strong, not your weight. 💪","Her daire o gün tuttuğun hedef sayısı (en fazla 3).":"Each circle shows how many goals you hit that day (up to 3).","Bu hafta":"This week","Programın hazırlanıyor":"Making your plan","İlk gün birkaç saniyede gelir, diğerleri arkasından.":"The first day arrives in a few seconds, the rest follow.","Senin programın":"Your plan","💡 İpuçları":"💡 Tips","Bu hafta alınacaklar":"To buy this week","Fotoğrafla malzeme ekle":"Add ingredients with a photo","Ana sayfaya dön":"Back to home","örn. dünden pilav kaldı":"e.g. leftover rice from yesterday","Ne arttı?":"What's left over?","örn. 25":"e.g. 25","örn. 165":"e.g. 165","örn. 70":"e.g. 70","örn. tavuk, yoğurt, mercimek, muz":"e.g. chicken, yogurt, lentils, banana","örn. patlıcan, balık, bamya":"e.g. eggplant, fish, okra","örn. fındık, laktoz (yoksa boş bırak)":"e.g. hazelnuts, lactose (leave empty if none)","Su artır":"Add water","Sebze ve meyve artır":"Add fruit and vegetables","Su azalt":"Less water","Sebze ve meyve azalt":"Less fruit and vegetables","örn. 70,5":"e.g. 70.5","Elindekilerle yapalım mı?":"Cook with what you have?","Bunlarla bul":"Find with these","Elinde başka malzeme var mı?":"Have other ingredients?","Ekle, dolabındakilerle yapabileceğin tarifleri bulayım.":"Add them and I'll find recipes you can make.","Malzemelerimi ekle":"Add my ingredients","İnternet bağlantın zayıf. Biraz sonra tekrar dene.":"Your connection is weak. Try again in a moment.",
 };
@@ -1703,6 +1726,8 @@ Object.assign(EN, {
 // Sayı ve isim içeren yazılar
 const EN_AY = { "Ocak":"January","Şubat":"February","Mart":"March","Nisan":"April","Mayıs":"May","Haziran":"June","Temmuz":"July","Ağustos":"August","Eylül":"September","Ekim":"October","Kasım":"November","Aralık":"December" };
 const EN_DESEN = [
+  [/^Paketin tamamında yaklaşık ([\d,]+) küp şeker$/, "About $1 sugar cubes in the whole pack"], [/^100 gramında yaklaşık ([\d,]+) küp şeker$/, "About $1 sugar cubes per 100 g"],
+  [/^100 gramında ([\d,]+) küp \(1 küp = 4 g\)$/, "$1 cubes per 100 g (1 cube = 4 g)"], [/^(\d+) katkı maddesi:$/, "$1 additives:"],
   [/^Sana (\d+) öneri$/, "$1 ideas for you"],
   [/^Günlük yaklaşık (\d+) kcal\. Bir yemeğe dokun, tarifini açayım\.$/, "About $1 kcal a day. Tap a meal to open its recipe."],
   [/^Bugünün (.+) önerileri$/, (m, a) => `Today's ${({"kahvaltı":"breakfast","öğle yemeği":"lunch","akşam yemeği":"dinner","tatlılar":"dessert","atıştırmalık":"snack"})[a] || a} ideas`],
@@ -3627,6 +3652,66 @@ $("#rozetler").addEventListener("click", e => {
   b.textContent = "✓ Listende"; esyaListeCiz();
 });
 
+
+// --- Ürün puanı (barkod) ve evde daha sağlıklısı ---
+const SEVIYE_AD = { az: "Az", orta: "Orta", cok: "Çok" };
+function puanEtiket(p){ return p >= 8 ? "Çok iyi" : p >= 6 ? "İyi" : p >= 4 ? "Ara sıra" : "Az tüket"; }
+function sekerKup(g){ const n = Math.round(g / 4 * 2) / 2; return n; }
+function saglikHTML(d){
+  const renk = d.puan >= 7 ? "iyi" : d.puan >= 4 ? "dikkat" : "kotu";
+  const b = d.besin || {}, sv = d.seviye || {};
+  const satir = (ad, k, aciklama) => b[k] == null ? "" : `<li class="bsatir ${sv[k] || ""}"><span class="bad">${ad}<small>${aciklama}</small></span><span class="bdeger">${String(b[k]).replace(".", ",")} g</span><span class="bsev">${SEVIYE_AD[sv[k]] || ""}</span></li>`;
+  const kup = b.seker != null ? sekerKup(b.seker) : null, paketKup = b.seker != null && d.gram ? sekerKup(b.seker * d.gram / 100) : null;
+  const sorun = ["seker", "yag", "tuz"].filter(k => sv[k] === "cok").map(k => ({ seker: "şeker", yag: "yağ", tuz: "tuz" })[k]).join(", ");
+  return `<div class="icpuan ${renk}">${d.foto ? `<img class="ufoto" src="${esc(d.foto)}" alt="">` : ""}<div style="flex:1;min-width:0"><b class="icurun">${esc(d.urun || "Bu ürün")}</b>${d.marka ? `<small class="umarka">${esc(d.marka)}</small>` : ""}<p class="upuanyazi">${d.puan ? puanEtiket(d.puan) : "Puan için besin bilgisi yok"}</p></div>${d.puan ? `<div class="icdaire"><b>${d.puan}</b><small>/10</small></div>` : ""}</div>
+    ${kup != null ? `<div class="kupkutu"><div class="kupler">${Array.from({ length: Math.min(12, Math.ceil(paketKup ?? kup)) }, () => "<i></i>").join("")}</div><p><b>${paketKup != null ? `Paketin tamamında yaklaşık ${String(paketKup).replace(".", ",")} küp şeker` : `100 gramında yaklaşık ${String(kup).replace(".", ",")} küp şeker`}</b>${paketKup != null ? `<small>100 gramında ${String(kup).replace(".", ",")} küp (1 küp = 4 g)</small>` : `<small>1 küp = 4 g şeker</small>`}</p></div>` : ""}
+    <p class="plabel" style="margin-top:14px">100 gramında</p>
+    <ul class="bliste">${satir("Şeker", "seker", "")}${satir("Yağ", "yag", "")}${satir("Doymuş yağ", "doymus", "")}${satir("Tuz", "tuz", "")}</ul>
+    <div class="bkucuk">${b.kalori != null ? `<span><b>${Math.round(b.kalori)}</b> kcal</span>` : ""}${b.protein != null ? `<span><b>${String(b.protein).replace(".", ",")} g</b> protein</span>` : ""}${b.lif != null ? `<span><b>${String(b.lif).replace(".", ",")} g</b> lif</span>` : ""}</div>
+    ${d.nova === 4 ? `<p class="icnotu">🏭 <b>Çok işlenmiş bir ürün.</b> Evde yapılan hali genelde daha sağlıklıdır.</p>` : ""}
+    ${d.katki && d.katki.length ? `<p class="icnotu">🧪 <b>${d.katki.length} katkı maddesi:</b> ${d.katki.slice(0, 8).map(esc).join(", ")}${d.katki.length > 8 ? "…" : ""}</p>` : ""}
+    ${d.alerjen && d.alerjen.length ? `<p class="icalerjen">⚠️ <b>Alerjenler:</b> ${d.alerjen.map(esc).join(", ")}</p>` : ""}
+    <div class="altkutu" id="altKutu"><button class="go" type="button" data-alternatif="${esc(d.urun || d.kategori || "")}" data-sorun="${esc(sorun)}">🏠 Evde daha sağlıklısını yap</button></div>
+    <p class="icnot">Bilgiler Open Food Facts açık veritabanından gelir; puan besin değerlerine göre hesaplanır, tıbbi tavsiye değildir.</p>
+    <button class="ghost wide" type="button" id="secBarkod">📷 Başka ürün tara</button>`;
+}
+async function alternatifGetir(urun, sorun, btn){
+  const kutu = btn.closest(".altkutu") || btn.parentElement;
+  kutu.innerHTML = `<div class="status"><div class="spin"></div><p>Evde yapabileceğin sağlıklı tarifler hazırlanıyor</p></div>`;
+  try {
+    const d = await api("/api/malzeme", { tur: "alternatif", urun, sorun });
+    const l = d.tarifler || [];
+    if (!l.length) throw new Error("bos");
+    kutu.innerHTML = `<p class="plabel" style="margin-top:6px">🏠 Bunun yerine evde yap</p>` + l.map((t, i) => recipeCard(t, i, "find")).join("");
+    bindCards(kutu, l);
+  } catch(_) {
+    kutu.innerHTML = `<p class="icnotu">Şu an tarif getiremedim. Biraz sonra tekrar dene.</p><button class="go" type="button" data-alternatif="${esc(urun)}" data-sorun="${esc(sorun)}">↻ Tekrar dene</button>`;
+  }
+}
+$("#saglikFile").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  const ic = $("#icIc"); $("#icSonuc").hidden = false; $("#icBaslik").textContent = "Ürün puanı";
+  ic.innerHTML = `<div class="status"><div class="spin"></div><p>Barkod okunuyor<br><small>Birkaç saniye sürer.</small></p></div>`;
+  try {
+    const barkod = await barkodBul(file);
+    const d = await api("/api/malzeme", barkod ? { tur: "saglik", barkod } : { tur: "saglik", resim: await kucult(file, 1600) });
+    if (d.bulunamadi) {
+      ic.innerHTML = `<div class="icbos"><p><b>${d.okunamadi ? "Barkodu okuyamadım." : "Bu ürün veritabanında yok."}</b></p>
+        <p>${d.okunamadi ? "Barkodu yakından, düz ve aydınlık çek." : "Paketin arkasındaki <b>İçindekiler</b> yazısını çek, ben puanlayayım."}</p>
+        ${d.okunamadi ? `<button class="go" type="button" id="secBarkod">📷 Barkodu tekrar çek</button>` : ""}
+        <button class="${d.okunamadi ? "ghost wide" : "go"}" type="button" id="secIcerik">📝 İçindekiler yazısını çek</button></div>`;
+      return;
+    }
+    ic.innerHTML = saglikHTML(d);
+    olay("icindekiler");
+    // 7 ve altı puanlı ürünlerde evde yapılabilecek sağlıklı hali kendiliğinden gelsin
+    const ab = ic.querySelector("[data-alternatif]"); if (ab && ab.dataset.alternatif && (!d.puan || d.puan <= 7)) alternatifGetir(ab.dataset.alternatif, ab.dataset.sorun || "", ab);
+  } catch(err) {
+    ic.innerHTML = `<div class="err">${esc(err.message || "Bir sorun oldu, tekrar dene.")}</div><button class="go" type="button" id="secBarkod" style="margin-top:12px">📷 Tekrar dene</button>`;
+  }
+});
+
 // --- Gece modu ---
 (function(){
   const kok = document.documentElement, btn = $("#themeBtn");
@@ -3829,7 +3914,19 @@ $("#sofraGo").addEventListener("click", async () => {
 })();
 
 // --- İçindekileri tara: paket arkasının fotoğrafından kısa sağlık özeti ---
-$("#icTara").addEventListener("click", () => $("#icFile").click());
+function taraSecim(){
+  $("#icBaslik").textContent = "Ürünü tara";
+  $("#icIc").innerHTML = `<p class="hint" style="margin:0 0 12px">Ne kadar sağlıklı olduğunu öğren, evde daha sağlıklısını yap.</p>
+    <button type="button" class="tarasec" id="secBarkod"><b>Barkodu okut</b><small>Puan, şeker, yağ, tuz ve katkı maddeleri</small></button>
+    <button type="button" class="tarasec" id="secIcerik"><b>İçindekiler yazısını çek</b><small>Barkod bulunamazsa paketin arkasını çek</small></button>`;
+  $("#icSonuc").hidden = false;
+}
+$("#icTara").addEventListener("click", taraSecim);
+$("#icIc").addEventListener("click", e => {
+  if (e.target.closest("#secBarkod")) $("#saglikFile").click();
+  if (e.target.closest("#secIcerik")) $("#icFile").click();
+  const alt = e.target.closest("[data-alternatif]"); if (alt) alternatifGetir(alt.dataset.alternatif, alt.dataset.sorun || "", alt);
+});
 $("#diyetGit").addEventListener("click", () => {
   document.querySelector('.tabs [data-tab="menu"]').click();
   const f = $("#diyetForm"); if (f) f.open = true;
@@ -3841,7 +3938,7 @@ $("#icFile").addEventListener("change", async e => {
   const file = e.target.files && e.target.files[0]; e.target.value = "";
   if (!file) return;
   const ic = $("#icIc");
-  $("#icSonuc").hidden = false;
+  $("#icSonuc").hidden = false; $("#icBaslik").textContent = "İçindekiler";
   ic.innerHTML = `<div class="status"><div class="spin"></div><p>İçindekiler okunuyor<br><small>Birkaç saniye sürer.</small></p></div>`;
   try {
     const resim = await kucult(file, 1400);
@@ -3857,6 +3954,7 @@ $("#icFile").addEventListener("change", async e => {
         <div class="icsay">${["kotu", "dikkat", "iyi"].map(k => `<span class="${k}">${DUR[k].e} ${say(k)} ${DUR[k].ad}</span>`).join("")}</div>
         <ul class="icliste">${d.maddeler.map(x => `<li class="${x.durum}"><i>${DUR[x.durum].e}</i><div><b>${esc(x.ad)}</b><small>${esc(x.neden)}</small></div></li>`).join("")}</ul>
         ${d.alerjenler && d.alerjenler.length ? `<p class="icalerjen">⚠️ <b>Alerjenler:</b> ${d.alerjenler.map(esc).join(", ")}</p>` : ""}
+        <div class="altkutu"><button class="go" type="button" data-alternatif="${esc(d.urun || "bu hazır ürün")}" data-sorun="${esc(d.maddeler.filter(x => x.durum === "kotu").map(x => x.ad).slice(0, 4).join(", "))}">🏠 Evde daha sağlıklısını yap</button></div>
         <p class="icnot">Bu bir yapay zekâ özetidir; tıbbi tavsiye değildir.</p>
         <button class="ghost wide" type="button" id="icTekrar">📷 Başka ürün tara</button>`;
       olay("icindekiler");
