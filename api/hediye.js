@@ -41,7 +41,8 @@ export default async function handler(req, res) {
   const kime = temizMetin(b.kime, 30);
   if (!kime) return res.status(400).json({ hata: "Hediyeyi kime aldığını seç." });
 
-  const sinir = sinirKontrol(req, "hediye", 25, 6);
+  // Ne Alsam? soruları cevaplarken arka planda önceden hazırlar; bu yüzden sınır biraz daha geniş
+  const sinir = sinirKontrol(req, "hediye", 80, 15);
   if (sinir) return res.status(429).json({ hata: sinir });
 
   const yas = Math.min(110, Math.max(0, parseInt(b.yas) || 0));
@@ -81,16 +82,16 @@ SADECE geçerli bir JSON dizisi döndür. Her öğe şu alanlara sahip olsun:
 ${SEMA}
 Hepsi Türkçe olsun.`;
 
-  // Sırayla dene: daha yaratıcı model → hızlı model → eski sağlam model (her modelin kotası ayrı)
-  const MODELLER = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"];
-  const basla = Date.now(); let sonHata = null, fikirler = null;
+  // Hız önce: hızlı model birkaç saniyede cevap verir; olmazsa daha güçlü modellere geç (her modelin kotası ayrı)
+  const MODELLER = [["gemini-flash-lite-latest", 14000], ["gemini-2.5-flash-lite", 14000], ["gemini-flash-latest", 24000]];
+  const basla = Date.now(); let sonHata = null, fikirler = null, kullanilan = "";
   try {
-    for (const model of MODELLER) {
+    for (const [model, sure] of MODELLER) {
       const kalan = 54000 - (Date.now() - basla);
-      if (kalan < 8000) break;
+      if (kalan < 6000) break;
       try {
-        const j = await gemini({ parts: [{ text: prompt }], temperature: 1.1, maxTokens: 8192, model, timeout: Math.min(30000, kalan) });
-        if (Array.isArray(j) && j.some(f => f && f.ad)) { fikirler = j; break; }
+        const j = await gemini({ parts: [{ text: prompt }], temperature: 1.05, maxTokens: 4096, model, timeout: Math.min(sure, kalan) });
+        if (Array.isArray(j) && j.some(f => f && f.ad)) { fikirler = j; kullanilan = model; break; }
         sonHata = new Error("Boş cevap");
       } catch (e) {
         if (/GEMINI_API_KEY/.test(e?.message || "")) throw e;
@@ -113,7 +114,8 @@ Hepsi Türkçe olsun.`;
         gorsel: temizMetin(f.gorsel, 60),
         dokunus: temizMetin(f.dokunus, 300)
       }));
-    return res.status(200).json({ fikirler: liste, aci: aci[0] });
+    res.setHeader("X-Sure", String(Date.now() - basla));
+    return res.status(200).json({ fikirler: liste, aci: aci[0], model: kullanilan, sure: Date.now() - basla });
   } catch (e) {
     return hataCevabi(res, e);
   }
