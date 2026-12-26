@@ -169,7 +169,7 @@ SADECE JSON nesnesi döndür: {"urun":"","puan":5,"ozet":"","maddeler":[{"ad":""
 const SINIR = { // 100 g başına: [az, çok]  (İngiltere gıda trafik ışığı ölçüleri)
   seker: [5, 22.5], yag: [3, 17.5], doymus: [1.5, 5], tuz: [0.3, 1.5]
 };
-const ICECEK_SINIR = { seker: [2.5, 11.25], yag: [1.5, 8.75], doymus: [0.75, 2.5], tuz: [0.3, 0.75] };
+const ICECEK_SINIR = { seker: [2.5, 8], yag: [1.5, 8.75], doymus: [0.75, 2.5], tuz: [0.3, 0.75] };
 const sayiAl = v => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : null; };
 function seviye(deger, [az, cok]) { return deger == null ? null : deger <= az ? "az" : deger > cok ? "cok" : "orta"; }
 function puanHesapla(p, b, icecek) {
