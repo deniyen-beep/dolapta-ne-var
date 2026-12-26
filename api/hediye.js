@@ -30,7 +30,7 @@ const ACILAR = [
 ];
 const YASAK = "kupa, anahtarlık, fotoğraf çerçevesi, mum, kolonya, termos, çikolata kutusu, cüzdan, kemer, çorap, baskılı tişört, yastık, defter, kalem seti, ajanda, kupa altlığı, 'hediye seti', 'hediye kutusu', 'hediye çeki'";
 
-const SEMA = `{"ad": net, anlaşılır ve MARKASIZ hediye adı (ör. "kablosuz gürültü engelleyici kulaklık", en fazla 7 kelime), "emoji": tek bir emoji, "tur": "ürün"|"deneyim"|"kendin yap", "rozet": ${ROZETLER.map(r => `"${r}"`).join("|")}, "fiyat": "600-900 ₺" gibi yaklaşık fiyat aralığı, "neden": bu kişinin ilgi alanlarına ve yaşına doğrudan bağlanan, samimi ve biraz esprili 1-2 cümle, "arama": Türkiye'deki online mağazalarda aranacak 2-5 kelimelik MARKASIZ arama ifadesi, "gorsel": bu fikri en güzel anlatan fotoğrafı Unsplash'te bulmak için 2-4 kelimelik İNGİLİZCE ifade; ürünse ürünün kendisi (ör. "espresso machine", "leather card holder", "wireless headphones"), deneyimse yaşanacak yer ya da sahne (ör. sinema bileti → "cinema hall seats", konser → "concert stage lights", spa → "spa massage stones", restoran → "fine dining table"), "dokunus": hediyeyi daha özel yapacak küçük, somut ve yaratıcı bir öneri}`;
+const SEMA = `{"ad": net, anlaşılır ve MARKASIZ hediye adı (ör. "kablosuz gürültü engelleyici kulaklık", en fazla 7 kelime), "emoji": tek bir emoji, "tur": "ürün"|"deneyim"|"kendin yap", "rozet": ${ROZETLER.map(r => `"${r}"`).join("|")}, "fiyat": Türkiye'deki online mağazalarda (Trendyol, Hepsiburada) bu ürünün GERÇEKTE satıldığı DAR fiyat aralığı, üst sınır alt sınırın en fazla 1,5 katı (ör. "1.200-1.700 ₺"), "neden": kişiye doğrudan bağlanan TEK kısa cümle (en fazla 15 kelime), "arama": Türkiye'deki online mağazalarda aranacak 2-5 kelimelik MARKASIZ arama ifadesi, "gorsel": bu ürünün fotoğrafını Unsplash'te bulmak için 2-3 kelimelik İNGİLİZCE, SOMUT nesne adı; fotoğrafta tam olarak bu nesne görünmeli (ör. "phone cooling fan", "basketball hoop", "espresso machine", "leather card holder"); deneyimse yaşanacak yer (sinema bileti → "cinema hall seats", konser → "concert stage lights"); soyut kelime kullanma, "dokunus": hediyeyi özel yapacak çok kısa bir öneri (en fazla 10 kelime)}`;
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;
@@ -90,7 +90,7 @@ Hepsi Türkçe olsun.`;
       const kalan = 54000 - (Date.now() - basla);
       if (kalan < 6000) break;
       try {
-        const j = await gemini({ parts: [{ text: prompt }], temperature: 1.05, maxTokens: 4096, model, timeout: Math.min(sure, kalan) });
+        const j = await gemini({ parts: [{ text: prompt }], temperature: 1.0, maxTokens: 2200, model, timeout: Math.min(sure, kalan) });
         if (Array.isArray(j) && j.some(f => f && f.ad)) { fikirler = j; kullanilan = model; break; }
         sonHata = new Error("Boş cevap");
       } catch (e) {
