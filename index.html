@@ -1124,6 +1124,62 @@
   .bkucuk{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 4px;color:var(--muted);font-size:14px}.bkucuk b{color:var(--ink)}
   .icnotu{margin:10px 0 0;font-size:14.5px;line-height:1.45}
   .altkutu{margin-top:16px}
+
+  /* Kaldırılanlar: bozulma zili, artanı değerlendir, malzeme paneli */
+  #zilBtn,#artanKart,#sktPanel{display:none!important}
+  .chip .cname{cursor:default}
+  /* Taradığım ürünler ve karşılaştırma */
+  .taralist{display:flex;flex-direction:column;gap:8px}
+  .tsatir{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font-family:var(--body)}
+  .tsatir.sec{border-color:var(--primary);background:var(--bordo-acik,#F8E9E6)}
+  .tsatir img,.tbos{flex:none;width:44px;height:44px;border-radius:10px;object-fit:contain;background:#fff}
+  .tbos{background:var(--soft,#FBF1EC)}
+  .tad{flex:1;min-width:0}.tad b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tad small{color:var(--muted)}
+  .tpuan{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+  .tpuan.iyi{background:#3E8E4E}.tpuan.dikkat{background:#D98A1C}.tpuan.kotu{background:#B83A2E}
+  .karsial{position:sticky;bottom:0;padding:10px 0;background:var(--card)}
+  .ksonuc{padding:14px;border-radius:16px;background:var(--soft,#FBF1EC);font-size:17px;text-align:center}
+  .ksonuc.var{background:#E3F1E4;color:#24572E}
+  .ktablo{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+  .ktablo th{width:38%;vertical-align:top;padding:6px;font-weight:600;font-size:14px}
+  .ktablo th:first-child{width:24%}
+  .ktablo th img{display:block;width:56px;height:56px;margin:0 auto 6px;object-fit:contain;border-radius:10px;background:#fff}
+  .ktablo td{padding:10px 6px;border-top:1px solid var(--line);text-align:center}
+  .ktablo td:first-child{text-align:left;font-weight:600}
+  .ktablo td.kiyi{background:#E3F1E4;color:#24572E;font-weight:700;border-radius:8px}
+  /* Tarif kitabı */
+  #kitapAd{width:100%;height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:400 16px var(--body)}
+  .kitap{position:fixed;inset:0;z-index:120;overflow:auto;background:#F3EEE9}
+  .kitapbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(255,255,255,.95);border-bottom:1px solid #EADBD3}
+  .kitapbar div{display:flex;gap:8px}.kitapbar .go,.kitapbar .ghost{width:auto;margin:0;padding:10px 16px}
+  .kitapic{max-width:720px;margin:0 auto;padding:16px}
+  .ksayfa{background:#fff;color:#2A1A17;border-radius:6px;padding:28px 24px;margin-bottom:16px;box-shadow:0 6px 20px -14px rgba(60,20,10,.4);font-family:var(--body)}
+  .kkapak{text-align:center;padding:60px 24px;background:linear-gradient(160deg,#FFFFFF,#FBEFE4)}
+  .kkapak img{width:110px;height:110px}
+  .kkapak h1{font:700 34px/1.15 var(--head);color:#8E2A2A;margin:18px 0 8px}
+  .kkapak p{color:#7A615A;margin:0}
+  .ksayfa h2{font:700 24px/1.2 var(--head);color:#8E2A2A;margin:0 0 6px}
+  .ksayfa h2 span{color:#C9A79D}
+  .kicindekiler ol{columns:2;column-gap:28px;padding-left:22px;line-height:1.8}
+  .kfoto{width:100%;height:220px;object-fit:cover;border-radius:6px;margin-bottom:16px}
+  .kmeta{color:#7A615A;margin:0 0 10px;font-size:14px}
+  .kacik{font-style:italic;margin:0 0 12px}
+  .kiki{display:grid;grid-template-columns:1fr 1.4fr;gap:22px}
+  .ksayfa h3{font:600 16px var(--head);margin:6px 0 8px;color:#5C1616}
+  .ksayfa ul,.ksayfa ol{margin:0;padding-left:20px;line-height:1.55}
+  .ksayfa li{margin-bottom:5px}
+  .kalt{text-align:center;color:#9A837C;font-size:13px;margin:8px 0 30px}
+  @media (max-width:560px){ .kiki{grid-template-columns:1fr} .kicindekiler ol{columns:1} }
+  @media print {
+    body.kitap-acik > *:not(#kitap){display:none!important}
+    body.kitap-acik{background:#fff}
+    .kitap{position:static;overflow:visible;background:#fff}
+    .kitapbar,.kalt{display:none!important}
+    .kitapic{max-width:none;padding:0}
+    .ksayfa{box-shadow:none;border-radius:0;margin:0;page-break-after:always;break-after:page}
+    .kkapak{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+  }
+  .ings li .yoketiket{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#FBE3D6;color:#A2451C;font-size:12.5px;font-weight:700;vertical-align:middle}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1308,7 +1364,7 @@
         <button type="button" class="go skttamam" id="mikKaydet">Tamam</button>
       </div>
       <div class="quick" id="quick"></div>
-      <p class="hint">Virgülle birden fazla yazabilirsin. Miktarını yazmak için malzemeye dokun.</p>
+      <p class="hint">Virgülle birden fazla yazabilirsin. Silmek için ✕'e dokun.</p>
     </div>
 
     <div class="card">
@@ -1466,6 +1522,12 @@
       <p class="hint" style="margin:0 0 12px">Annenin tarifi, kendi buluşun… Fotoğrafıyla kaydet, pişirme modunda adım adım yap.</p>
       <button type="button" class="go" id="tarifEkle">Tarif ekle</button>
     </div>
+    <div class="card kitapkart" id="kitapKart">
+      <label class="t">📖 Tarif kitabım</label>
+      <p class="hint" style="margin:0 0 12px">Favorilerin ve kendi tariflerin güzel bir kitapçık olsun. PDF olarak kaydet ya da ailene gönder.</p>
+      <input type="text" id="kitapAd" maxlength="40" placeholder="Kitabın adı, örn. Ailemin Tarifleri" autocomplete="off">
+      <button type="button" class="go" id="kitapGo" style="margin-top:10px">Kitabımı hazırla</button>
+    </div>
     <div id="benimList"></div>
     <p class="lead" id="favBaslik">Favorilerim</p>
     <div id="favList"></div>
@@ -1562,6 +1624,10 @@
   <button type="button" data-git="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h.01M12 14h.01M16 14h.01"/></svg><span>Planlar</span></button>
   <button type="button" id="rozetBtn" data-git="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h2M20 10h2M9 6.5c0-1 .8-1.5.8-2.5M14 6.5c0-1 .8-1.5.8-2.5"/></svg><span>Eşyalar</span></button>
 </nav>
+<div class="kitap" id="kitap" hidden role="dialog" aria-label="Tarif kitabım">
+  <div class="kitapbar"><button type="button" class="linkbtn" id="kitapX">✕ Kapat</button><div><button type="button" class="ghost" id="kitapPaylas">Paylaş</button><button type="button" class="go" id="kitapYazdir">PDF kaydet</button></div></div>
+  <div class="kitapic" id="kitapIc"></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="saatler" id="saatler" aria-live="polite"></div>
 <div id="yazdir" aria-hidden="true"></div>
@@ -1711,6 +1777,8 @@ const EN = {
   "İkindi":"Afternoon snack","Dengeli ve büyümeni destekleyen 7 günlük program.":"A balanced 7-day plan that supports your growth.","Bugünkü kilon kaydedildi":"Today's weight saved","✓ Bugünkü kilon kaydedildi":"✓ Today's weight saved","Kilonu kg olarak yaz, örn. 70,5":"Type your weight in kg, e.g. 70.5","Yaşını, boyunu ve kilonu yaz.":"Enter your age, height and weight.","🛒 Alışveriş listesine ekle":"🛒 Add to shopping list","elma":"apple","badem":"almonds","yulaf":"oats","bal":"honey","ceviz":"walnuts","lor":"curd cheese","humus":"hummus","leblebi":"roasted chickpeas","fındık":"hazelnuts","mandalina":"tangerines","kayısı":"apricots","roka":"rocket","köfte":"meatballs","ton balığı":"tuna","balık":"fish","marul":"lettuce","turp":"radish","ayran":"ayran","un":"flour","meyve":"fruit",
   "mercimek":"lentils","Ana menü":"Main menu","Fotoğraf":"Photo","📅 Takvimden seç":"📅 Pick a date",
   "Ürünü tara":"Scan a product","Barkodu okut: puanı, şekeri ve evde yapabileceğin sağlıklı hali":"Scan the barcode: score, sugar and a healthier homemade version","Ne kadar sağlıklı olduğunu öğren, evde daha sağlıklısını yap.":"See how healthy it is and make a healthier version at home.","Barkodu okut":"Scan the barcode","Puan, şeker, yağ, tuz ve katkı maddeleri":"Score, sugar, fat, salt and additives","İçindekiler yazısını çek":"Snap the ingredients list","Barkod bulunamazsa paketin arkasını çek":"If the barcode isn't found, snap the back of the pack","Ürün puanı":"Product score","100 gramında":"Per 100 g","Şeker":"Sugar","Yağ":"Fat","Doymuş yağ":"Saturated fat","Tuz":"Salt","Az":"Low","Orta":"Medium","Çok":"High","Çok iyi":"Very good","İyi":"Good","Ara sıra":"Now and then","Az tüket":"Eat rarely","🏠 Evde daha sağlıklısını yap":"🏠 Make a healthier one at home","🏠 Bunun yerine evde yap":"🏠 Make this at home instead","Evde yapabileceğin sağlıklı tarifler hazırlanıyor":"Preparing healthy recipes you can make at home","Barkodu okuyamadım.":"I couldn't read the barcode.","Bu ürün veritabanında yok.":"This product isn't in the database.","Barkodu yakından, düz ve aydınlık çek.":"Take the barcode photo close, straight and in good light.","📷 Barkodu tekrar çek":"📷 Retake barcode","📝 İçindekiler yazısını çek":"📝 Snap the ingredients list","Barkod okunuyor":"Reading the barcode","📷 Başka ürün tara":"📷 Scan another product","Şu an tarif getiremedim. Biraz sonra tekrar dene.":"I couldn't get recipes right now. Try again in a moment.","↻ Tekrar dene":"↻ Try again","📷 Tekrar dene":"📷 Try again","Bilgiler Open Food Facts açık veritabanından gelir; puan besin değerlerine göre hesaplanır, tıbbi tavsiye değildir.":"Data comes from the Open Food Facts open database; the score is based on nutrition values and isn't medical advice.","Puan için besin bilgisi yok":"No nutrition data for a score","Çok işlenmiş bir ürün.":"Highly processed product.","Evde yapılan hali genelde daha sağlıklıdır.":"The homemade version is usually healthier.","Alerjenler:":"Allergens:",
+  "Taradığım ürünler":"Products I scanned","Karşılaştırmak için iki ürüne dokun.":"Tap two products to compare them.","⚖️ Seçtiklerimi karşılaştır":"⚖️ Compare selected","Listeyi temizle":"Clear list","İçindekilerden":"From ingredients","Karşılaştırma":"Comparison","İkisi de birbirine çok yakın.":"They're very close.","Daha sağlıklı:":"Healthier:","Puan":"Score","Kalori":"Calories","Katkı maddesi":"Additives","Değerler 100 gram içindir. Yeşil olan daha iyi.":"Values are per 100 g. Green is better.","← Taradığım ürünler":"← Products I scanned","📋 Taradığım ürünler":"📋 Products I scanned","⚖️ Başka bir ürünle karşılaştır":"⚖️ Compare with another product","Şimdi ikinci ürünün barkodunu okut":"Now scan the second product's barcode","📖 Tarif kitabım":"📖 My recipe book","Favorilerin ve kendi tariflerin güzel bir kitapçık olsun. PDF olarak kaydet ya da ailene gönder.":"Turn your favourites and your own recipes into a nice booklet. Save it as a PDF or send it to your family.","Kitabın adı, örn. Ailemin Tarifleri":"Book title, e.g. My Family Recipes","Kitabımı hazırla":"Make my book","✕ Kapat":"✕ Close","Paylaş":"Share","PDF kaydet":"Save PDF","İçindekiler":"Contents","Malzemeler":"Ingredients","Yapılışı":"Method","Dolapta Ne Var? ile hazırlandı":"Made with Dolapta Ne Var?","Önce bir tarifi favorilerine ekle ya da kendi tarifini kaydet.":"First add a recipe to favourites or save your own recipe.","Kitap metni kopyalandı":"Book text copied","Virgülle birden fazla yazabilirsin. Silmek için ✕'e dokun.":"Separate items with commas. Tap ✕ to remove.",
+  "evde yok":"not at home","Evde yok:":"Not at home:",
   // Diyet, takip, artanı değerlendir, keşfet
   "Diyet planım":"My diet plan","Formu doldur, 7 günlük program hazırlayayım":"Fill in the form, I'll make a 7-day plan","Artanı değerlendir":"Use up leftovers","Dünden kalan yemeği yeni bir tarife çevirelim, çöpe gitmesin.":"Turn yesterday's leftovers into a new dish instead of throwing them away.","haşlanmış tavuk":"boiled chicken","patates püresi":"mashed potatoes","kıymalı sos":"meat sauce","bayat ekmek":"stale bread","Ne kadar var?":"How much is there?","Virgülle birden fazla yazabilirsin. Miktarını yazmak için malzemeye dokun.":"Separate items with commas. Tap an ingredient to set the amount.","🥗 Diyet planım":"🥗 My diet plan","Formu doldur, sana özel 7 günlük beslenme programı hazırlayayım. Sevmediklerini hiç koymam.":"Fill in the form and I'll make a 7-day eating plan just for you. I'll never include what you don't like.","Bilgilerim":"My details","Yaşın":"Your age","Boyun (cm)":"Height (cm)","Kilon (kg)":"Weight (kg)","Cinsiyet":"Sex","Kadın":"Female","Erkek":"Male","Hedefin ne?":"What's your goal?","Sağlıklı beslenmek":"Eat healthy","Kilo vermek":"Lose weight","Kilomu korumak":"Keep my weight","Kilo almak":"Gain weight","Gün içinde ne kadar hareketlisin?":"How active are you during the day?","Az (genelde oturuyorum)":"Low (mostly sitting)","Orta (yürüyorum)":"Medium (I walk)","Çok (spor yapıyorum)":"High (I do sports)","Ara öğün":"Snack","İstemem":"None","1 tane":"1","2 tane":"2","Sevdiğin yiyecekler":"Foods you like","Sevmediğin / yemediğin şeyler":"Foods you don't like / don't eat","Alerjin var mı?":"Any allergies?","Günlük hedefin yaklaşık":"Your daily target is about","Programımı hazırla":"Make my plan","Yeni program hazırla":"Make a new plan","Bu program genel bir öneridir, tıbbi tavsiye değildir. Bir hastalığın varsa, hamileysen ya da ilaç kullanıyorsan önce doktoruna danış.":"This plan is general advice, not medical advice. If you have an illness, are pregnant or take medication, ask your doctor first.","📊 Bugünkü takibim":"📊 Today's tracking","Su":"Water","Sebze ve meyve":"Fruit and vegetables","Hareket":"Activity","Hangi yemekler sayılır?":"What counts?","Patates ve meyve suyu sayılmaz":"Potatoes and fruit juice don't count","Süre seç":"Pick time","Bugün ne kadar hareket ettin?":"How long were you active today?","(yürüyüş, oyun, spor, dans…)":"(walking, playing, sports, dancing…)","Saat":"Hours","Dakika":"Minutes","Sıfırla":"Reset","Bugünkü kilon (isteğe bağlı)":"Today's weight (optional)","Büyüme çağında kilo her hafta değişir, bu normal. Burada kiloyu değil, seni güçlü yapan alışkanlıkları takip ediyoruz. 💪":"While you're growing, weight changes every week and that's normal. Here we track the habits that make you strong, not your weight. 💪","Her daire o gün tuttuğun hedef sayısı (en fazla 3).":"Each circle shows how many goals you hit that day (up to 3).","Bu hafta":"This week","Programın hazırlanıyor":"Making your plan","İlk gün birkaç saniyede gelir, diğerleri arkasından.":"The first day arrives in a few seconds, the rest follow.","Senin programın":"Your plan","💡 İpuçları":"💡 Tips","Bu hafta alınacaklar":"To buy this week","Fotoğrafla malzeme ekle":"Add ingredients with a photo","Ana sayfaya dön":"Back to home","örn. dünden pilav kaldı":"e.g. leftover rice from yesterday","Ne arttı?":"What's left over?","örn. 25":"e.g. 25","örn. 165":"e.g. 165","örn. 70":"e.g. 70","örn. tavuk, yoğurt, mercimek, muz":"e.g. chicken, yogurt, lentils, banana","örn. patlıcan, balık, bamya":"e.g. eggplant, fish, okra","örn. fındık, laktoz (yoksa boş bırak)":"e.g. hazelnuts, lactose (leave empty if none)","Su artır":"Add water","Sebze ve meyve artır":"Add fruit and vegetables","Su azalt":"Less water","Sebze ve meyve azalt":"Less fruit and vegetables","örn. 70,5":"e.g. 70.5","Elindekilerle yapalım mı?":"Cook with what you have?","Bunlarla bul":"Find with these","Elinde başka malzeme var mı?":"Have other ingredients?","Ekle, dolabındakilerle yapabileceğin tarifleri bulayım.":"Add them and I'll find recipes you can make.","Malzemelerimi ekle":"Add my ingredients","İnternet bağlantın zayıf. Biraz sonra tekrar dene.":"Your connection is weak. Try again in a moment.",
 };
@@ -1908,8 +1976,9 @@ function renderAcil(){
 let sktSecili = null;
 // --- Miktar takibi (bu telefonda) ---
 let miktar = {};
-try { miktar = JSON.parse(localStorage.getItem("miktar") || "{}"); } catch(e) {}
-const saveMiktar = () => { try { localStorage.setItem("miktar", JSON.stringify(miktar)); } catch(e) {} };
+// Miktar girme kaldırıldı (karmaşıktı): eski kayıtlar temizlenir
+try { localStorage.removeItem("miktar"); } catch(e) {}
+const saveMiktar = () => {};
 const sayiYaz = n => String(Math.round(n * 100) / 100).replace(".", ",");
 function miktarMetni(m){ const x = miktar[m]; return x && x.sayi > 0 ? `${sayiYaz(x.sayi)} ${x.birim}` : ""; }
 // Yapay zekâya giden malzeme listesi: "süt (2 litre)"
@@ -1984,10 +2053,10 @@ function renderChips(){
   $("#chips").innerHTML = ingredients.map((x,i)=>{
     const g = kalanGun(x), rozet = g === null ? "" : `<small class="skt ${g <= 1 ? "kirmizi" : g <= 3 ? "sari" : ""}">${sktTahmin[x] && g > 1 ? "~" : ""}${kalanMetin(g)}</small>`;
     const mk = miktarMetni(x) ? `<small class="mik">${esc(miktarMetni(x))}</small>` : "";
-    return `<span class="chip"><button class="cname" data-edit="${i}" aria-label="${esc(x)}: miktar ve son kullanma tarihi">${esc(x)}${mk}${rozet}</button><button data-i="${i}" aria-label="Sil">✕</button></span>`;
+    return `<span class="chip"><span class="cname">${esc(x)}</span><button data-i="${i}" aria-label="${esc(x)} sil">✕</button></span>`;
   }).join("");
   renderAcil();
-  const bilLink = !bildirim && !acilListe().length && Object.keys(skt).length > 0;
+  const bilLink = false;
   $("#quick").innerHTML = QUICK.filter(q => !ingredients.includes(q)).slice(0, mod === "icecek" ? 10 : 6).map(q => `<button data-q="${q}">+ ${q}</button>`).join("") +
     (bilLink ? `<button type="button" class="bilsatir qbil" data-bilac>🔔 Bozulmadan önce haber ver <u>Aç</u></button>` : "");
   if (ingredients.length > 1) $("#chips").insertAdjacentHTML("beforeend", `<button class="clearall" data-clear>Tümünü temizle</button>`);
@@ -2003,7 +2072,6 @@ function addIng(text){
 $("#addForm").addEventListener("submit", e=>{ e.preventDefault(); addIng($("#ing").value); $("#ing").value=""; $("#ing").focus(); });
 $("#chips").addEventListener("click", e=>{
   if (e.target.dataset.clear !== undefined) { ingredients = []; renderChips(); return; }
-  const ed = e.target.closest("[data-edit]"); if (ed) { sktAc(ingredients[+ed.dataset.edit]); return; }
   const i=e.target.dataset.i; if(i!==undefined){
     ingredients.splice(+i,1);
     renderChips();
@@ -2176,7 +2244,14 @@ function sohbetHTML(r){
 function recipeCard(r, idx, src, acik){
   const kind = (r.tur||r.ogun||"").toLocaleLowerCase("tr").includes("tatl") ? "s" : "t2";
   const etiket = r.ogun || (kind==="s"?"Tatlı":"Tuzlu");
-  const miss = (r.eksik_malzemeler||[]).filter(Boolean);
+  // Eksik: kullanıcının elindekiler ve evde hep olan temel şeyler eksik sayılmaz
+  const TEMEL_EVDE = ["su", "tuz", "karabiber", "yağ", "sıvı yağ", "ayçiçek yağı", "zeytinyağı", "buz", "sıcak su", "kaynar su"];
+  const kucuk = x => String(x).toLocaleLowerCase("tr").trim();
+  const elde = (typeof ingredients !== "undefined" ? ingredients : []).map(kucuk);
+  const miss = (r.eksik_malzemeler||[]).filter(Boolean).filter(m => { const k = kucuk(m); return !TEMEL_EVDE.includes(k) && !elde.some(e => e && (k === e || k.includes(e) || e.includes(k))); });
+  // Eksik malzeme, malzeme listesinde yoksa listeye de ekle (adımda geçip listede olmayan siyah çay gibi)
+  const malzListe = (r.malzemeler||[]).slice();
+  miss.forEach(m => { const k = kucuk(m); if (!malzListe.some(x => kucuk(x).includes(k))) malzListe.push(m); });
   const kal = r.besin && r.besin.kalori ? `<span class="tag">≈ ${esc(Math.round(+r.besin.kalori) || r.besin.kalori)} kcal</span>` : "";
   const ogunKod = ({"kahvaltı":"kahvalti","öğle yemeği":"ogle","akşam yemeği":"aksam","atıştırmalık":"atistirmalik","tatlı":"tatli","içecek":"icecek"})[String(r.ogun||"").toLocaleLowerCase("tr")] || (kind==="s"?"tatli":"");
   return `<div class="card recipe ${acik?"open":""}" data-src="${src}" data-idx="${idx}" data-ogun="${ogunKod}">
@@ -2201,8 +2276,8 @@ function recipeCard(r, idx, src, acik){
       <figure class="rfoto" ${r.foto && r.foto.url ? "" : "hidden"}>${r.foto && r.foto.url ? fotoHTML(r) : ""}</figure>
       ${besinKutusu(r.besin)}${maliyetHTML(r.maliyet)}
       <h3>Malzemeler</h3>
-      <ul class="ings">${(r.malzemeler||[]).map(m=>`<li>${esc(m)}</li>`).join("")}</ul>
-      ${miss.length?`<div class="missrow"><p class="miss">Eksik olabilir: ${miss.map(esc).join(", ")}</p><button class="tolist" data-tolist>🛒 Listeye ekle</button></div>`:""}
+      <ul class="ings">${malzListe.map(m=>{ const yok = miss.some(x => kucuk(m).includes(kucuk(x))); return `<li${yok ? ' class="yok"' : ""}>${esc(m)}${yok ? ' <small class="yoketiket">evde yok</small>' : ""}</li>`; }).join("")}</ul>
+      ${miss.length?`<div class="missrow"><p class="miss">Evde yok: ${miss.map(esc).join(", ")}</p><button class="tolist" data-tolist>🛒 Listeye ekle</button></div>`:""}
       <h3>Yapılışı</h3>
       <ol class="steps">${(r.adimlar||[]).map(a=>`<li class="${/büyükten yardım/i.test(a) ? "yardim" : ""}">${esc(a)}</li>`).join("")}</ol>
       <button class="cookbtn" data-cook>Pişirmeye başla</button>
@@ -3673,7 +3748,9 @@ function saglikHTML(d){
     ${d.alerjen && d.alerjen.length ? `<p class="icalerjen">⚠️ <b>Alerjenler:</b> ${d.alerjen.map(esc).join(", ")}</p>` : ""}
     <div class="altkutu" id="altKutu"><button class="go" type="button" data-alternatif="${esc(d.urun || d.kategori || "")}" data-sorun="${esc(sorun)}">🏠 Evde daha sağlıklısını yap</button></div>
     <p class="icnot">Bilgiler Open Food Facts açık veritabanından gelir; puan besin değerlerine göre hesaplanır, tıbbi tavsiye değildir.</p>
-    <button class="ghost wide" type="button" id="secBarkod">📷 Başka ürün tara</button>`;
+    <button class="go" type="button" id="karsiBaslat" style="margin-top:12px">⚖️ Başka bir ürünle karşılaştır</button>
+    <button class="ghost wide" type="button" id="secBarkod">📷 Başka ürün tara</button>
+    <button class="ghost wide" type="button" id="taraGeri">📋 Taradığım ürünler</button>`;
 }
 async function alternatifGetir(urun, sorun, btn){
   const kutu = btn.closest(".altkutu") || btn.parentElement;
@@ -3703,6 +3780,9 @@ $("#saglikFile").addEventListener("change", async e => {
         <button class="${d.okunamadi ? "ghost wide" : "go"}" type="button" id="secIcerik">📝 İçindekiler yazısını çek</button></div>`;
       return;
     }
+    taramaEkle({ tip: "barkod", barkod: d.barkod, urun: d.urun, marka: d.marka, foto: d.foto, puan: d.puan, besin: d.besin, seviye: d.seviye, gram: d.gram, nova: d.nova, katki: d.katki, alerjen: d.alerjen, kategori: d.kategori });
+    if (karsiBekleyen && karsiBekleyen.barkod !== d.barkod) { const a = karsiBekleyen; karsiBekleyen = null; karsilastirGoster(a, taramalar[0]); return; }
+    karsiBekleyen = null;
     ic.innerHTML = saglikHTML(d);
     olay("icindekiler");
     // 7 ve altı puanlı ürünlerde evde yapılabilecek sağlıklı hali kendiliğinden gelsin
@@ -3710,6 +3790,39 @@ $("#saglikFile").addEventListener("change", async e => {
   } catch(err) {
     ic.innerHTML = `<div class="err">${esc(err.message || "Bir sorun oldu, tekrar dene.")}</div><button class="go" type="button" id="secBarkod" style="margin-top:12px">📷 Tekrar dene</button>`;
   }
+});
+
+
+// --- Tarif kitabım: favoriler + kendi tariflerin, yazdırılabilir kitapçık ---
+try { $("#kitapAd").value = localStorage.getItem("kitapAd") || ""; } catch(e) {}
+function kitapTarifleri(){ const l = [...tariflerim, ...favs]; return l.filter((r, i) => r && r.ad && l.findIndex(x => x.ad === r.ad) === i); }
+function kitapFoto(r){ const f = r.foto; const u = f && (f.url || f.kucuk); return u && !/^blob:/.test(u) ? u : ""; }
+$("#kitapGo").addEventListener("click", async () => {
+  const l = kitapTarifleri();
+  if (!l.length) { toast("<span>Önce bir tarifi favorilerine ekle ya da kendi tarifini kaydet.</span>"); return; }
+  const ad = $("#kitapAd").value.trim() || "Tarif Kitabım"; try { localStorage.setItem("kitapAd", $("#kitapAd").value.trim()); } catch(e) {}
+  // Fotoğrafı olmayanlar için fotoğraf bulmayı dene (önbellekten hızlı gelir)
+  await Promise.all(l.map(async r => { if (!kitapFoto(r)) { try { const f = await fotoBul(r.ad, r.gorsel || r.ad); if (f) r._kf = f.url || f.kucuk; } catch(e) {} } }));
+  const tarih = new Date().toLocaleDateString(YEREL, { month: "long", year: "numeric" });
+  $("#kitapIc").innerHTML = `<section class="ksayfa kkapak"><img src="/logo.png" alt=""><h1>${esc(ad)}</h1><p>${l.length} tarif · ${esc(tarih)}</p></section>
+    <section class="ksayfa kicindekiler"><h2>İçindekiler</h2><ol>${l.map(r => `<li>${esc(r.ad)}</li>`).join("")}</ol></section>
+    ${l.map((r, i) => { const f = kitapFoto(r) || r._kf || ""; return `<section class="ksayfa ktarif">
+      ${f ? `<img class="kfoto" src="${esc(f)}" alt="">` : ""}
+      <h2><span>${i + 1}.</span> ${esc(r.ad)}</h2>
+      <p class="kmeta">${[r.ogun, r.sure, r.zorluk, r.mutfak].filter(Boolean).map(esc).join(" · ")}</p>
+      ${r.aciklama ? `<p class="kacik">${esc(r.aciklama)}</p>` : ""}
+      <div class="kiki"><div><h3>Malzemeler</h3><ul>${(r.malzemeler || []).map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>
+      <div><h3>Yapılışı</h3><ol>${(r.adimlar || []).map(a => `<li>${esc(a)}</li>`).join("")}</ol></div></div>
+    </section>`; }).join("")}
+    <p class="kalt">Dolapta Ne Var? ile hazırlandı</p>`;
+  $("#kitap").hidden = false; $("#kitap").scrollTop = 0; document.body.classList.add("kitap-acik");
+});
+$("#kitapX").addEventListener("click", () => { $("#kitap").hidden = true; document.body.classList.remove("kitap-acik"); });
+$("#kitapYazdir").addEventListener("click", () => { toast("<span>Açılan ekranda <b>Paylaş → PDF olarak kaydet</b> ya da <b>Yazdır</b>'ı seç.</span>"); setTimeout(() => window.print(), 300); });
+$("#kitapPaylas").addEventListener("click", async () => {
+  const l = kitapTarifleri(), ad = $("#kitapAd").value.trim() || "Tarif Kitabım";
+  const metin = `📖 ${ad}\n\n` + l.map((r, i) => `${i + 1}. ${r.ad}\n\nMalzemeler:\n${(r.malzemeler || []).map(m => "• " + m).join("\n")}\n\nYapılışı:\n${(r.adimlar || []).map((a, j) => `${j + 1}. ${a}`).join("\n")}`).join("\n\n— — —\n\n") + "\n\nDolapta Ne Var? ile hazırlandı";
+  try { if (navigator.share) await navigator.share({ title: ad, text: metin }); else { await navigator.clipboard.writeText(metin); toast("<span>Kitap metni kopyalandı</span>"); } } catch(e) {}
 });
 
 // --- Gece modu ---
@@ -3918,11 +4031,58 @@ function taraSecim(){
   $("#icBaslik").textContent = "Ürünü tara";
   $("#icIc").innerHTML = `<p class="hint" style="margin:0 0 12px">Ne kadar sağlıklı olduğunu öğren, evde daha sağlıklısını yap.</p>
     <button type="button" class="tarasec" id="secBarkod"><b>Barkodu okut</b><small>Puan, şeker, yağ, tuz ve katkı maddeleri</small></button>
-    <button type="button" class="tarasec" id="secIcerik"><b>İçindekiler yazısını çek</b><small>Barkod bulunamazsa paketin arkasını çek</small></button>`;
+    <button type="button" class="tarasec" id="secIcerik"><b>İçindekiler yazısını çek</b><small>Barkod bulunamazsa paketin arkasını çek</small></button>
+    ${taramalar.length ? `<p class="plabel" style="margin-top:20px">Taradığım ürünler</p>
+      ${taramalar.length >= 2 ? `<p class="hint" style="margin:0 0 6px">Karşılaştırmak için iki ürüne dokun.</p>` : ""}
+      <div class="taralist">${taramalar.map((u, i) => taramaSatir(u, i)).join("")}</div>
+      <div class="karsial" id="karsiAl" hidden><button class="go" type="button" id="karsiGo">⚖️ Seçtiklerimi karşılaştır</button></div>
+      <button type="button" class="linkbtn" id="taraTemizle" style="margin-top:10px">Listeyi temizle</button>` : ""}`;
+  karsiSecim = [];
   $("#icSonuc").hidden = false;
 }
+// --- Taradığım ürünler (bu telefonda, en fazla 30) ---
+let taramalar = []; try { taramalar = JSON.parse(localStorage.getItem("taramalar") || "[]"); } catch(e) {}
+let karsiSecim = [], karsiBekleyen = null;
+const taramaKaydet = () => { try { localStorage.setItem("taramalar", JSON.stringify(taramalar)); } catch(e) {} };
+function taramaEkle(u){
+  const kayit = { ...u, t: Date.now() };
+  taramalar = [kayit, ...taramalar.filter(x => !(x.barkod && x.barkod === u.barkod) && !(!u.barkod && x.urun === u.urun))].slice(0, 30);
+  taramaKaydet();
+}
+function puanRenk(p){ return p >= 7 ? "iyi" : p >= 4 ? "dikkat" : "kotu"; }
+function taramaSatir(u, i){
+  return `<button type="button" class="tsatir" data-tara="${i}">${u.foto ? `<img src="${esc(u.foto)}" alt="">` : `<span class="tbos"></span>`}<span class="tad"><b>${esc(u.urun || "Ürün")}</b><small>${esc(u.marka || (u.tip === "icerik" ? "İçindekilerden" : ""))}</small></span><span class="tpuan ${puanRenk(u.puan)}">${u.puan || "?"}</span></button>`;
+}
+function karsilastirHTML(a, b){
+  const deger = (u, k) => u.besin && u.besin[k] != null ? u.besin[k] : null;
+  const yaz = (v, birim) => v == null ? "–" : `${String(v).replace(".", ",")}${birim}`;
+  const satirlar = [["Puan", u => u.puan, "/10", true], ["Şeker", u => deger(u, "seker"), " g", false], ["Yağ", u => deger(u, "yag"), " g", false], ["Doymuş yağ", u => deger(u, "doymus"), " g", false], ["Tuz", u => deger(u, "tuz"), " g", false], ["Kalori", u => deger(u, "kalori"), " kcal", false], ["Katkı maddesi", u => u.katki ? u.katki.length : null, "", false]];
+  const kazanan = a.puan !== b.puan ? (a.puan > b.puan ? a : b) : (deger(a, "seker") ?? 99) <= (deger(b, "seker") ?? 99) ? a : b;
+  const esit = a.puan === b.puan && deger(a, "seker") === deger(b, "seker");
+  return `<div class="ksonuc ${esit ? "" : "var"}">${esit ? "İkisi de birbirine çok yakın." : `Daha sağlıklı: <b>${esc(kazanan.urun || "Ürün")}</b>`}</div>
+    <table class="ktablo"><thead><tr><th></th><th>${a.foto ? `<img src="${esc(a.foto)}" alt="">` : ""}<span>${esc(a.urun || "1. ürün")}</span></th><th>${b.foto ? `<img src="${esc(b.foto)}" alt="">` : ""}<span>${esc(b.urun || "2. ürün")}</span></th></tr></thead><tbody>
+    ${satirlar.map(([ad, f, birim, buyukIyi]) => { const x = f(a), y = f(b); const iyi = x == null || y == null || x === y ? 0 : (buyukIyi ? x > y : x < y) ? 1 : 2;
+      return `<tr><td>${ad}</td><td class="${iyi === 1 ? "kiyi" : ""}">${yaz(x, birim)}</td><td class="${iyi === 2 ? "kiyi" : ""}">${yaz(y, birim)}</td></tr>`; }).join("")}
+    </tbody></table><p class="icnot">Değerler 100 gram içindir. Yeşil olan daha iyi.</p>
+    <button class="ghost wide" type="button" id="taraGeri">← Taradığım ürünler</button>`;
+}
+function karsilastirGoster(a, b){ $("#icBaslik").textContent = "Karşılaştırma"; $("#icIc").innerHTML = karsilastirHTML(a, b); $("#icIc").scrollTop = 0; }
 $("#icTara").addEventListener("click", taraSecim);
 $("#icIc").addEventListener("click", e => {
+  if (e.target.closest("#taraGeri")) { taraSecim(); return; }
+  if (e.target.closest("#taraTemizle")) { taramalar = []; taramaKaydet(); taraSecim(); return; }
+  if (e.target.closest("#karsiGo") && karsiSecim.length === 2) { karsilastirGoster(taramalar[karsiSecim[0]], taramalar[karsiSecim[1]]); return; }
+  if (e.target.closest("#karsiBaslat")) { const ad = ($("#icIc .icurun") || {}).textContent; karsiBekleyen = taramalar.find(x => x.urun === ad) || taramalar[0]; toast("<span>Şimdi ikinci ürünün barkodunu okut</span>"); $("#saglikFile").click(); return; }
+  const ts = e.target.closest("[data-tara]");
+  if (ts) {
+    const i = +ts.dataset.tara;
+    if (taramalar.length >= 2) {
+      karsiSecim = karsiSecim.includes(i) ? karsiSecim.filter(x => x !== i) : [...karsiSecim, i].slice(-2);
+      $("#icIc").querySelectorAll("[data-tara]").forEach(b => b.classList.toggle("sec", karsiSecim.includes(+b.dataset.tara)));
+      $("#karsiAl").hidden = karsiSecim.length !== 2;
+          } else { const u = taramalar[i]; if (u.tip !== "icerik") { $("#icBaslik").textContent = "Ürün puanı"; $("#icIc").innerHTML = saglikHTML(u); } }
+    return;
+  }
   if (e.target.closest("#secBarkod")) $("#saglikFile").click();
   if (e.target.closest("#secIcerik")) $("#icFile").click();
   const alt = e.target.closest("[data-alternatif]"); if (alt) alternatifGetir(alt.dataset.alternatif, alt.dataset.sorun || "", alt);
@@ -3957,6 +4117,7 @@ $("#icFile").addEventListener("change", async e => {
         <div class="altkutu"><button class="go" type="button" data-alternatif="${esc(d.urun || "bu hazır ürün")}" data-sorun="${esc(d.maddeler.filter(x => x.durum === "kotu").map(x => x.ad).slice(0, 4).join(", "))}">🏠 Evde daha sağlıklısını yap</button></div>
         <p class="icnot">Bu bir yapay zekâ özetidir; tıbbi tavsiye değildir.</p>
         <button class="ghost wide" type="button" id="icTekrar">📷 Başka ürün tara</button>`;
+      taramaEkle({ tip: "icerik", urun: d.urun || "Ürün", puan: d.puan, ozet: d.ozet });
       olay("icindekiler");
     }
     const t = $("#icTekrar"); if (t) t.addEventListener("click", () => $("#icFile").click());
