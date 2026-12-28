@@ -28,7 +28,7 @@ const ACILAR = [
   ["Yeni bir şey dene", "Yeni bir hobiye başlatacak başlangıç setleri ve keşif kutuları"],
   ["Butik keşifler", "Az bilinen ama çok sevilen; yerel üreticiler, tasarımcılar ve butik markalar"]
 ];
-const YASAK = "kupa, anahtarlık, fotoğraf çerçevesi, mum, kolonya, termos, çikolata kutusu, cüzdan, kemer, çorap, baskılı tişört, yastık, defter, kalem seti, ajanda, kupa altlığı, 'hediye seti', 'hediye kutusu', 'hediye çeki'";
+const YASAK = "kupa, anahtarlık, fotoğraf çerçevesi, mum, kolonya, termos, çikolata kutusu, cüzdan, kemer, çorap, baskılı tişört, yastık, defter, kalem seti, ajanda, kupa altlığı, 'hediye seti', 'hediye kutusu', 'hediye çeki', gün batımı lambası, galaksi/yıldız projektörü, projeksiyon lambası, LED şerit, neon tabela, ay lambası, ışıklı tablo, fidget oyuncak, slime, 'kişiye özel' isim yazılı objeler, sosyal medya trend süs eşyaları";
 
 const SEMA = `{"ad": net, anlaşılır ve MARKASIZ hediye adı (ör. "kablosuz gürültü engelleyici kulaklık", en fazla 7 kelime), "emoji": tek bir emoji, "tur": "ürün"|"deneyim"|"kendin yap", "rozet": ${ROZETLER.map(r => `"${r}"`).join("|")}, "fiyat": Türkiye'deki online mağazalarda (Trendyol, Hepsiburada) bu ürünün GERÇEKTE satıldığı DAR fiyat aralığı, üst sınır alt sınırın en fazla 1,5 katı (ör. "1.200-1.700 ₺"), "neden": kişiye doğrudan bağlanan TEK kısa cümle (en fazla 15 kelime), "arama": Türkiye'deki online mağazalarda aranacak 2-5 kelimelik MARKASIZ arama ifadesi, "gorsel": bu ürünün fotoğrafını Unsplash'te bulmak için 2-3 kelimelik İNGİLİZCE, SOMUT nesne adı; fotoğrafta tam olarak bu nesne görünmeli (ör. "phone cooling fan", "basketball hoop", "espresso machine", "leather card holder"); deneyimse yaşanacak yer (sinema bileti → "cinema hall seats", konser → "concert stage lights"); soyut kelime kullanma, "dokunus": hediyeyi özel yapacak çok kısa bir öneri (en fazla 10 kelime)}`;
 
@@ -52,6 +52,7 @@ export default async function handler(req, res) {
   const ilgi = temizListe(b.ilgi, 15);
   const turler = temizListe(b.turler, 3).filter(t => TURLER[t]);
   const notlar = temizMetin(b.notlar, 300);
+  const ingilizce = b.dil === "en";
   const haric = temizListe(b.haric, 40, 60);
   // Yaşa uymayan bakış açılarını ele: yetişkine "gençlerde trend" ya da "başlangıç seti" gibi açılar verme
   const uygunAcilar = ACILAR.filter(([ad]) => !(yas >= 35 && ["Trend olanlar", "Yeni bir şey dene"].includes(ad)) && !(yas && yas < 16 && ["Biraz şımartma", "Butik keşifler"].includes(ad)));
@@ -71,6 +72,9 @@ ${haric.length ? `Bunları daha önce gösterdin, bunlar ve bunlara çok benzeye
 Bu kişi için 6 hediye fikri öner.
 EN ÖNEMLİ KURAL: Her fikir için kendine sor: "Bu kişi bunu açınca gerçekten sevinir mi, yoksa 'bu ne şimdi?' mi der?" Sadece gerçekten sevinilecek, alındığında değerli hissettiren, mantıklı fikirler ver. Saçma, yapay, zorlama ya da alakasız fikir verme.
 Kurallar:
+- ÇOĞUNLUK GÜVENLİ VE ÇOK SEVİLEN OLSUN: 6 fikrin en az 4'ü insanların gerçekten isteyip severek kullandığı, iyi bilinen hediyeler olsun (ör. kaliteli kablosuz kulaklık, akıllı saat, parfüm, spor ayakkabı, şık mont/kazak, çok satan bir kitap, iyi bir kahve makinesi, ilgi alanının temel ekipmanı). En fazla 2'si yaratıcı/sürpriz olabilir, onlar da işe yarar olmalı.
+- Sadece göz alıcı ama birkaç gün sonra kenara atılan süs eşyaları ve "gadget" oyuncaklar ÖNERME.
+- VESİLEYE UY: yılbaşı ise kış ve yeni yıl ruhuna uygun, sevgililer günü ise romantik, doğum günü ise kişinin kendisine özel fikirler ver.
 - YAŞA VE HAYAT EVRESİNE UY${evre ? ` (bu kişi: ${evre})` : ""}. ${yas >= 30 ? `Yetişkin biri için çocukça ya da hobi dükkânı gibi şeyler önerme: "atölye seti", "başlangıç seti", "kendin yap kiti", "boyama", "maket", "slime", "yapboz", "eğitici set" YASAK (ilgi alanı açıkça bunu söylemiyorsa). Bunun yerine zarif, kaliteli, prestijli ve kullanışlı şeyler öner: iyi malzemeden ürünler, saygın markalar, şık aksesuarlar, kaliteli ekipman, güzel bir akşam yemeği, spa, konser, tadım gibi rafine deneyimler.` : yas && yas < 18 ? "Yaşına uygun, güvenli ve gerçekten bu yaştakilerin sevdiği şeyler öner; yetişkinlere yönelik (alkol, lüks moda vb.) şeyler önerme." : "Kişinin yaşı belirtilmedi; herkesin severek kullanacağı, olgun ve kaliteli fikirler ver."}
 - NET ve MARKASIZ ol: "hediye seti" gibi belirsiz adlar değil, ne olduğu hemen anlaşılan ürün adları ver ("kablosuz gürültü engelleyici kulaklık", "anlık baskı fotoğraf makinesi", "iki kişilik sinema bileti ve mısır menüsü"). Marka adı VERME; sadece gerçekten fark yaratan, saygın ve kaliteli bir marka varsa 6 fikirden en fazla 1 tanesinde markayı söyleyebilirsin. Gerçekten var olan, Türkiye'de bulunabilen ürün ve deneyimler öner.
 - Klişe YASAK (ilgi alanı açıkça bunu gerektirmiyorsa): ${YASAK}.
@@ -80,7 +84,7 @@ Kurallar:
 - Fiyatlar 2026 Türkiye fiyatlarıyla yaklaşık ve gerçekçi olsun.
 SADECE geçerli bir JSON dizisi döndür. Her öğe şu alanlara sahip olsun:
 ${SEMA}
-Hepsi Türkçe olsun.`;
+${ingilizce ? "ad, neden ve dokunus alanlarını İNGİLİZCE yaz (kullanıcı uygulamayı İngilizce kullanıyor); arama alanı Türkçe kalsın çünkü Türk mağazalarında aranacak; fiyat yine TL olsun." : "Hepsi Türkçe olsun."}`;
 
   // Hız önce: hızlı model birkaç saniyede cevap verir; olmazsa daha güçlü modellere geç (her modelin kotası ayrı)
   const MODELLER = [["gemini-flash-lite-latest", 14000], ["gemini-2.5-flash-lite", 14000], ["gemini-flash-latest", 24000]];
