@@ -46,7 +46,7 @@ async function handler(req, res) {
     : artan
     ? `Kullanıcının elinde önceki günden ARTAN şu var: "${artan}". 4 tarifin HER BİRİNDE bu artanı ana malzeme olarak kullan ve onu YENİ, farklı bir yemeğe dönüştür (ör. artan pilavdan pilav köftesi, peynirli pilav topları ya da sütlaç; artan tavuktan tavuklu börek, salata ya da dürüm; bayat ekmekten tirit, ekmek tatlısı ya da kruton). Artanı sadece yeniden ısıtmak tarif sayılmaz. Tariflerin en az biri çok pratik (15 dakikayı geçmeyen) olsun. Malzeme listesinde artanı "artan ..." diye yaz. Adımların birinde kısaca şunu hatırlat: pişmiş yemek buzdolabında en fazla 2-3 gün bekler ve bir kereden fazla ısıtılmaz.`
     : tekMi
-    ? `Kullanıcının elinde SADECE "${temiz}" var. "${temiz}" her tarifin ana malzemesi olsun. Bunun dışında yalnızca her evde bulunan temel malzemeleri (tuz, karabiber, pul biber, yağ, tereyağı, un, şeker, su, salça, sirke, limon, temel baharatlar) kullan; başka malzeme gerekiyorsa en fazla 2 tane olsun ve "eksik_malzemeler" listesine yaz. Birbirinden çok farklı TAM 3 tarif öner (farklı pişirme yöntemleri ve farklı öğünler; ${OGUNLER[tur] ? `hepsi şu kategoriden: ${tur}` : "örneğin biri kahvaltılık, biri ana yemek ya da atıştırmalık, biri farklı bir fikir"}).`
+    ? `Kullanıcının elinde SADECE "${temiz}" var. "${temiz}" her tarifin ana malzemesi olsun. Tarifler GERÇEKTEN neredeyse sadece "${temiz}" ile yapılabilsin. Yanına yalnızca su, tuz, karabiber, sıvı yağ ve tereyağı koyabilirsin; bunları eksik sayma. En az 2 tarif başka HİÇBİR malzeme istemesin (eksik_malzemeler boş). Sadece 1 tarifte, gerçekten şartsa, en fazla 1 ek malzeme (örn. şeker, un, yumurta) olabilir; onu hem "malzemeler" listesine miktarıyla yaz hem "eksik_malzemeler" listesine ekle. Ana malzemesi başka bir şey olan tarif önerme (örn. sütle çay ya da kahve değil, sütün kendisi ana olsun). Birbirinden çok farklı TAM 3 tarif öner (farklı pişirme yöntemleri ve farklı öğünler; ${OGUNLER[tur] ? `hepsi şu kategoriden: ${tur}` : "örneğin biri kahvaltılık, biri ana yemek ya da atıştırmalık, biri farklı bir fikir"}).`
     : OGUNLER[tur]
     ? `İstenen kategori: ${tur} → ${OGUNLER[tur]}. 4 tarifin hepsi bu kategoriden olsun.`
     : "4 tarif farklı kategorilerden olsun: 1 kahvaltı, 1 öğle ya da akşam yemeği, 1 tuzlu atıştırmalık, 1 tatlı.";
@@ -76,6 +76,7 @@ ${acil.length ? `Şu malzemelerin son kullanma tarihi yaklaşıyor, bozulmadan d
 ${onceki.length ? `Bu tarifleri daha önce önerdin, bunlardan FARKLI tarifler öner: ${onceki.join(", ")}.` : ""}
 ${tekMi ? "3" : artan || kesfet ? "4" : "Bu malzemelerle yapılabilecek 4"} tarif öner. Kısa ve öz yaz.
 Tuz, yağ, su, karabiber, salça gibi temel mutfak malzemelerini her evde var say.
+MALZEME KURALI: Adımlarda geçen HER malzeme "malzemeler" listesinde miktarıyla yazılı olsun (eksik olanlar dahil). "eksik_malzemeler" sadece kullanıcının elinde OLMAYAN ve su, tuz, karabiber, yağ dışındaki malzemeleri içersin; elindekileri ve bu temel şeyleri asla yazma. Hiç eksik yoksa boş dizi [] ver.
 SADECE geçerli bir JSON dizisi döndür. Her öğe şu alanlara sahip olsun:
 ${TARIF_SEMASI}
 Hepsi Türkçe olsun.`;
@@ -115,6 +116,7 @@ Bu, gerçekten var olan bilinen bir yemekse onun en bilinen, ev usulü tarifini 
 ${evde.length ? `Kullanıcının evinde şunlar var: ${evde.join(", ")}. Tarifte gereken ama bu listede OLMAYAN malzemeleri "eksik_malzemeler" listesine yaz (tuz, karabiber, yağ ve su hariç; en fazla 10).` : `Kullanıcının evinde ne olduğunu bilmiyoruz. Tarifteki ana malzemeleri (tuz, karabiber, yağ ve su hariç) "eksik_malzemeler" listesine yaz (en fazla 10), alışveriş listesine ekleyebilsin.`}
 ${tercihKurallari(tercih)}
 ${KALITE}
+Adımlarda geçen HER malzeme "malzemeler" listesinde miktarıyla yazılı olsun.
 SADECE 1 öğeli geçerli bir JSON dizisi döndür. Öğe şu alanlara sahip olsun:
 ${TARIF_SEMASI}
 Hepsi Türkçe olsun.`;
