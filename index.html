@@ -1180,6 +1180,23 @@
     .kkapak{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
   }
   .ings li .yoketiket{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#FBE3D6;color:#A2451C;font-size:12.5px;font-weight:700;vertical-align:middle}
+
+  /* Atıştırmalık kutusu, çocuk şef, ipuçları */
+  .beslenmegit .icikon{background:#FDF0DC;color:#B4681A}
+  .cocuksef .icikon{background:#E6F0FA;color:#2F6CA8}
+  .anahtar{flex:none;width:46px;height:28px;border-radius:999px;background:#E4D8D2;position:relative;transition:background .2s}
+  .anahtar i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+  .cocuksef.on .anahtar{background:#3E8E4E}.cocuksef.on .anahtar i{transform:translateX(18px)}
+  .cocuksef.on{border-color:#3E8E4E}
+  @media (prefers-reduced-motion:reduce){.anahtar,.anahtar i{transition:none}}
+  button.ip{all:unset;cursor:pointer;color:inherit;text-decoration:underline dotted 2px;text-decoration-color:var(--primary);text-underline-offset:3px;font-weight:600}
+  button.ip:focus-visible{outline:2px solid var(--primary);border-radius:4px}
+  .iphint{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+  .ipkutu{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;background:rgba(40,15,10,.35);padding:16px}
+  .ipkutu[hidden]{display:none}
+  .ipic{width:100%;max-width:480px;background:var(--card);color:var(--ink);border-radius:22px;padding:20px 20px calc(16px + env(safe-area-inset-bottom));box-shadow:0 20px 50px -20px rgba(0,0,0,.4)}
+  .ipic b{display:block;font:600 19px var(--head);margin-bottom:8px}
+  .ipic p{margin:0 0 16px;line-height:1.55;font-size:16px}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1263,6 +1280,18 @@
       <span class="icikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.1 2.4-.5 4.6-1.6 5.8-3.9"/></svg></span>
       <span class="icyazi"><b>Diyet planım</b><small>Formu doldur, 7 günlük program hazırlayayım</small></span>
       <span class="icok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+    </button>
+
+    <button type="button" class="ictara beslenmegit" id="beslenmeGit">
+      <span class="icikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18M12 13v7"/></svg></span>
+      <span class="icyazi"><b>Atıştırmalık kutusu</b><small>Okula ve derse götürebileceğin sağlıklı atıştırmalıklar</small></span>
+      <span class="icok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+    </button>
+
+    <button type="button" class="ictara cocuksef" id="cocukSefBtn" aria-pressed="false">
+      <span class="icikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.5V20h12v-6.5"/><path d="M6 13.5a4 4 0 0 1-.6-7.9A4.5 4.5 0 0 1 12 3.6a4.5 4.5 0 0 1 6.6 2 4 4 0 0 1-.6 7.9z"/><path d="M9 17h6"/></svg></span>
+      <span class="icyazi"><b>Çocuk şef modu</b><small id="cocukSefYazi">Bıçak ve ocak olmadan, tek başına yapabileceğin tarifler</small></span>
+      <span class="anahtar" aria-hidden="true"><i></i></span>
     </button>
 
     <div class="kesfet">
@@ -1779,6 +1808,7 @@ const EN = {
   "Ürünü tara":"Scan a product","Barkodu okut: puanı, şekeri ve evde yapabileceğin sağlıklı hali":"Scan the barcode: score, sugar and a healthier homemade version","Ne kadar sağlıklı olduğunu öğren, evde daha sağlıklısını yap.":"See how healthy it is and make a healthier version at home.","Barkodu okut":"Scan the barcode","Puan, şeker, yağ, tuz ve katkı maddeleri":"Score, sugar, fat, salt and additives","İçindekiler yazısını çek":"Snap the ingredients list","Barkod bulunamazsa paketin arkasını çek":"If the barcode isn't found, snap the back of the pack","Ürün puanı":"Product score","100 gramında":"Per 100 g","Şeker":"Sugar","Yağ":"Fat","Doymuş yağ":"Saturated fat","Tuz":"Salt","Az":"Low","Orta":"Medium","Çok":"High","Çok iyi":"Very good","İyi":"Good","Ara sıra":"Now and then","Az tüket":"Eat rarely","🏠 Evde daha sağlıklısını yap":"🏠 Make a healthier one at home","🏠 Bunun yerine evde yap":"🏠 Make this at home instead","Evde yapabileceğin sağlıklı tarifler hazırlanıyor":"Preparing healthy recipes you can make at home","Barkodu okuyamadım.":"I couldn't read the barcode.","Bu ürün veritabanında yok.":"This product isn't in the database.","Barkodu yakından, düz ve aydınlık çek.":"Take the barcode photo close, straight and in good light.","📷 Barkodu tekrar çek":"📷 Retake barcode","📝 İçindekiler yazısını çek":"📝 Snap the ingredients list","Barkod okunuyor":"Reading the barcode","📷 Başka ürün tara":"📷 Scan another product","Şu an tarif getiremedim. Biraz sonra tekrar dene.":"I couldn't get recipes right now. Try again in a moment.","↻ Tekrar dene":"↻ Try again","📷 Tekrar dene":"📷 Try again","Bilgiler Open Food Facts açık veritabanından gelir; puan besin değerlerine göre hesaplanır, tıbbi tavsiye değildir.":"Data comes from the Open Food Facts open database; the score is based on nutrition values and isn't medical advice.","Puan için besin bilgisi yok":"No nutrition data for a score","Çok işlenmiş bir ürün.":"Highly processed product.","Evde yapılan hali genelde daha sağlıklıdır.":"The homemade version is usually healthier.","Alerjenler:":"Allergens:",
   "Taradığım ürünler":"Products I scanned","Karşılaştırmak için iki ürüne dokun.":"Tap two products to compare them.","⚖️ Seçtiklerimi karşılaştır":"⚖️ Compare selected","Listeyi temizle":"Clear list","İçindekilerden":"From ingredients","Karşılaştırma":"Comparison","İkisi de birbirine çok yakın.":"They're very close.","Daha sağlıklı:":"Healthier:","Puan":"Score","Kalori":"Calories","Katkı maddesi":"Additives","Değerler 100 gram içindir. Yeşil olan daha iyi.":"Values are per 100 g. Green is better.","← Taradığım ürünler":"← Products I scanned","📋 Taradığım ürünler":"📋 Products I scanned","⚖️ Başka bir ürünle karşılaştır":"⚖️ Compare with another product","Şimdi ikinci ürünün barkodunu okut":"Now scan the second product's barcode","📖 Tarif kitabım":"📖 My recipe book","Favorilerin ve kendi tariflerin güzel bir kitapçık olsun. PDF olarak kaydet ya da ailene gönder.":"Turn your favourites and your own recipes into a nice booklet. Save it as a PDF or send it to your family.","Kitabın adı, örn. Ailemin Tarifleri":"Book title, e.g. My Family Recipes","Kitabımı hazırla":"Make my book","✕ Kapat":"✕ Close","Paylaş":"Share","PDF kaydet":"Save PDF","İçindekiler":"Contents","Malzemeler":"Ingredients","Yapılışı":"Method","Dolapta Ne Var? ile hazırlandı":"Made with Dolapta Ne Var?","Önce bir tarifi favorilerine ekle ya da kendi tarifini kaydet.":"First add a recipe to favourites or save your own recipe.","Kitap metni kopyalandı":"Book text copied","Virgülle birden fazla yazabilirsin. Silmek için ✕'e dokun.":"Separate items with commas. Tap ✕ to remove.",
   "evde yok":"not at home","Evde yok:":"Not at home:",
+  "Atıştırmalık kutusu":"Snack box","Okula ve derse götürebileceğin sağlıklı atıştırmalıklar":"Healthy snacks to take to school or class","Beslenme kutusu":"Lunch box","Çocuk şef modu":"Kid chef mode","Bıçak ve ocak olmadan, tek başına yapabileceğin tarifler":"Recipes you can make on your own, no knife or stove","Açık: tarifler bıçaksız ve ocaksız":"On: recipes with no knife or stove","Çocuk şef modu kapandı.":"Kid chef mode is off.","💡 Altı çizili kelimeye dokun, nasıl yapılır anlatayım.":"💡 Tap an underlined word to see how it's done.","Anladım":"Got it",
   // Diyet, takip, artanı değerlendir, keşfet
   "Diyet planım":"My diet plan","Formu doldur, 7 günlük program hazırlayayım":"Fill in the form, I'll make a 7-day plan","Artanı değerlendir":"Use up leftovers","Dünden kalan yemeği yeni bir tarife çevirelim, çöpe gitmesin.":"Turn yesterday's leftovers into a new dish instead of throwing them away.","haşlanmış tavuk":"boiled chicken","patates püresi":"mashed potatoes","kıymalı sos":"meat sauce","bayat ekmek":"stale bread","Ne kadar var?":"How much is there?","Virgülle birden fazla yazabilirsin. Miktarını yazmak için malzemeye dokun.":"Separate items with commas. Tap an ingredient to set the amount.","🥗 Diyet planım":"🥗 My diet plan","Formu doldur, sana özel 7 günlük beslenme programı hazırlayayım. Sevmediklerini hiç koymam.":"Fill in the form and I'll make a 7-day eating plan just for you. I'll never include what you don't like.","Bilgilerim":"My details","Yaşın":"Your age","Boyun (cm)":"Height (cm)","Kilon (kg)":"Weight (kg)","Cinsiyet":"Sex","Kadın":"Female","Erkek":"Male","Hedefin ne?":"What's your goal?","Sağlıklı beslenmek":"Eat healthy","Kilo vermek":"Lose weight","Kilomu korumak":"Keep my weight","Kilo almak":"Gain weight","Gün içinde ne kadar hareketlisin?":"How active are you during the day?","Az (genelde oturuyorum)":"Low (mostly sitting)","Orta (yürüyorum)":"Medium (I walk)","Çok (spor yapıyorum)":"High (I do sports)","Ara öğün":"Snack","İstemem":"None","1 tane":"1","2 tane":"2","Sevdiğin yiyecekler":"Foods you like","Sevmediğin / yemediğin şeyler":"Foods you don't like / don't eat","Alerjin var mı?":"Any allergies?","Günlük hedefin yaklaşık":"Your daily target is about","Programımı hazırla":"Make my plan","Yeni program hazırla":"Make a new plan","Bu program genel bir öneridir, tıbbi tavsiye değildir. Bir hastalığın varsa, hamileysen ya da ilaç kullanıyorsan önce doktoruna danış.":"This plan is general advice, not medical advice. If you have an illness, are pregnant or take medication, ask your doctor first.","📊 Bugünkü takibim":"📊 Today's tracking","Su":"Water","Sebze ve meyve":"Fruit and vegetables","Hareket":"Activity","Hangi yemekler sayılır?":"What counts?","Patates ve meyve suyu sayılmaz":"Potatoes and fruit juice don't count","Süre seç":"Pick time","Bugün ne kadar hareket ettin?":"How long were you active today?","(yürüyüş, oyun, spor, dans…)":"(walking, playing, sports, dancing…)","Saat":"Hours","Dakika":"Minutes","Sıfırla":"Reset","Bugünkü kilon (isteğe bağlı)":"Today's weight (optional)","Büyüme çağında kilo her hafta değişir, bu normal. Burada kiloyu değil, seni güçlü yapan alışkanlıkları takip ediyoruz. 💪":"While you're growing, weight changes every week and that's normal. Here we track the habits that make you strong, not your weight. 💪","Her daire o gün tuttuğun hedef sayısı (en fazla 3).":"Each circle shows how many goals you hit that day (up to 3).","Bu hafta":"This week","Programın hazırlanıyor":"Making your plan","İlk gün birkaç saniyede gelir, diğerleri arkasından.":"The first day arrives in a few seconds, the rest follow.","Senin programın":"Your plan","💡 İpuçları":"💡 Tips","Bu hafta alınacaklar":"To buy this week","Fotoğrafla malzeme ekle":"Add ingredients with a photo","Ana sayfaya dön":"Back to home","örn. dünden pilav kaldı":"e.g. leftover rice from yesterday","Ne arttı?":"What's left over?","örn. 25":"e.g. 25","örn. 165":"e.g. 165","örn. 70":"e.g. 70","örn. tavuk, yoğurt, mercimek, muz":"e.g. chicken, yogurt, lentils, banana","örn. patlıcan, balık, bamya":"e.g. eggplant, fish, okra","örn. fındık, laktoz (yoksa boş bırak)":"e.g. hazelnuts, lactose (leave empty if none)","Su artır":"Add water","Sebze ve meyve artır":"Add fruit and vegetables","Su azalt":"Less water","Sebze ve meyve azalt":"Less fruit and vegetables","örn. 70,5":"e.g. 70.5","Elindekilerle yapalım mı?":"Cook with what you have?","Bunlarla bul":"Find with these","Elinde başka malzeme var mı?":"Have other ingredients?","Ekle, dolabındakilerle yapabileceğin tarifleri bulayım.":"Add them and I'll find recipes you can make.","Malzemelerimi ekle":"Add my ingredients","İnternet bağlantın zayıf. Biraz sonra tekrar dene.":"Your connection is weak. Try again in a moment.",
 };
@@ -2279,7 +2309,7 @@ function recipeCard(r, idx, src, acik){
       <ul class="ings">${malzListe.map(m=>{ const yok = miss.some(x => kucuk(m).includes(kucuk(x))); return `<li${yok ? ' class="yok"' : ""}>${esc(m)}${yok ? ' <small class="yoketiket">evde yok</small>' : ""}</li>`; }).join("")}</ul>
       ${miss.length?`<div class="missrow"><p class="miss">Evde yok: ${miss.map(esc).join(", ")}</p><button class="tolist" data-tolist>🛒 Listeye ekle</button></div>`:""}
       <h3>Yapılışı</h3>
-      <ol class="steps">${(r.adimlar||[]).map(a=>`<li class="${/büyükten yardım/i.test(a) ? "yardim" : ""}">${esc(a)}</li>`).join("")}</ol>
+      ${(r.adimlar||[]).some(a => IPUCU.some(([re]) => re.test(a))) && dil !== "en" ? `<p class="iphint">💡 Altı çizili kelimeye dokun, nasıl yapılır anlatayım.</p>` : ""}<ol class="steps">${(r.adimlar||[]).map(a=>`<li class="${/büyükten yardım/i.test(a) ? "yardim" : ""}">${dil === "en" ? esc(a) : ipucuSar(a)}</li>`).join("")}</ol>
       <button class="cookbtn" data-cook>Pişirmeye başla</button>
       <div class="rate" data-rate>
         <span>Bu tarifi nasıl buldun?</span>
@@ -2741,7 +2771,7 @@ let gecmis = [];
 try { gecmis = JSON.parse(localStorage.getItem("gecmis") || "[]"); } catch(e) {}
 let aktifGecmis = -1;
 const saveGecmis = () => { try { localStorage.setItem("gecmis", JSON.stringify(gecmis)); } catch(e) {} };
-const TUR_AD = { "milkshake":"Milkshake", "smoothie":"Smoothie", "frozen":"Frozen", "soğuk kahve":"Soğuk kahve", "ferahlatıcı":"Ferahlatıcı", "sıcak içecek":"Sıcak içecek", "içecek":"İçecek", "sahur":"Sahur", "iftar":"İftar", "kahvaltı":"Kahvaltı", "öğle yemeği":"Öğle", "akşam yemeği":"Akşam", "atıştırmalık":"Atıştırmalık", "tatlı":"Tatlı", "fark etmez":"Karışık" };
+const TUR_AD = { "milkshake":"Milkshake", "smoothie":"Smoothie", "frozen":"Frozen", "soğuk kahve":"Soğuk kahve", "ferahlatıcı":"Ferahlatıcı", "sıcak içecek":"Sıcak içecek", "içecek":"İçecek", "sahur":"Sahur", "beslenme":"Beslenme kutusu", "iftar":"İftar", "kahvaltı":"Kahvaltı", "öğle yemeği":"Öğle", "akşam yemeği":"Akşam", "atıştırmalık":"Atıştırmalık", "tatlı":"Tatlı", "fark etmez":"Karışık" };
 function gecmisGuncelle(){ if (aktifGecmis === 0 && gecmis[0]) { gecmis[0].tarifler = lastRecipes; saveGecmis(); } }
 function renderGecmis(){
   $("#histBox").hidden = !gecmis.length;
@@ -3049,6 +3079,7 @@ const KESFET = [
   { ad: "Akşam Yemeği", tur: "akşam yemeği", q: "roast chicken vegetables dinner", e: "🍲" },
   { ad: "Tatlılar", tur: "tatlı", q: "berry cake dessert", e: "🍰" },
   { ad: "Atıştırmalık", tur: "atıştırmalık", q: "savory pastry borek", e: "🥨" },
+  { ad: "Beslenme kutusu", tur: "beslenme", q: "healthy lunch box snacks", e: "🍱" },
   { ad: "İçecekler", tur: "içecek", q: "strawberry milkshake", e: "🥤" }
 ];
 function renderKesfet(){
@@ -3187,7 +3218,7 @@ function cookGoster(){
   $("#cookAd").textContent = r.ad;
   $("#cookNo").textContent = `Adım ${i+1} / ${adim.length}`;
   const et = $("#cookEtiket"); if (et) { et.textContent = (r.etiketler && r.etiketler[i]) || ""; et.hidden = !et.textContent; }
-  $("#cookTxt").textContent = adim[i] || "";
+  if (dil === "en") $("#cookTxt").textContent = adim[i] || ""; else $("#cookTxt").innerHTML = ipucuSar(adim[i] || "");
   $("#cookBar").style.width = ((i+1) / adim.length * 100) + "%";
   $("#cookPrev").disabled = i === 0;
   $("#cookNext").textContent = i === adim.length - 1 ? "Bitirdim" : "Sonraki adım";
@@ -3824,6 +3855,86 @@ $("#kitapPaylas").addEventListener("click", async () => {
   const metin = `📖 ${ad}\n\n` + l.map((r, i) => `${i + 1}. ${r.ad}\n\nMalzemeler:\n${(r.malzemeler || []).map(m => "• " + m).join("\n")}\n\nYapılışı:\n${(r.adimlar || []).map((a, j) => `${j + 1}. ${a}`).join("\n")}`).join("\n\n— — —\n\n") + "\n\nDolapta Ne Var? ile hazırlandı";
   try { if (navigator.share) await navigator.share({ title: ad, text: metin }); else { await navigator.clipboard.writeText(metin); toast("<span>Kitap metni kopyalandı</span>"); } } catch(e) {}
 });
+
+
+// --- Atıştırmalık kutusu ve çocuk şef modu ---
+$("#beslenmeGit").addEventListener("click", () => {
+  const k = KESFET.find(x => x.tur === "beslenme");
+  if (mod !== "yemek") document.querySelector('.tabs [data-tab="find"]').click();
+  bulucuAc(true); kesfetAc(k);
+});
+function cocukSefCiz(){
+  const acik = !!prefs.cocukSef;
+  $("#cocukSefBtn").setAttribute("aria-pressed", acik ? "true" : "false");
+  $("#cocukSefBtn").classList.toggle("on", acik);
+  $("#cocukSefYazi").textContent = acik ? "Açık: tarifler bıçaksız ve ocaksız" : "Bıçak ve ocak olmadan, tek başına yapabileceğin tarifler";
+  document.body.classList.toggle("cocuk-sef", acik);
+}
+$("#cocukSefBtn").addEventListener("click", () => {
+  prefs.cocukSef = !prefs.cocukSef; savePrefs(); cocukSefCiz();
+  try { localStorage.removeItem("kesfetGun"); } catch(e) {}  // önbellekteki eski öneriler gelmesin
+  toast(dil === "en" ? (prefs.cocukSef ? "<span>🧒 <b>Kid chef mode is on.</b> Recipes won't need a knife or stove.</span>" : "<span>Kid chef mode is off.</span>") : prefs.cocukSef ? "<span>🧒 <b>Çocuk şef modu açık.</b> Tarifler artık bıçak ve ocak istemeyecek.</span>" : "<span>Çocuk şef modu kapandı.</span>");
+});
+cocukSefCiz();
+
+// --- Zor adım ipuçları: adımdaki teknik kelimeye dokununca kısa açıklama ---
+const IPUCU = [
+  [/doğra(?:yın|yıp|yın|)|doğranmış|küp küp/i, "Doğramak", "Malzemeyi kesme tahtasına koy. Parmak uçlarını içe doğru bük, bıçağı yavaşça aşağı indir. Küp küp: önce dilimle, sonra dilimleri şerit, şeritleri de küçük kareler halinde kes. Bir büyükten yardım iste."],
+  [/ince ince|yemeklik/i, "İnce doğramak", "Soğanı ikiye böl, düz tarafını tahtaya koy. Önce uzunlamasına ince şeritler, sonra enine ince kes. Parçalar ne kadar küçükse yemekte o kadar kaybolur."],
+  [/kavur/i, "Kavurmak", "Tavada biraz yağı ısıt, malzemeyi ekle ve sık sık karıştır. Soğan şeffaflaşınca ya da hafif pembeleşince kavrulmuş demektir. Yakmamak için ateşi orta tut."],
+  [/pembeleş/i, "Pembeleşmek", "Soğan ya da un, rengi açık altın sarısına dönene kadar pişirilir. Kahverengi olursa yanmaya başlamıştır, ateşi kıs."],
+  [/sotele/i, "Sotelemek", "Az yağda, yüksek ateşte ve kısa sürede, tavayı sallayarak ya da karıştırarak pişirmek. Sebzeler diri kalır."],
+  [/haşla/i, "Haşlamak", "Malzemeyi kaynayan suda pişirmek. Suyun içinde küçük kabarcıklar sürekli çıkıyorsa kaynıyordur. Yumurta için 8-10 dakika yeterli."],
+  [/kaynat|kaynay|kaynama/i, "Kaynamak", "Suyun yüzeyinde büyük kabarcıkların sürekli çıkması. Kaynayınca genelde ateş kısılır ki taşmasın."],
+  [/kısık ateş|ateşi kıs|altını kıs/i, "Kısık ateş", "Ocağın düğmesini en küçüğe yakın çevir. Yemek yavaşça, yanmadan ve dibi tutmadan pişer."],
+  [/demle/i, "Demlemek", "Kapağı kapalı ve en kısık ateşte bekletmek. Pilav ya da çay buharıyla kendi kendine pişer, bu sırada kapağı açma."],
+  [/çırp/i, "Çırpmak", "Çatal ya da tel çırpıcıyla, kabı hafif yatırıp hızlı daireler çizerek karıştır. Yumurta köpürüp rengi açılınca hazırdır."],
+  [/kar gibi|kar kıvam/i, "Kar kıvamı", "Yumurta akı ya da krema, kabı ters çevirince akmayacak kadar sertleşene kadar mikserle çırpılır."],
+  [/yoğur/i, "Yoğurmak", "Hamuru avucunun içiyle ileri it, katla, çevir ve tekrarla. Ele yapışmayan, yumuşak ve pürüzsüz olunca tamam."],
+  [/kulak memesi/i, "Kulak memesi kıvamı", "Hamura dokunduğunda kulak memen kadar yumuşak olmalı: ne sert ne de cıvık."],
+  [/mayala|mayalan|kabar/i, "Mayalanmak", "Hamurun üstünü örtüp ılık bir yerde bekletmek. Hacmi yaklaşık iki katına çıkınca hazırdır (genelde 30-60 dakika)."],
+  [/rende/i, "Rendelemek", "Rendenin üstünde malzemeyi yukarıdan aşağı sürt. Küçük kalınca bırak, parmaklarını korumak için rendenin sonuna kadar gitme."],
+  [/süz/i, "Süzmek", "Makarna ya da sebzeyi lavaboya koyduğun süzgece dök, su aksın. Sıcak buhar çıkar, yüzünü yaklaştırma. Bir büyükten yardım iste."],
+  [/önceden ısıt|ısıtılmış fırın|fırını .*ısıt/i, "Fırını ısıtmak", "Yemeği koymadan 10-15 dakika önce fırını söylenen dereceye ayarla. Işığı sönünce ya da sesi gelince istediğin sıcaklığa ulaşmıştır."],
+  [/kürdan/i, "Kürdan testi", "Kekin ortasına kürdan batır. Kuru ve temiz çıkıyorsa pişmiştir, hamur bulaşıyorsa birkaç dakika daha pişir."],
+  [/benmari/i, "Benmari", "Kaynayan bir tencere suyun üstüne cam ya da çelik bir kase koy, kase suya değmesin. Çikolata buharla yavaşça erir."],
+  [/ılık/i, "Ilık", "Elini ya da bileğini değdirdiğinde ne sıcak ne soğuk, rahat bir sıcaklık. Yaklaşık vücut sıcaklığı."],
+  [/oda sıcaklığı/i, "Oda sıcaklığı", "Buzdolabından çıkarıp 20-30 dakika tezgâhta beklet. Tereyağı parmakla bastırınca iz kalacak kadar yumuşamalı."],
+  [/harmanla/i, "Harmanlamak", "Malzemeleri kaşık ya da spatulayla nazikçe, alttan üste doğru karıştırıp birleştirmek."],
+  [/topak/i, "Topaksız", "Unu azar azar ekle ve sürekli karıştır. Topak olursa tel çırpıcıyla hızlıca çırp."],
+  [/marine|marinat/i, "Marine etmek", "Et ya da tavuğu yoğurt, yağ ve baharatlı karışımda buzdolabında bekletmek. Daha yumuşak ve lezzetli olur."],
+  [/mühürle/i, "Mühürlemek", "Eti çok sıcak tavada her yüzü kızarana kadar kısa süre pişirmek. Suyu içinde kalır."],
+  [/dinlendir/i, "Dinlendirmek", "Hamur ya da eti pişirmeden ya da kestikten önce biraz bekletmek. Hamur rahat açılır, et sulu kalır."],
+  [/şurub|şerbet/i, "Şerbet", "Şekerle suyu kaynatıp biraz koyulaştırmak. Sıcak tatlıya soğuk şerbet, soğuk tatlıya sıcak şerbet dökülür."],
+  [/blender|robot/i, "Blender", "Kapağı iyice kapat, kısa kısa çalıştır. Bıçakları çok keskindir, çalışırken ya da fişi takılıyken içine el sokma."]
+];
+function ipucuSar(metin){
+  // Ham metinde eşleşmeleri bul (çakışmasız, en fazla 3), kelimenin tamamını işaretle
+  const parcalar = [];
+  IPUCU.forEach(([re], i) => {
+    if (parcalar.length >= 3) return;
+    const m = metin.match(re); if (!m) return;
+    let bas = m.index, son = m.index + m[0].length;
+    while (bas > 0 && !/[\s.,;:()!?]/.test(metin[bas - 1])) bas--;
+    while (son < metin.length && !/[\s.,;:()!?]/.test(metin[son])) son++;
+    if (parcalar.some(p => bas < p.son && son > p.bas)) return;
+    parcalar.push({ bas, son, i });
+  });
+  parcalar.sort((x, y) => x.bas - y.bas);
+  let h = "", k = 0;
+  parcalar.forEach(p => { h += esc(metin.slice(k, p.bas)) + `<button type="button" class="ip" data-ip="${p.i}">${esc(metin.slice(p.bas, p.son))}</button>`; k = p.son; });
+  return h + esc(metin.slice(k));
+}
+function ipucuGoster(i, el){
+  const [, ad, acik] = IPUCU[i]; let k = $("#ipKutu");
+  if (!k) { k = document.createElement("div"); k.id = "ipKutu"; k.className = "ipkutu"; k.setAttribute("role", "dialog"); document.body.appendChild(k); }
+  k.innerHTML = `<div class="ipic"><b>💡 ${esc(ad)}</b><p>${esc(acik)}</p><button type="button" class="go" id="ipTamam">Anladım</button></div>`;
+  k.hidden = false;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".ip[data-ip]"); if (b) { e.preventDefault(); e.stopPropagation(); ipucuGoster(+b.dataset.ip, b); return; }
+  if (e.target.id === "ipTamam" || e.target.id === "ipKutu") $("#ipKutu").hidden = true;
+}, true);
 
 // --- Gece modu ---
 (function(){

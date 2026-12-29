@@ -7,6 +7,7 @@ const OGUNLER = {
   "akşam yemeği": "akşam yemeği için doyurucu ana yemekler (ör. fırın yemekleri, sulu yemekler, et/tavuk yemekleri, pilav yanında yemekler)",
   "atıştırmalık": "tuzlu atıştırmalıklar (ör. tuzlu kurabiye, poğaça, kraker, peynirli çubuk, mini börek, çıtır atıştırmalıklar); tatlı OLMASIN",
   "tatlı": "tatlılar (ör. kek, kurabiye, sütlü tatlılar, şerbetli tatlılar, pasta)",
+  "beslenme": "okula, derse ya da kursa beslenme kutusunda götürülecek SAĞLIKLI atıştırmalıklar: soğuk yenebilen, dökülüp ezilmeyen, akşamdan hazırlanabilen, az şekerli ve doyurucu (ör. yulaflı muzlu kurabiye, peynirli mini kek, sebzeli muffin, nohut topları, ev yapımı granola bar, dürüm, mini sandviç, meyveli yoğurt kavanozu). Kızartma, çok şekerli ve sosu akan tarifler OLMASIN. Açıklamada kutuda kaç saat dayandığını kısaca söyle",
   "sahur": "Ramazan sahuru için tok tutan, susatmayan tarifler (ör. yumurtalı yemekler, yulaf, peynirli börek, çorba; çok tuzlu ve acılı olmasın)",
   "iftar": "Ramazan iftarı için tarifler: çorba, ana yemek, iftariyelik ya da hafif tatlı; mideyi yormayan, geleneksel iftar sofrasına uygun"
 };
