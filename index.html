@@ -1197,6 +1197,23 @@
   .ipic{width:100%;max-width:480px;background:var(--card);color:var(--ink);border-radius:22px;padding:20px 20px calc(16px + env(safe-area-inset-bottom));box-shadow:0 20px 50px -20px rgba(0,0,0,.4)}
   .ipic b{display:block;font:600 19px var(--head);margin-bottom:8px}
   .ipic p{margin:0 0 16px;line-height:1.55;font-size:16px}
+
+  /* Dünya turu */
+  .dunya{margin:18px 0 6px;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -22px rgba(90,20,20,.5)}
+  .dfoto{position:relative;height:150px;background:linear-gradient(135deg,#F6E3DA,#FBEFE4);background-size:cover;background-position:center}
+  .dbayrak{position:absolute;left:16px;bottom:-22px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--card);box-shadow:0 4px 14px -6px rgba(0,0,0,.35)}
+  .dic{padding:28px 18px 18px}
+  .dust{margin:0;color:var(--muted);font-size:13.5px}
+  .dunya h2{margin:2px 0 0;font:700 24px/1.15 var(--head);color:var(--ink)}
+  .dyemek{margin:2px 0 10px;font-weight:600;color:var(--primary)}
+  .dbilgi{margin:0 0 14px;line-height:1.5;font-size:15px}
+  .dbtn{display:flex;gap:8px}.dbtn .go,.dbtn .ghost{flex:1;margin:0}
+  /* Sesli oku */
+  .yapbas{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .yapbas h3{margin-bottom:8px}
+  .seslioku{flex:none;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--primary);font:600 14px var(--body);cursor:pointer}
+  .steps li.okunan{background:#FFF3D6;border-radius:10px;box-shadow:0 0 0 6px #FFF3D6}
+  [data-theme="dark"] .steps li.okunan{background:rgba(255,220,140,.14);box-shadow:0 0 0 6px rgba(255,220,140,.14)}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1293,6 +1310,8 @@
       <span class="icyazi"><b>Çocuk şef modu</b><small id="cocukSefYazi">Bıçak ve ocak olmadan, tek başına yapabileceğin tarifler</small></span>
       <span class="anahtar" aria-hidden="true"><i></i></span>
     </button>
+
+    <section class="dunya" id="dunya" aria-label="Dünya turu"></section>
 
     <div class="kesfet">
       <div class="kbas"><h2>Keşfet</h2><button type="button" class="linkbtn" id="kesfetTum">Tümünü gör</button></div>
@@ -1809,6 +1828,7 @@ const EN = {
   "Taradığım ürünler":"Products I scanned","Karşılaştırmak için iki ürüne dokun.":"Tap two products to compare them.","⚖️ Seçtiklerimi karşılaştır":"⚖️ Compare selected","Listeyi temizle":"Clear list","İçindekilerden":"From ingredients","Karşılaştırma":"Comparison","İkisi de birbirine çok yakın.":"They're very close.","Daha sağlıklı:":"Healthier:","Puan":"Score","Kalori":"Calories","Katkı maddesi":"Additives","Değerler 100 gram içindir. Yeşil olan daha iyi.":"Values are per 100 g. Green is better.","← Taradığım ürünler":"← Products I scanned","📋 Taradığım ürünler":"📋 Products I scanned","⚖️ Başka bir ürünle karşılaştır":"⚖️ Compare with another product","Şimdi ikinci ürünün barkodunu okut":"Now scan the second product's barcode","📖 Tarif kitabım":"📖 My recipe book","Favorilerin ve kendi tariflerin güzel bir kitapçık olsun. PDF olarak kaydet ya da ailene gönder.":"Turn your favourites and your own recipes into a nice booklet. Save it as a PDF or send it to your family.","Kitabın adı, örn. Ailemin Tarifleri":"Book title, e.g. My Family Recipes","Kitabımı hazırla":"Make my book","✕ Kapat":"✕ Close","Paylaş":"Share","PDF kaydet":"Save PDF","İçindekiler":"Contents","Malzemeler":"Ingredients","Yapılışı":"Method","Dolapta Ne Var? ile hazırlandı":"Made with Dolapta Ne Var?","Önce bir tarifi favorilerine ekle ya da kendi tarifini kaydet.":"First add a recipe to favourites or save your own recipe.","Kitap metni kopyalandı":"Book text copied","Virgülle birden fazla yazabilirsin. Silmek için ✕'e dokun.":"Separate items with commas. Tap ✕ to remove.",
   "evde yok":"not at home","Evde yok:":"Not at home:",
   "Atıştırmalık kutusu":"Snack box","Okula ve derse götürebileceğin sağlıklı atıştırmalıklar":"Healthy snacks to take to school or class","Beslenme kutusu":"Lunch box","Çocuk şef modu":"Kid chef mode","Bıçak ve ocak olmadan, tek başına yapabileceğin tarifler":"Recipes you can make on your own, no knife or stove","Açık: tarifler bıçaksız ve ocaksız":"On: recipes with no knife or stove","Çocuk şef modu kapandı.":"Kid chef mode is off.","💡 Altı çizili kelimeye dokun, nasıl yapılır anlatayım.":"💡 Tap an underlined word to see how it's done.","Anladım":"Got it",
+  "🔊 Sesli oku":"🔊 Read aloud","⏹ Durdur":"⏹ Stop",
   // Diyet, takip, artanı değerlendir, keşfet
   "Diyet planım":"My diet plan","Formu doldur, 7 günlük program hazırlayayım":"Fill in the form, I'll make a 7-day plan","Artanı değerlendir":"Use up leftovers","Dünden kalan yemeği yeni bir tarife çevirelim, çöpe gitmesin.":"Turn yesterday's leftovers into a new dish instead of throwing them away.","haşlanmış tavuk":"boiled chicken","patates püresi":"mashed potatoes","kıymalı sos":"meat sauce","bayat ekmek":"stale bread","Ne kadar var?":"How much is there?","Virgülle birden fazla yazabilirsin. Miktarını yazmak için malzemeye dokun.":"Separate items with commas. Tap an ingredient to set the amount.","🥗 Diyet planım":"🥗 My diet plan","Formu doldur, sana özel 7 günlük beslenme programı hazırlayayım. Sevmediklerini hiç koymam.":"Fill in the form and I'll make a 7-day eating plan just for you. I'll never include what you don't like.","Bilgilerim":"My details","Yaşın":"Your age","Boyun (cm)":"Height (cm)","Kilon (kg)":"Weight (kg)","Cinsiyet":"Sex","Kadın":"Female","Erkek":"Male","Hedefin ne?":"What's your goal?","Sağlıklı beslenmek":"Eat healthy","Kilo vermek":"Lose weight","Kilomu korumak":"Keep my weight","Kilo almak":"Gain weight","Gün içinde ne kadar hareketlisin?":"How active are you during the day?","Az (genelde oturuyorum)":"Low (mostly sitting)","Orta (yürüyorum)":"Medium (I walk)","Çok (spor yapıyorum)":"High (I do sports)","Ara öğün":"Snack","İstemem":"None","1 tane":"1","2 tane":"2","Sevdiğin yiyecekler":"Foods you like","Sevmediğin / yemediğin şeyler":"Foods you don't like / don't eat","Alerjin var mı?":"Any allergies?","Günlük hedefin yaklaşık":"Your daily target is about","Programımı hazırla":"Make my plan","Yeni program hazırla":"Make a new plan","Bu program genel bir öneridir, tıbbi tavsiye değildir. Bir hastalığın varsa, hamileysen ya da ilaç kullanıyorsan önce doktoruna danış.":"This plan is general advice, not medical advice. If you have an illness, are pregnant or take medication, ask your doctor first.","📊 Bugünkü takibim":"📊 Today's tracking","Su":"Water","Sebze ve meyve":"Fruit and vegetables","Hareket":"Activity","Hangi yemekler sayılır?":"What counts?","Patates ve meyve suyu sayılmaz":"Potatoes and fruit juice don't count","Süre seç":"Pick time","Bugün ne kadar hareket ettin?":"How long were you active today?","(yürüyüş, oyun, spor, dans…)":"(walking, playing, sports, dancing…)","Saat":"Hours","Dakika":"Minutes","Sıfırla":"Reset","Bugünkü kilon (isteğe bağlı)":"Today's weight (optional)","Büyüme çağında kilo her hafta değişir, bu normal. Burada kiloyu değil, seni güçlü yapan alışkanlıkları takip ediyoruz. 💪":"While you're growing, weight changes every week and that's normal. Here we track the habits that make you strong, not your weight. 💪","Her daire o gün tuttuğun hedef sayısı (en fazla 3).":"Each circle shows how many goals you hit that day (up to 3).","Bu hafta":"This week","Programın hazırlanıyor":"Making your plan","İlk gün birkaç saniyede gelir, diğerleri arkasından.":"The first day arrives in a few seconds, the rest follow.","Senin programın":"Your plan","💡 İpuçları":"💡 Tips","Bu hafta alınacaklar":"To buy this week","Fotoğrafla malzeme ekle":"Add ingredients with a photo","Ana sayfaya dön":"Back to home","örn. dünden pilav kaldı":"e.g. leftover rice from yesterday","Ne arttı?":"What's left over?","örn. 25":"e.g. 25","örn. 165":"e.g. 165","örn. 70":"e.g. 70","örn. tavuk, yoğurt, mercimek, muz":"e.g. chicken, yogurt, lentils, banana","örn. patlıcan, balık, bamya":"e.g. eggplant, fish, okra","örn. fındık, laktoz (yoksa boş bırak)":"e.g. hazelnuts, lactose (leave empty if none)","Su artır":"Add water","Sebze ve meyve artır":"Add fruit and vegetables","Su azalt":"Less water","Sebze ve meyve azalt":"Less fruit and vegetables","örn. 70,5":"e.g. 70.5","Elindekilerle yapalım mı?":"Cook with what you have?","Bunlarla bul":"Find with these","Elinde başka malzeme var mı?":"Have other ingredients?","Ekle, dolabındakilerle yapabileceğin tarifleri bulayım.":"Add them and I'll find recipes you can make.","Malzemelerimi ekle":"Add my ingredients","İnternet bağlantın zayıf. Biraz sonra tekrar dene.":"Your connection is weak. Try again in a moment.",
 };
@@ -2308,7 +2328,7 @@ function recipeCard(r, idx, src, acik){
       <h3>Malzemeler</h3>
       <ul class="ings">${malzListe.map(m=>{ const yok = miss.some(x => kucuk(m).includes(kucuk(x))); return `<li${yok ? ' class="yok"' : ""}>${esc(m)}${yok ? ' <small class="yoketiket">evde yok</small>' : ""}</li>`; }).join("")}</ul>
       ${miss.length?`<div class="missrow"><p class="miss">Evde yok: ${miss.map(esc).join(", ")}</p><button class="tolist" data-tolist>🛒 Listeye ekle</button></div>`:""}
-      <h3>Yapılışı</h3>
+      <div class="yapbas"><h3>Yapılışı</h3>${"speechSynthesis" in window ? `<button type="button" class="seslioku" data-sesli>🔊 Sesli oku</button>` : ""}</div>
       ${(r.adimlar||[]).some(a => IPUCU.some(([re]) => re.test(a))) && dil !== "en" ? `<p class="iphint">💡 Altı çizili kelimeye dokun, nasıl yapılır anlatayım.</p>` : ""}<ol class="steps">${(r.adimlar||[]).map(a=>`<li class="${/büyükten yardım/i.test(a) ? "yardim" : ""}">${dil === "en" ? esc(a) : ipucuSar(a)}</li>`).join("")}</ol>
       <button class="cookbtn" data-cook>Pişirmeye başla</button>
       <div class="rate" data-rate>
@@ -3934,6 +3954,78 @@ function ipucuGoster(i, el){
 document.addEventListener("click", e => {
   const b = e.target.closest(".ip[data-ip]"); if (b) { e.preventDefault(); e.stopPropagation(); ipucuGoster(+b.dataset.ip, b); return; }
   if (e.target.id === "ipTamam" || e.target.id === "ipKutu") $("#ipKutu").hidden = true;
+}, true);
+
+
+// --- Dünya turu: her gün başka bir ülkenin kolay bir yemeği ve küçük bir bilgi ---
+const DUNYA = [
+  { ulke: "İtalya", en: "Italy", b: "🇮🇹", y: "Domatesli spagetti", ye: "Spaghetti with tomato sauce", q: "spaghetti tomato sauce basil", bilgi: "İtalya'da 300'den fazla makarna şekli var. Her şeklin en iyi gittiği sos farklıdır.", bilgiEn: "Italy has more than 300 pasta shapes, and each one suits a different sauce." },
+  { ulke: "Japonya", en: "Japan", b: "🇯🇵", y: "Onigiri (pirinç topu)", ye: "Onigiri (rice ball)", q: "onigiri rice ball nori", bilgi: "Japonya'da okul öğle yemeğini çoğu zaman öğrenciler kendileri dağıtır ve sonra sınıfı birlikte toplarlar.", bilgiEn: "In many Japanese schools, students serve lunch to each other and clean up together." },
+  { ulke: "Meksika", en: "Mexico", b: "🇲🇽", y: "Peynirli quesadilla", ye: "Cheese quesadilla", q: "cheese quesadilla", bilgi: "Mısır, binlerce yıl önce ilk kez Meksika'da yetiştirildi. Tortillalar da mısır unundan yapılır.", bilgiEn: "Corn was first grown in Mexico thousands of years ago, and tortillas are made from it." },
+  { ulke: "Fransa", en: "France", b: "🇫🇷", y: "Krep", ye: "Crêpes", q: "french crepes", bilgi: "Fransa'da 2 Şubat'ta krep günü kutlanır. Krep çevirirken elinde bozuk para tutmak şans getirir denir.", bilgiEn: "France celebrates crêpe day on 2 February; holding a coin while flipping one is said to bring luck." },
+  { ulke: "Yunanistan", en: "Greece", b: "🇬🇷", y: "Yunan salatası", ye: "Greek salad", q: "greek salad feta olives", bilgi: "Yunanistan dünyada kişi başına en çok zeytinyağı tüketen ülkelerden biridir.", bilgiEn: "Greece is one of the countries that eats the most olive oil per person." },
+  { ulke: "Hindistan", en: "India", b: "🇮🇳", y: "Sebzeli köri", ye: "Vegetable curry", q: "vegetable curry bowl", bilgi: "Hindistan dünyanın en çok baharat üreten ülkesidir. Zerdeçal yemeğe sarı rengini verir.", bilgiEn: "India produces more spices than any other country; turmeric gives curry its yellow colour." },
+  { ulke: "Çin", en: "China", b: "🇨🇳", y: "Sebzeli erişte", ye: "Vegetable noodles", q: "vegetable stir fry noodles", bilgi: "Çin'de uzun erişte uzun ömrü simgeler. Bu yüzden doğum günlerinde kesilmeden yenir.", bilgiEn: "In China, long noodles stand for a long life, so on birthdays they're eaten without cutting." },
+  { ulke: "Amerika", en: "USA", b: "🇺🇸", y: "Pankek", ye: "Pancakes", q: "pancakes stack syrup", bilgi: "ABD'de şükran gününde milyonlarca hindi pişirilir. Kahvaltıda pankek ve akçaağaç şurubu çok sevilir.", bilgiEn: "In the USA, pancakes with maple syrup are a favourite breakfast." },
+  { ulke: "İspanya", en: "Spain", b: "🇪🇸", y: "Patatesli omlet (tortilla)", ye: "Spanish potato omelette", q: "spanish tortilla potato omelette", bilgi: "İspanya'da akşam yemeği genelde 21:00'den sonra yenir. Arada küçük tabaklarda 'tapas' atıştırılır.", bilgiEn: "In Spain, dinner is usually eaten after 9 pm, with small 'tapas' plates in between." },
+  { ulke: "Lübnan", en: "Lebanon", b: "🇱🇧", y: "Humus", ye: "Hummus", q: "hummus bowl olive oil", bilgi: "Humus nohuttan yapılır. Nohut proteinli olduğu için çok doyurucudur.", bilgiEn: "Hummus is made from chickpeas, which are full of protein and very filling." },
+  { ulke: "Kore", en: "Korea", b: "🇰🇷", y: "Sebzeli kızarmış pilav", ye: "Vegetable fried rice", q: "korean fried rice egg", bilgi: "Kore'de yemekte pek çok küçük yan yemek (banchan) aynı anda masaya konur ve herkes paylaşır.", bilgiEn: "In Korea, many small side dishes (banchan) are served at once and shared by everyone." },
+  { ulke: "İngiltere", en: "UK", b: "🇬🇧", y: "Fasulyeli tost", ye: "Beans on toast", q: "beans on toast", bilgi: "İngiltere'de günde yaklaşık 100 milyon fincan çay içildiği tahmin edilir.", bilgiEn: "People in the UK are estimated to drink around 100 million cups of tea a day." },
+  { ulke: "Almanya", en: "Germany", b: "🇩🇪", y: "Elmalı pankek", ye: "Apple pancakes", q: "german apple pancake", bilgi: "Almanya'da 300'den fazla çeşit ekmek vardır. Fırınlar sabah çok erken açılır.", bilgiEn: "Germany has more than 300 kinds of bread, and bakeries open very early." },
+  { ulke: "Fas", en: "Morocco", b: "🇲🇦", y: "Sebzeli kuskus", ye: "Vegetable couscous", q: "vegetable couscous bowl", bilgi: "Fas'ta cuma günleri aileler genelde birlikte kuskus yer. Misafire naneli çay ikram edilir.", bilgiEn: "In Morocco, families often eat couscous together on Fridays, and guests get mint tea." },
+  { ulke: "Brezilya", en: "Brazil", b: "🇧🇷", y: "Peynirli ekmek topları (pão de queijo)", ye: "Cheese bread balls (pão de queijo)", q: "pao de queijo cheese bread", bilgi: "Brezilya dünyanın en çok kahve üreten ülkesidir.", bilgiEn: "Brazil produces more coffee than any other country." },
+  { ulke: "İsveç", en: "Sweden", b: "🇸🇪", y: "Tarçınlı çörek", ye: "Cinnamon buns", q: "swedish cinnamon buns", bilgi: "İsveç'te 4 Ekim 'tarçınlı çörek günü'dür. Kahve molasına 'fika' denir.", bilgiEn: "Sweden celebrates cinnamon bun day on 4 October; a coffee break is called 'fika'." },
+  { ulke: "Tayland", en: "Thailand", b: "🇹🇭", y: "Mangolu yapışkan pirinç", ye: "Mango sticky rice", q: "mango sticky rice", bilgi: "Tayland yemeklerinde tatlı, ekşi, tuzlu ve acı tatlar bir arada kullanılır.", bilgiEn: "Thai food mixes sweet, sour, salty and spicy flavours together." },
+  { ulke: "Gürcistan", en: "Georgia", b: "🇬🇪", y: "Haçapuri", ye: "Khachapuri", q: "khachapuri cheese bread egg", bilgi: "Gürcistan, dünyada şarap yapılan en eski yerlerden biri kabul edilir. Haçapuri ise ulusal yemektir.", bilgiEn: "Khachapuri, a cheese-filled bread, is Georgia's national dish." },
+  { ulke: "Macaristan", en: "Hungary", b: "🇭🇺", y: "Kırmızı biberli tavuk", ye: "Chicken paprikash", q: "chicken paprikash", bilgi: "Macaristan'ın en ünlü baharatı kırmızı toz biberdir (paprika).", bilgiEn: "Hungary's most famous spice is paprika." },
+  { ulke: "Vietnam", en: "Vietnam", b: "🇻🇳", y: "Taze yaz ruloları", ye: "Fresh summer rolls", q: "vietnamese fresh spring rolls", bilgi: "Vietnam yemeklerinde bol taze nane, fesleğen ve kişniş kullanılır.", bilgiEn: "Vietnamese food uses lots of fresh mint, basil and coriander." },
+  { ulke: "Arjantin", en: "Argentina", b: "🇦🇷", y: "Empanada", ye: "Empanadas", q: "empanadas baked", bilgi: "Arjantin'de içi doldurulmuş hamur işi empanadanın her bölgeye göre farklı bir iç harcı vardır.", bilgiEn: "In Argentina, every region has its own filling for empanadas." },
+  { ulke: "Hollanda", en: "Netherlands", b: "🇳🇱", y: "Mini pankek (poffertjes)", ye: "Mini pancakes (poffertjes)", q: "poffertjes mini pancakes", bilgi: "Hollanda'da çocuklar kahvaltıda ekmeğin üstüne çikolata parçacıkları (hagelslag) serper.", bilgiEn: "Dutch children sprinkle chocolate sprinkles (hagelslag) on bread for breakfast." },
+  { ulke: "Mısır", en: "Egypt", b: "🇪🇬", y: "Mercimekli pilav (koşari)", ye: "Koshari", q: "koshari lentils rice pasta", bilgi: "Koşari; pirinç, mercimek, makarna ve domates sosunun bir arada olduğu sokak yemeğidir.", bilgiEn: "Koshari is a street food that mixes rice, lentils, pasta and tomato sauce." },
+  { ulke: "Avustralya", en: "Australia", b: "🇦🇺", y: "Avokadolu tost", ye: "Avocado toast", q: "avocado toast", bilgi: "Avustralya'da kahvaltıda avokadolu tost çok sevilir. Dünyaya bu kahvaltıyı yaydığı söylenir.", bilgiEn: "Avocado toast is a much-loved breakfast in Australia." }
+];
+let dunyaKay = 0;
+function dunyaGun(){ const d = bugunTarih(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+function dunyaCiz(){
+  const k = DUNYA[((dunyaGun() + dunyaKay) % DUNYA.length + DUNYA.length) % DUNYA.length], en = dil === "en";
+  const ad = en ? k.en : k.ulke, yemek = en ? k.ye : k.y, bilgi = en ? k.bilgiEn : k.bilgi;
+  $("#dunya").innerHTML = `<div class="dfoto"><span class="dbayrak" aria-hidden="true">${k.b}</span></div>
+    <div class="dic"><p class="dust">${en ? "World tour" : "Dünya turu"} · ${dunyaKay ? (en ? "another country" : "başka bir ülke") : (en ? "today" : "bugün")}</p>
+      <h2>${esc(ad)}</h2><p class="dyemek">${esc(yemek)}</p>
+      <p class="dbilgi">💡 ${esc(bilgi)}</p>
+      <div class="dbtn"><button type="button" class="go" id="dunyaTarif">${en ? "Show recipe" : "Tarifi göster"}</button><button type="button" class="ghost" id="dunyaBaska">${en ? "Next country" : "Başka ülke"}</button></div></div>`;
+  fotoBul("dünya " + k.y, k.q).then(f => { const el = $("#dunya .dfoto"); if (f && el && $("#dunya h2").textContent === ad) { el.style.backgroundImage = `url("${(f.kucuk || f.url).replace(/"/g, "%22")}")`; el.classList.add("var"); } }).catch(() => {});
+  $("#dunyaTarif").onclick = () => { $("#araIn").value = k.y; $("#araForm").requestSubmit(); setTimeout(() => $("#araOut").scrollIntoView({ behavior: "smooth", block: "start" }), 80); };
+  $("#dunyaBaska").onclick = () => { dunyaKay++; dunyaCiz(); };
+}
+dunyaCiz();
+
+// --- Tarifi sesli oku: malzemeler ve adımlar sırayla, okunan adım vurgulanır ---
+let sesliKart = null;
+function sesliBitir(){ try { speechSynthesis.cancel(); } catch(e) {} if (sesliKart) { sesliKart.querySelectorAll(".okunan").forEach(x => x.classList.remove("okunan")); const b = sesliKart.querySelector("[data-sesli]"); if (b) b.textContent = dil === "en" ? "🔊 Read aloud" : "🔊 Sesli oku"; } sesliKart = null; }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-sesli]"); if (!b) return;
+  e.stopPropagation();
+  const kart = b.closest(".recipe");
+  if (sesliKart === kart) { sesliBitir(); return; }
+  sesliBitir(); sesliKart = kart; b.textContent = dil === "en" ? "⏹ Stop" : "⏹ Durdur";
+  const en = dil === "en", ad = (kart.querySelector("h2, .rtitle, .rhead b") || {}).textContent || "";
+  const malz = [...kart.querySelectorAll(".ings li")].map(li => li.childNodes[0] ? li.childNodes[0].textContent.trim() : li.textContent);
+  const adim = [...kart.querySelectorAll(".steps li")];
+  const parca = [{ t: `${ad}. ${en ? "Ingredients" : "Malzemeler"}: ${malz.join(", ")}.` }, ...adim.map((li, i) => ({ t: `${en ? "Step" : "Adım"} ${i + 1}. ${li.textContent}`, li }))];
+  let i = 0;
+  const sonraki = () => {
+    if (sesliKart !== kart) return;
+    kart.querySelectorAll(".okunan").forEach(x => x.classList.remove("okunan"));
+    if (i >= parca.length) { sesliBitir(); return; }
+    const p = parca[i++]; if (p.li) { p.li.classList.add("okunan"); p.li.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    const u = new SpeechSynthesisUtterance(p.t); u.lang = en ? "en-US" : "tr-TR"; u.rate = .95;
+    const v = typeof trSes === "function" ? trSes() : null; if (v) u.voice = v;
+    u.onend = () => setTimeout(sonraki, 450); u.onerror = () => { if (sesliKart === kart) sesliBitir(); };
+    speechSynthesis.speak(u);
+  };
+  try { speechSynthesis.cancel(); } catch(_) {}
+  setTimeout(sonraki, 80);
 }, true);
 
 // --- Gece modu ---
